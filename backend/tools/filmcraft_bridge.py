@@ -140,11 +140,11 @@ def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
                                             "interp": "Linear"} for k in path if t.start <= k.frame <= t.end]
         params["opacity"] = {"value": {"Float": 100.0}, "keyframes": [{"time": tk(k.frame - t.start), "value": {"Float": round(k.opacity * 100, 2)}, "interp": "Linear"}
                                                                      for k in path if t.start <= k.frame <= t.end]}
-    elif "fade" in (t.anim_in.value, t.anim_out.value):  # no path: key the named fades
+    elif "fadeIn" == t.anim_in.value or "fadeOut" == t.anim_out.value:  # no path: key the named fades
         d, ks = t.end - t.start, []
-        if t.anim_in.value == "fade":
+        if t.anim_in.value == "fadeIn":
             ks += [(0, 0.0), (min(d, max(1, t.anim_in_frames)), 100.0)]
-        if t.anim_out.value == "fade":
+        if t.anim_out.value == "fadeOut":
             ks += [(max(0, d - max(1, t.anim_out_frames)), 100.0), (d, 0.0)]
         ks = sorted(dict(ks).items())
         params["opacity"] = {"value": {"Float": 100.0}, "keyframes": [{"time": tk(f), "value": {"Float": v}, "interp": "Linear"} for f, v in ks]}

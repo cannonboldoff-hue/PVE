@@ -1,14 +1,14 @@
 # PVE Implementation Plan
 
-Forward plan, written 2026-11-18. `docs/mvp-plan.md` records M0 to M12 (the shipped web MVP); this file covers what comes next: the gold baseline, the frame gate, the model stages, the converter, and the data. Every threshold and cost here is an estimate to confirm by measurement. One milestone per session, in order, unless a dependency line says otherwise.
+Forward plan, written 2026-11-18. `docs/mvp-plan.md` is the historical record of M0 to M12 (the old web MVP, removed 2026-11-18); this file covers what comes next: the gold labels, the evaluator, the frame gate, the model stages, the converter, and the data. Every threshold and cost here is an estimate to confirm by measurement. One milestone per session, in order, unless a dependency line says otherwise.
 
 ## 0. Rules for every milestone
 
 1. Read the files listed under "Read first" before editing.
-2. Run `cd backend && .venv\Scripts\python -m pytest -q` before and after. The suite (96 tests at M12) must stay green.
+2. Run `cd backend && .venv\Scripts\python -m pytest -q` before and after. The suite must stay green.
 3. Reuse before writing. The IR in `backend/app/ir.py` is the only template schema; the model emits it.
 4. Thresholds are named constants at the top of their module, each with a one-line comment on the trade-off.
-5. New tracks get a test on a synthetic reel with exact ground truth (`tests/synth.py`).
+5. Every new module gets a test with exact ground truth (a synthetic clip or hand-built JSON).
 6. A milestone is done when its "Done when" line is shown true, not when the code exists. Tick the box in this file and add one dated line to section 9.
 7. If this plan is wrong, fix it in the same commit and say so in section 9.
 8. Subagents follow `CLAUDE.md` rule 5 (model one tier below the main agent).
@@ -28,26 +28,24 @@ G1 gold labels -> G2 baseline -> F1 gate -> F2 chunker -> F3 join
 ## 2. Milestones
 
 ### G1. Hand-label the gold reels (TODO GOLD-1, P0)
-- [ ] Reels `gold/reel01` to `gold/reel13`. `reel01` to `reel06` drafts exist; 07 to 13 were still generating. Note: the working tree currently shows `gold/` deleted (`git status`); restore it from git before starting, and keep only `labels.json` and shots committed, never the `.mp4` files.
-- [ ] Scrub each video frame by frame (mpv `.` / `,`), correct the draft, save as `labels.json`. Include the optional fields (tiles, masks, match cuts, reverse, tilt) on reels that show them (TREND-1).
-- Done when: every reel has a checked `labels.json`; no `labels.draft.json` committed.
+- [ ] Reels `gold/reel01` to `gold/reel13`. The old detector-prefilled drafts and `gold/README.md` were removed from the tree; the `.mp4` files are gitignored and only `labels.json` is committed.
+- [ ] Scrub each video frame by frame (mpv `.` / `,`) and write `labels.json` in the compact `ir.Template` form, with the vocabulary in `docs/model-prompt.md`. Include tiles, masks, match cuts, reverse and tilt on reels that show them.
+- Done when: every reel has a `labels.json` that loads through `ir.expand`; no draft files are committed.
 - Complexity: L (human time).
 
-### G2. Baseline (TODO GOLD-2, P0)
-- [ ] `cd backend && .venv\Scripts\python -m tools.score`; first line into `gold/history.jsonl`; run `--providers` for the Gemini vs Pegasus table when a key exists.
-- [ ] One TODO item per detector below target, with its numbers. Write `gold/targets.json` from the baseline (`tests/test_ops.py` enforces it).
+### G2. First model run (TODO GOLD-2, P0)
+- [ ] After E1 and T0: score the first checkpoint on the gold reels; first line into `gold/history.jsonl`.
+- [ ] Write `gold/targets.json` from that run (per-track F1). A later checkpoint that drops a track by more than 0.05 fails the check.
 - Done when: history line exists, targets file exists.
 
 ### E1. Model evaluator
-Read first: `tools/score.py`, `app/stages/compare.py`.
-- [ ] Add `tools/score_model.py`: take a `Template` JSON per gold reel (from any source), score it with the same comparators and the same per-track F1 as `score.py`, plus the 60% style-check agreement used as today's baseline.
-- [ ] Output one table: pipeline arm vs model arm, per track.
-- Done when: running it on the current pipeline's templates reproduces `score.py` numbers.
+- [ ] `tools/score_model.py`: take a `Template` JSON per gold reel and the gold `labels.json`, and score per track: cuts (F1 at an exact frame and within 2 frames), transitions (type and window), text (exact words, start/end frames, animation id), effects (type and window), speed, camera, layout. Output one table and append to `gold/history.jsonl`.
+- Done when: scoring the gold labels against themselves gives F1 1.0 on every track, and a copy with one cut moved 3 frames scores below 1.0 on cuts only (tested).
 
 ### F1. Frame gate
-Read first: `app/evidence/frames.py`, `app/clients/ff.py`.
+Read first: `app/ingest.py`, `app/clients/ff.py`.
 - [ ] `app/gate.py: gate(proxy, threshold=12) -> Gated(kept: list[int], gaps: list[(start, end)], n_frames)`.
-- [ ] Normalise to 30 fps, 544 x 960. Keep a frame if it differs from the previous frame or the last kept frame by more than `THRESHOLD`; always keep both sides of a change; keep at least one per `MAX_GAP_FRAMES = 15`. Output absolute frame numbers burned into the image (small corner stamp) or passed in text; decide by checking Qwen reads them reliably.
+- [ ] Normalise to 30 fps, 544 x 960. Keep a frame if it differs from the previous frame or the last kept frame by more than `THRESHOLD`; always keep both sides of a change; keep at least one per `MAX_GAP_FRAMES = 15`. Absolute frame numbers go in the prompt as `f=<n>` text lines (`docs/model-prompt.md`); a corner stamp is only added if Qwen turns out to need it.
 - [ ] Per-region variant: 4 x 4 grid, trigger if any cell exceeds the threshold, so a caption popping in is kept.
 - [ ] Gap notes: "frames a to b unchanged, same as frame a".
 - Done when: on the gold reels at 30 s or less, kept share near 40% and zero labelled cuts, flashes, transition windows or text start/end frames lost (the artifact only proved cuts and flashes; the other three are the new test); sweep 4, 8, 12 recorded in section 9.
@@ -63,9 +61,10 @@ Read first: `app/evidence/frames.py`, `app/clients/ff.py`.
 - Done when: seam tests pass and a reel run as 3 chunks joins to the same template as the same reel in one chunk on a stubbed model.
 
 ### D1. Synthetic data generator
-Read first: `tests/synth.py`, `app/render/*`.
-- [ ] Random template sampler over the closed vocabularies (cuts, transitions, speed, effects, text, camera, layout, overlays), rendered by the PVE renderer over stock footage, label = the template used to render it. Ground truth is exact by construction.
-- [ ] Stock footage source with a licence that allows training (undecided; see `docs/Security.md` 4.2). Use synthetic marker footage until decided.
+Read first: `backend/tools/filmcraft_bridge.py`, `docs/model-prompt.md`.
+- [ ] First check that `filmcraft-cli --project p.fcproj export out.mp4` renders a bridge-written project headlessly (PRD open item 9) and which template fields the bridge can write (C1 table). Fields it cannot write stay out of the sampler.
+- [ ] Random template sampler over the closed vocabularies (cuts, transitions, speed, effects, text, camera, layout, overlays), written as a FilmCraft project over stock footage and rendered with `filmcraft-cli export`; label = the template used. Ground truth is exact by construction.
+- [ ] Stock footage source with a licence that allows training (undecided; see `docs/Security.md` 4.2). Use plain generated footage (FFmpeg `testsrc2`) until decided.
 - [ ] Output records `{reel_id, source: synthetic, frames, gap_notes, label}` under `training/`.
 - Done when: 100 reels generate with no tiling error and labels reload through `ir.Template`; 800 for the trial (all synthetic at stage 0).
 
@@ -74,12 +73,12 @@ Read first: `backend/tools/app_readers.py`, `filmcraft_bridge.py`, `data/mixkit/
 - [ ] Premiere Pro `.prproj` reader: ready. Alight Motion, VN, KineMaster: test on one real project each. CapCut: own edits only. InShot: skipped.
 - [ ] Contributor process: paid about ₹200 to ₹500 per reel, signed IP assignment, per-reel record. Needs the user's decision on label source and rights (PRD open items 1 and 2) before any paid collection.
 - [ ] Reader loss counts per app go in a table so the "floor" on reader gaps is tracked (Mixkit baseline: 531 unreadable items over 49 templates).
-- Done when: 20 real reels with labels read from project files, converted to `ir.Template`, round-tripped through the renderer and checked against the video by eye.
+- Done when: 20 real reels with labels read from project files, converted to `ir.Template`, written as `.fcproj` by the bridge and checked against the video by eye.
 
 ### T0. Trial: Qwen3-VL-2B on Kaggle 2x T4
 - [ ] About 800 reels, synthetic only (80/20 real/synthetic starts at T1), 1 to 2 epochs, about 40 h per epoch, chunked samples of 16 to 24k tokens, QLoRA.
 - [ ] Training loop, prompt format and JSON-only output constraint; evaluate each epoch with E1 on the gold reels (test set only).
-- Done when: the model returns valid `ir.Template` JSON on at least 95% of gold chunks and a per-track score table exists. Gate: any track above the pipeline arm, or a clear learning curve, before T1.
+- Done when: the model returns valid `ir.Template` JSON on at least 95% of gold chunks and a per-track score table exists. Gate: a clear learning curve on the gold reels before T1.
 - Cost: $0.
 
 ### T1. Pilot: Qwen3-VL-4B on Colab A100
@@ -95,27 +94,23 @@ Read first: `backend/tools/app_readers.py`, `filmcraft_bridge.py`, `data/mixkit/
 - Done when: it beats T2.
 
 ### C1. Converter to FilmCraft / EffectCraft
-Read first: `backend/tools/filmcraft_bridge.py`, `app/render/capabilities.py`.
+Read first: `backend/tools/filmcraft_bridge.py`, `docs/model-prompt.md`.
 - [ ] `app/convert.py: to_project(template) -> (.fcproj, report)`: validate against `ir.Template`; each slot becomes a solid-colour canvas; transitions, text, effects mapped where FilmCraft / EffectCraft can write them; everything else listed in the report with its reason.
 - [ ] Measure per-field FilmCraft / EffectCraft capability (currently unmeasured) and record it in a table; the report must match the table.
 - [ ] `.fcproj` is schema-1; FilmCraft migrates it.
 - Done when: a gold reel's template opens in FilmCraft with the right slot count and lengths, and the report lists every dropped field.
 
 ### T4. Production serving
-- [ ] Best checkpoint on 1x H100 per worker, about $0.05 to $0.15 per reel. Worker queue behind the existing project states.
-- [ ] A model arm in the pipeline selectable per reel; promote the checkpoint only if it scores higher than the Pegasus path on the gold set (PRD FR-21).
-- Done when: a reel uploaded in the UI produces a template via the model, validates through the same-shot and marker passes, and renders.
+- [ ] Best checkpoint on 1x H100 per worker, about $0.05 to $0.15 per reel. Worker queue behind the project statuses (`awaiting_model` to `ready`).
+- Done when: a reel uploaded in the UI produces a template via the model, passes the `ir.Template` check and the tiling check, and the UI offers the converted `.fcproj`.
 
 ## 3. Cross-cutting work
 
 | Item | Source | When |
 |---|---|---|
-| TREND-1: tune `camera.SHAKE_MIN/PUNCH_MIN`, `match_cuts.EDGE_MATCH/COLOUR_CHANGE`, `masks.MIN_BG`, `text.LIT` on real reels; 4 open checks | TODO.md | after G2 |
-| Security gaps: upload limits, subprocess timeouts, URL allow-list, remote asset deletion, secret scan | `docs/Security.md` | before any hosted use; timeouts and limits soon |
-| Front end gaps: mobile drawer, focus rings, aria-live | `docs/UI-UX-Brief.md` | any time |
-| Loss review: list the most frequent `loss` strings on gold reels; they are the next renderer features | `mvp-plan.md` M12 | after G2 |
-| `Remotion` adapter | `mvp-plan.md` M9 | only if HyperFrames fails somewhere |
-| Add `PERF` follow-ups (GPU OCR done; model inference cost) | TODO.md | as needed |
+| Security gaps: upload limits, subprocess timeouts, secret scan | `docs/Security.md` | before any hosted use; timeouts and limits soon |
+| Front end gaps: report view for converter losses, chunk progress | `docs/UI-UX-Brief.md` | with C1 and T0 |
+| Extend the vocabulary only for ids that show up in real reels and that C1 shows the converter can write | `docs/model-prompt.md` | after C1 |
 
 ## 4. Order of work (recommended)
 
@@ -135,15 +130,15 @@ Read first: `backend/tools/filmcraft_bridge.py`, `app/render/capabilities.py`.
 5. **Overfitting to synthetic data.** Real share is 80% from the pilot on; gold reels never train.
 6. **Costs scale 100x between stages.** Gates are score-driven, never calendar-driven.
 7. **FilmCraft capability unknown per field.** Converter report is the safety net; measure first.
-8. **Hand-label bias.** Drafts come from the detectors being scored; labellers must scrub the video, not accept the draft.
+8. **Hand-label bias.** Labels are written from the video, not from a model's draft; a model-prefilled draft would score the model against itself.
 
 ## 6. Environment facts
 
-Windows 11, Python 3.12 in `backend/.venv`, FFmpeg 9.0.2 full build, Node 24, RTX 2050 (4 GB) for local detectors, no Rust toolchain (`tools-bin/` holds FilmCraft and EffectCraft release binaries, SHA256-checked). Training runs off-machine (Kaggle, Colab, rented H100).
+Windows 11, Python 3.12 in `backend/.venv`, FFmpeg 9.0.2 full build, Node 24, RTX 2050 (4 GB) for local work, FFmpeg for decode only, no Rust toolchain (`tools-bin/` holds FilmCraft and EffectCraft release binaries, SHA256-checked). Training runs off-machine (Kaggle, Colab, rented H100).
 
 ## 7. Acceptance for the whole programme
 
-The model path ships when: a fine-tuned checkpoint scores above the pipeline arm on the gold reels in every track that matters to the user; the converter produces an openable FilmCraft project with a loss report; validation A passes on its output; per-reel cost is inside the stated range.
+The model path ships when: a fine-tuned checkpoint meets the per-track targets in `gold/targets.json` on the gold reels; the converter produces an openable FilmCraft project with a loss report; per-reel cost is inside the stated range.
 
 ## 8. Tracking
 
@@ -152,3 +147,4 @@ Tick boxes here. Failed or reshaped items stay listed with a dated note.
 ## 9. Decisions log
 
 - 2026-11-18: plan written from the architecture page, `mvp-plan.md` and the memory notes. Nothing in sections 2 to 7 has been run.
+- 2026-11-18: the old pipeline (detectors, video-AI prompting, fusion, extraction, FFmpeg/HyperFrames renderer, chat and matching) was removed; FFmpeg stays for decode only. The promotion rule "beat Pegasus prompting" was dropped with it: the model ships on per-track gold targets set from its own first run (G2). Synthetic reels render through `filmcraft-cli` (D1). The model vocabulary is FilmCraft / EffectCraft ids (`docs/model-prompt.md`).

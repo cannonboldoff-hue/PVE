@@ -35,10 +35,19 @@ def test_scene_to_valid_template_with_fade_in():
     t = ar.to_template(scene, "k")
     t = ir.Template.model_validate(t.model_dump(mode="json"))
     assert [(s.start, s.end) for s in t.slots] == [(0, 60)]  # one slot tiles the whole template
-    assert t.texts[0].anim_in.value == "fade" and t.texts[0].anim_out.value == "none"
+    assert t.texts[0].anim_in.value == "fadeIn" and t.texts[0].anim_out.value == "none"
     assert t.texts[0].keys[0].box.x == 400 / 1080
     assert t.effects[0].type.value == "other" and t.effects[0].type.raw["match"] == "ADBE Fill"
     assert t.unsupported == ["effectcraft import: effects: Fill"]
+
+
+def test_native_names():
+    assert ar.effect_type("Gaussian Blur") == "gaussian_blur" and ar.effect_type("Glow") == "ec.stylize.glow"
+    assert ar.effect_type("Fill") == "other" and ar.effect_type(None) == "other" and ar.effect_type("other") == "other"
+    assert ar.native_anim("fade", True) == "fadeIn" and ar.native_anim("fade", False) == "fadeOut"
+    assert ar.native_anim("slide_left", True) == "none" and ar.native_anim("pop", True) == "none"  # motion is in keys
+    assert ar.native_anim("typewriter", True) == "typewriter" and ar.native_anim("typewriter", False) == "other"
+    assert ar.native_anim("other", True) == "other"
 
 
 def test_anim_samples_pop_and_slide():
@@ -86,14 +95,14 @@ def test_vn_folder_to_template(tmp_path):
         (0, 30, "other", "keep"), (30, 45, "video", "swap"), (45, 60, "video", "swap")]
     assert t.slots[0].media.raw["colour"] == "#000000"
     join, cut = t.transitions  # one per boundary: a clip's transition is centred on its first frame, a hard cut has no width
-    assert (join.after_slot, join.type.value, join.start, join.end) == ("s01", "fade_black", 27, 33)
+    assert (join.after_slot, join.type.value, join.start, join.end) == ("s01", "dip_to_black", 27, 33)
     assert (cut.after_slot, cut.type.value, cut.start, cut.end) == ("s02", "cut", 45, 45)
-    assert t.narrative["source"]["tail"] == {"code": 1001, "type": "fade_black", "frames": 6}  # the reel-end fade joins no two slots
+    assert t.narrative["source"]["tail"] == {"code": 1001, "type": "dip_to_black", "frames": 6}  # the reel-end fade joins no two slots
     o = t.overlays[0]  # cropped to half height, so half the frame tall; the parent clip's old keys clamp to its start
     assert (o.start, o.end, o.binding) == (15, 45, "swap")
     assert [(k.frame, k.box.w, k.box.h) for k in o.keys] == [(15, 0.5, 0.25), (30, 1.0, 0.5)]
     x = t.texts[0]
-    assert (x.text.value, x.style.fill, x.anim_in.value, x.anim_out.value, x.anim_out_frames) == ("hello", "#C9EFF3", "none", "fade", 15)
+    assert (x.text.value, x.style.fill, x.anim_in.value, x.anim_out.value, x.anim_out_frames) == ("hello", "#C9EFF3", "none", "fadeOut", 15)
     assert abs(x.keys[0].box.y + x.keys[0].box.h / 2 - 0.25) < 1e-6  # VN positions are centres, y down
     assert t.narrative["source"]["swappable"] == t.narrative["source"]["declared_clips"] == 3
     assert any("speedCurve" in u for u in t.unsupported) and any("mFlowFrames" in u for u in t.unsupported)  # unread fields are named

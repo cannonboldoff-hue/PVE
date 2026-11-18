@@ -20,6 +20,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import get_args
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -33,11 +34,25 @@ MIXKIT = Path(__file__).resolve().parents[2] / "data" / "mixkit"
 # Premiere synthetic media: Media/FilePath holds a fourcc as a decimal number
 FOURCC = {1129270354: "color_matte", 1112293707: "black_video", 1196574294: "graphic", 1414680405: "transparent_video"}
 INTRINSIC = {"AE.ADBE Motion", "AE.ADBE Opacity", "AE.ADBE Text", "AE.ADBE AESDRConform", "AE.ADBE Time Remapping"}
-EFFECT_TYPE = {  # editor effect -> ir.EffectType; everything else is "other" with raw
-    "gaussian blur": "blur", "fast box blur": "blur", "camera lens blur": "blur", "directional blur": "blur",
-    "channel blur": "blur", "box blur": "blur", "glow": "glow", "noise": "grain", "noise hls auto": "grain",
-    "vignette": "vignette", "venetian blinds": "scanlines",
-}
+EFFECT_ALIAS = {"glow": "ec.stylize.glow", "add grain": "ec.noise.addgrain"}  # editor names whose native id differs
+
+
+def effect_type(name: str | None) -> str:
+    """An editor's effect name -> ir.EffectType: the FilmCraft / EffectCraft id when the name is one, else "other"
+    (the caller keeps the name in raw). FilmCraft follows Premiere's names, so most match once spaces become underscores."""
+    k = (name or "").strip().lower()
+    k = EFFECT_ALIAS.get(k) or k.replace(" ", "_")
+    return k if k != "other" and k in get_args(ir.EffectType) else "other"
+
+
+def native_anim(v: str, at_start: bool) -> str:
+    """The reader's in / out name -> ir.TextAnim. A fade is fadeIn / fadeOut. A slide or pop is not an id: the text's
+    `keys` already carry that motion, so it becomes "none". A typewriter only reads as an entrance."""
+    if v == "fade":
+        return "fadeIn" if at_start else "fadeOut"
+    if v == "typewriter":
+        return v if at_start else "other"
+    return v if v == "other" else "none"
 
 
 # ---------------------------------------------------------------- neutral scene
@@ -302,7 +317,7 @@ def report_lines(rep) -> list[str]:
 
 VN_PT_WIDTH = 375  # fontPointSize is in points of a 375-wide canvas: matched two titles of one preview, not more
 # integer codes named from one template's preview; every other code stays "other" with the raw number
-VN_TRANSITION = {1001: ("fade_black", 1.0), 1015: ("spin", 0.6)}  # 1001: brightness dip measured at 6 cuts; 1015: seen once
+VN_TRANSITION = {1001: ("dip_to_black", 1.0)}  # 1001: brightness dip measured at 6 cuts; 1015 was seen once as a spin, no confirmed native id
 VN_MASK = {5: "circle"}
 VN_ANIM_IN, VN_ANIM_OUT = {0: "none"}, {100: "fade"}  # each seen on one text and one layer
 VN_MEDIA = {1000: "video", 1002: "photo"}
@@ -547,7 +562,7 @@ def to_template(scene: dict, key: str) -> ir.Template:
         for fx in fxs:
             if fx.get("bypass"):
                 continue
-            t = EFFECT_TYPE.get((fx["name"] or "").lower(), "other")
+            t = effect_type(fx["name"])
             effects.append(ir.Effect(id=f"e{len(effects) + 1:02d}", start=a, end=b, params={"layer": name, "params": fx["params"]},
                                      type=ir.F[ir.EffectType](value=t, raw={"app": scene["app"], "match": fx["match"], "name": fx["name"]}, source=scene["app"])))
     if scene.get("slots"):  # the reader names every slot itself (VN main track: clips and colour cards)
@@ -570,7 +585,7 @@ def to_template(scene: dict, key: str) -> ir.Template:
         if slots:
             slots[0].start, slots[-1].end = 0, n  # slots tile 0..n
         joins = {tr["before"]: tr for tr in scene.get("transitions", []) if tr["before"] < len(at)}
-        for a, b in zip(slots, slots[1:]):  # one entry per boundary, hard cuts included, as stages/fusion.py writes them
+        for a, b in zip(slots, slots[1:]):  # one entry per boundary, hard cuts included, so slots tile with no gap
             tr = joins.get(at.index(b.id))
             if tr is None:
                 transitions.append(ir.Transition(after_slot=a.id, start=b.start, end=b.start,
@@ -617,7 +632,10 @@ def to_template(scene: dict, key: str) -> ir.Template:
                 low += [f"texts.{tid}.keys.0.box", f"texts.{tid}.style.size", f"texts.{tid}.style.outline_w"]
             ai, ai_n = x.get("anim_in") or (ai, ai_n)  # the reader took the animation from the project itself
             ao, ao_n = x.get("anim_out") or (ao, ao_n)
-            how = {"from": "project" if x.get("anim_raw") else "box path" if keys else "keyframes", "animators": x.get("animators", 0),
+            seen = {"seen_in": ai, "seen_out": ao}  # the reader's own names, kept next to the native ids
+            ai, ao = native_anim(ai, True), native_anim(ao, False)
+            ai_n, ao_n = (ai_n if ai != "none" else 0), (ao_n if ao != "none" else 0)
+            how = {"from": "project" if x.get("anim_raw") else "box path" if keys else "keyframes", "animators": x.get("animators", 0), **seen,
                    **({"app": x["anim_raw"]} if x.get("anim_raw") else {})}
             if x.get("animators"):  # per-character animators move glyphs inside a still box: names from the box are a guess
                 low += [f"texts.{tid}.anim_in", f"texts.{tid}.anim_out"]

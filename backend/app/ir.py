@@ -22,20 +22,67 @@ def s2f(seconds: float) -> int:
 
 
 # closed vocabularies; each has "other", and an "other" value always carries raw
+# Transition, effect and text-animation ids are FilmCraft / EffectCraft's own (docs/model-prompt.md), so the converter
+# writes them without a translation table. A direction is params["direction"] ("From North" | "From East" | ...).
 TransitionType = Literal[
-    "cut", "fade", "dissolve", "fade_black", "fade_white",
-    "slide_left", "slide_right", "slide_up", "slide_down",
-    "push_left", "push_right", "push_up", "push_down",
-    "wipe_left", "wipe_right", "wipe_up", "wipe_down",
-    "zoom_in", "zoom_out", "whip_left", "whip_right", "whip_up", "whip_down",
-    "spin", "glitch", "blur", "other",
+    "cut",
+    # dissolve
+    "cross_dissolve", "additive_dissolve", "blur_dissolve", "film_dissolve", "dip_to_black", "dip_to_white",
+    "dip_to_color", "luma_fade", "burn_alpha", "mosaic_transition",
+    # slide
+    "slide", "push", "whip", "split", "stretch", "roll", "roll_3d", "film_roll",
+    # motion
+    "block_motion", "flip_motion", "fold_motion", "pop_motion", "pull_motion", "spin_motion", "spring_motion",
+    "travel_motion",
+    # lights
+    "flash", "cross_zoom", "zoom_blur", "radial_blur", "directional_blur_transition", "lens_blur", "glow", "flare",
+    "light_leak", "light_sweep", "chroma_leak", "burn_chroma", "phosphor", "ray", "solarize", "stripe",
+    # grunge
+    "glitch", "chaos", "earthquake", "flicker", "glass", "grunge", "kaleidoscope", "liquid_distortion", "tv_power",
+    "vhs_damage",
+    # transformers
+    "spin_3d", "spinback_3d", "frame", "louver", "mirror_transition", "page_peel", "slice", "wave",
+    # wipe
+    "linear_wipe", "soft_wipe", "clock_wipe", "radial_wipe", "panel_wipe", "plateau_wipe", "stretch_wipe", "star_wipe",
+    "neon_wipe",
+    # iris
+    "iris_round", "iris_box", "iris_diamond", "iris_cross", "barn_doors", "center_split", "inset",
+    "other",
 ]
-EffectType = Literal["flash", "shake", "glitch", "rgb_split", "glow", "blur", "grain", "vignette", "scanlines",
-                     "zoom_punch", "other"]
+EffectType = Literal[
+    # lights
+    "rgb_split", "light_leaks", "edge_glow", "echo_glow", "wonder_glow", "glint", "volumetric_rays",
+    "ec.generate.lensflare", "ec.generate.cclightsweep", "ec.stylize.glow",
+    # blur
+    "gaussian_blur", "directional_blur", "bokeh_blur", "focus_blur", "channel_blur",
+    # colour
+    "vignette", "tint", "black_white", "invert", "color_pass", "brightness_contrast",
+    # distort
+    "lens_distortion", "magnify", "mirror", "spherize", "twirl", "wave_warp", "turbulent_displace",
+    # stylize
+    "strobe", "mosaic", "posterize", "find_edges", "roughen_edges", "brush_strokes", "ec.stylize.cckaleida",
+    "ec.stylize.motiontile", "ec.stylize.ccburnfilm",
+    # noise
+    "noise", "ec.noise.addgrain", "ec.vr.digitalglitch",
+    # time
+    "posterize_time", "ec.time.echo",
+    # motion
+    "camera_shake", "wiggle", "spin", "rotate_3d", "horizontal_flip", "vertical_flip",
+    "other",
+]
 CameraMove = Literal["static", "zoom_in", "zoom_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "handheld",
                      "shake", "other"]
-TextAnim = Literal["none", "fade", "pop", "slide_up", "slide_down", "slide_left", "slide_right", "typewriter",
-                   "word_highlight", "bounce", "other"]
+# EffectCraft text-animator and transition presets. Slides and pops are not ids: they are the text's `keys`.
+# Karaoke-style word lighting is `words` + `highlight`.
+TextAnim = Literal[
+    "none", "typewriter", "fadeUpCharacters", "bounceInWords", "trackingIn", "scramble", "blurIn", "jitter",
+    "dropInLines",
+    "fadeIn", "wipeInFromLeft", "wipeInFromRight", "wipeInFromTop", "wipeInFromBottom", "diagonalSweepIn",
+    "clockReveal", "fanOpen", "blindsOpen", "slatsDown", "pixelDissolveIn", "mosaicFadeIn", "cardFlipIn",
+    "gridDoorsIn", "lensPopIn", "lineSweepIn", "jawsCloseIn",
+    "fadeOut", "wipeOutToRight", "clockWipeOut", "blindsClose", "pixelDissolveOut", "cardFlipOut",
+    "other",
+]
 Layout = Literal["single", "blur_fill", "letterbox", "split_h", "split_v", "collage", "pip", "other"]
 OverlayKind = Literal["sticker", "emoji", "shape", "frame", "progress_bar", "logo", "other"]
 Role = Literal["hook", "establish", "detail", "action", "reveal", "reaction", "payoff", "cta", "other"]
@@ -52,9 +99,8 @@ class F(BaseModel, Generic[T]):
     value: T
     raw: Any = None  # measurement or free text the value came from
     conf: float = 1.0  # 0..1
-    source: str = ""  # "cuts", "ocr", "gemini", "fusion", "llm", "user"
-    evidence: list[str] = Field(default_factory=list)  # ids of Evidence items
-    binding: Binding | None = None  # set in extraction
+    source: str = ""  # "model", "premiere", "vn", "after_effects", "user"
+    binding: Binding | None = None  # keep / swap / drop; set by the readers
 
     @model_validator(mode="before")
     @classmethod
@@ -67,17 +113,6 @@ class F(BaseModel, Generic[T]):
         return d
 
 
-class Item(BaseModel):
-    """One Evidence item. Append-only."""
-    id: str  # "<track>_<n>", stable within a reference
-    track: str
-    start: int  # frame, inclusive
-    end: int  # frame, exclusive
-    data: dict = Field(default_factory=dict)  # track-specific payload
-    conf: float = 1.0
-    tool: str = ""  # "pyscenedetect 0.7.3", "opencv flow", ...
-
-
 class Source(BaseModel):
     key: str
     fingerprint: str
@@ -85,13 +120,6 @@ class Source(BaseModel):
     width: int
     height: int
     src_fps: float  # the original frame rate, for the record
-
-
-class Evidence(BaseModel):
-    items: list[Item] = Field(default_factory=list)
-
-    def track(self, name: str) -> list[Item]:
-        return [i for i in self.items if i.track == name]
 
 
 class Box(BaseModel):  # normalised 0..1, origin top-left
@@ -116,18 +144,6 @@ class Key(BaseModel):  # one keyframe of a moving thing
             return d
         return dict(zip(("frame", "scale", "rotation", "opacity"), (d[0], *d[5:8])),
                     box=dict(zip("xywh", d[1:5])))
-
-
-class ColourTarget(BaseModel):
-    """Per-shot Lab statistics (text and overlays masked out)."""
-    l_mean: float
-    l_std: float
-    a_mean: float
-    a_std: float
-    b_mean: float
-    b_std: float
-    saturation: float
-    contrast: float
 
 
 class ShakeWindow(BaseModel):
@@ -158,20 +174,6 @@ class Word(BaseModel):
     fill: str | None = None
 
 
-class Requirement(BaseModel):
-    media: Literal["video", "photo", "cutout", "any"] = "any"  # cutout: subject on alpha (WebM / MOV / PNG)
-    orientation: Literal["portrait", "landscape", "any"] = "any"
-    footage_frames: int = 0  # source frames the slot consumes, incl. lead and tail
-    shot_size: ShotSize = "none"
-    camera_from_clip: CameraMove = "static"  # movement the clip itself must contain (vs added by the template)
-    subject_role: str = ""
-    movement: str = ""
-    hard: dict = Field(default_factory=dict)
-    soft: dict = Field(default_factory=dict)
-    instructions: list[str] = Field(default_factory=list)  # plain-language shot list lines for the user
-    tiles: list["Requirement"] = Field(default_factory=list)  # boxes 1..n of a multi-box slot
-
-
 class Slot(BaseModel):
     id: str  # "s01"
     start: int  # nominal frames; boundaries between slots are the cut frames
@@ -193,9 +195,6 @@ class Slot(BaseModel):
     speed: list[tuple[float, float]] = Field(default_factory=lambda: [(0.0, 1.0)])  # (position 0..1, factor)
     reverse: bool = False
     freeze: list[tuple[int, int]] = Field(default_factory=list)  # frame ranges inside the slot that hold one frame
-    colour: ColourTarget | None = None
-    requirement: Requirement | None = None  # filled by requirements.py
-    evidence: list[str] = Field(default_factory=list)  # measurement items consumed (speed, colour, geometry)
 
     @property
     def frames(self) -> int:
@@ -208,8 +207,6 @@ class Transition(BaseModel):
     start: int  # window in frames; start == end means a hard cut
     end: int
     params: dict = Field(default_factory=dict)  # direction, softness ...
-    render: str = ""  # engine:name chosen by capabilities.py
-    loss: str = ""  # what the render could not reproduce
 
 
 class Effect(BaseModel):
@@ -219,8 +216,6 @@ class Effect(BaseModel):
     end: int
     strength: float = 1.0
     params: dict = Field(default_factory=dict)
-    render: str = ""
-    loss: str = ""
 
 
 class TextStyle(BaseModel):
@@ -248,11 +243,9 @@ class TextEvent(BaseModel):
     anim_out: F[TextAnim] = Field(default_factory=lambda: F[TextAnim](value="none"))
     anim_in_frames: int = 0
     anim_out_frames: int = 0
-    max_chars: int = 0  # from box width and display time
-    words: list[Word] = Field(default_factory=list)  # per-word reveal / highlight timing, when measured
+    words: list[Word] = Field(default_factory=list)  # per-word reveal / highlight timing, when seen
     highlight: str | None = None  # colour a lit word turns
-    key_words: list[int] = Field(default_factory=list)  # indices of the new text's words to highlight (LLM pick)
-    perspective: dict | None = None  # {rx, ry} degrees of 3D tilt, from the video AI (OCR cannot measure it)
+    perspective: dict | None = None  # {rx, ry} degrees of 3D tilt
 
 
 class Overlay(BaseModel):
@@ -266,7 +259,7 @@ class Overlay(BaseModel):
 
 
 class Layer(BaseModel):
-    """A mask, cutout or moving layer the video AI reported. No measurement behind it: low confidence."""
+    """A mask, cutout or moving layer."""
     id: str
     kind: F[LayerKind]
     start: int
@@ -275,8 +268,6 @@ class Layer(BaseModel):
     shape: str = ""  # circle, heart, person outline ...
     above_text: bool = False  # drawn over the text layer (a cutout in front of the words)
     bg: str | None = None  # shape mask: the flat colour around the shape
-    render: str = ""
-    loss: str = ""
 
 
 class Template(BaseModel):
@@ -291,35 +282,19 @@ class Template(BaseModel):
     overlays: list[Overlay] = Field(default_factory=list)
     layers: list[Layer] = Field(default_factory=list)
     narrative: dict = Field(default_factory=dict)  # hook, arc, payoff, cta as free text
-    unsupported: list[str] = Field(default_factory=list)  # evidence ids nothing could represent
+    unsupported: list[str] = Field(default_factory=list)  # lines a reader could not represent, one reason each
     low_conf: list[str] = Field(default_factory=list)  # field paths that need a user confirm
-    dropped: dict[str, str] = Field(default_factory=dict)  # evidence id -> reason it was dropped
 
     def cuts(self) -> list[int]:
         return [s.start for s in self.slots[1:]]
 
 
-class DeltaRow(BaseModel):
-    track: str
-    metric: str
-    ref: Any = None
-    render: Any = None
-    gap: float = 0.0
-    ok: bool = True
-
-
-class Delta(BaseModel):
-    rows: list[DeltaRow] = Field(default_factory=list)
-    coverage: float = 1.0  # share of evidence items used, dropped with a reason, or listed unsupported
-    passed: bool = False
-
-
 # ---- compact form: what the VL model reads and writes (fewer tokens, no bookkeeping) ----
-# Lossy on purpose: provenance (source, evidence, conf >= 0.8), engine output (render, loss) and the
-# unsupported / low_conf / dropped logs are not the model's to emit; floats round to 4 places; keyframes
-# in the middle of a hold collapse. Defaults are omitted. expand() restores them through validation.
+# Lossy on purpose: provenance (source, conf >= 0.8) and the unsupported / low_conf logs are not the model's
+# to emit; floats round to 4 places; keyframes in the middle of a hold collapse. Defaults are omitted.
+# expand() restores them through validation.
 
-_DERIVED = {"render", "loss", "unsupported", "low_conf", "dropped", "evidence"}
+_DERIVED = {"unsupported", "low_conf"}
 _F_KEYS = set(F.model_fields)
 
 
@@ -363,7 +338,7 @@ def _pack(k: dict) -> list:
     return [k["frame"], *v[:4], *tail]
 
 
-_FREE = {"params", "raw", "narrative", "hard", "soft", "shake", "perspective"}  # free-form dicts: never read as an F
+_FREE = {"params", "raw", "narrative", "shake", "perspective"}  # free-form dicts: never read as an F
 
 
 def _squeeze(o: Any, free: bool = False) -> Any:

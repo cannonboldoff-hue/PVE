@@ -1,5 +1,7 @@
 # Reel Template Compiler: MVP build plan
 
+> **Historical record.** The M0 to M12 code described here (detectors, video-AI prompting, fusion, extraction, FFmpeg / HyperFrames renderer, chat and clip matching) was removed on 2026-11-18. Read `docs/PRD.md` and `docs/Implementation-Plan.md` for what is current; git history before that date holds the code.
+
 Audience: the model (Opus) that will execute this, one milestone per session.
 Design write-up: https://claude.ai/artifact/6CiWnyQETJZXrztSoZa4Rf
 Research: `reports/*.md`.
