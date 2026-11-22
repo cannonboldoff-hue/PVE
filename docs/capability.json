@@ -767,273 +767,504 @@
   "id": "rgb_split",
   "writes": true,
   "renders": true,
-  "note": "inside max 28.8, outside max 0.0"
+  "note": "inside max 28.8, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "light_leaks",
   "writes": true,
   "renders": true,
-  "note": "inside max 14.5, outside max 0.0"
+  "note": "inside max 14.5, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "edge_glow",
   "writes": true,
   "renders": true,
-  "note": "inside max 29.7, outside max 0.0"
+  "note": "inside max 29.7, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "echo_glow",
   "writes": true,
   "renders": true,
-  "note": "inside max 76.1, outside max 0.0"
+  "note": "inside max 76.1, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "wonder_glow",
   "writes": true,
   "renders": true,
-  "note": "inside max 29.0, outside max 0.0"
+  "note": "inside max 29.0, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "glint",
   "writes": true,
   "renders": true,
-  "note": "inside max 46.1, outside max 0.0"
+  "note": "inside max 46.1, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "volumetric_rays",
   "writes": true,
   "renders": true,
-  "note": "inside max 30.6, outside max 0.0"
+  "note": "inside max 30.6, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "gaussian_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 67.8, outside max 0.0"
+  "note": "inside max 67.8, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "directional_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 12.4, outside max 0.0"
+  "note": "inside max 12.4, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "bokeh_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 23.3, outside max 0.0"
+  "note": "inside max 23.3, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "focus_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 12.1, outside max 0.0"
+  "note": "inside max 12.1, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "channel_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 38.1, outside max 0.0"
+  "note": "inside max 84.9, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "vignette",
   "writes": true,
   "renders": true,
-  "note": "inside max 36.9, outside max 0.0"
+  "note": "inside max 36.9, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "tint",
   "writes": true,
   "renders": true,
-  "note": "inside max 129.8, outside max 0.0"
+  "note": "inside max 129.8, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "black_white",
   "writes": true,
   "renders": true,
-  "note": "inside max 110.1, outside max 0.0"
+  "note": "inside max 110.1, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "invert",
   "writes": true,
   "renders": true,
-  "note": "inside max 245.5, outside max 0.0"
+  "note": "inside max 245.5, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "color_pass",
   "writes": true,
   "renders": true,
-  "note": "inside max 110.1, outside max 0.0"
+  "note": "inside max 110.1, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "brightness_contrast",
   "writes": true,
   "renders": true,
-  "note": "inside max 27.2, outside max 0.0"
+  "note": "inside max 27.2, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "lens_distortion",
   "writes": true,
   "renders": true,
-  "note": "inside max 58.8, outside max 0.0"
+  "note": "inside max 58.8, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "magnify",
   "writes": true,
   "renders": true,
-  "note": "inside max 13.4, outside max 0.0"
+  "note": "inside max 13.4, outside max 0.1"
  },
  {
   "field": "effect",
   "id": "mirror",
   "writes": true,
   "renders": true,
-  "note": "inside max 117.1, outside max 0.0"
+  "note": "inside max 117.1, outside max 0.1"
  },
  {
   "field": "effect",
   "id": "spherize",
   "writes": true,
   "renders": true,
-  "note": "inside max 15.9, outside max 0.0"
+  "note": "inside max 15.9, outside max 0.1"
  },
  {
   "field": "effect",
   "id": "twirl",
   "writes": true,
   "renders": true,
-  "note": "inside max 3.2, outside max 0.0"
+  "note": "inside max 3.2, outside max 0.1"
  },
  {
   "field": "effect",
   "id": "wave_warp",
   "writes": true,
   "renders": true,
-  "note": "inside max 10.3, outside max 0.0"
+  "note": "inside max 10.0, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "turbulent_displace",
   "writes": true,
   "renders": true,
-  "note": "inside max 32.6, outside max 0.0"
+  "note": "inside max 32.6, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "strobe",
   "writes": true,
   "renders": true,
-  "note": "inside max 129.8, outside max 0.0"
+  "note": "inside max 129.5, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "mosaic",
   "writes": true,
   "renders": true,
-  "note": "inside max 30.5, outside max 0.0"
+  "note": "inside max 30.5, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "posterize",
   "writes": true,
   "renders": true,
-  "note": "inside max 2.5, outside max 0.0"
+  "note": "inside max 2.5, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "find_edges",
   "writes": true,
   "renders": true,
-  "note": "inside max 127.2, outside max 0.0"
+  "note": "inside max 127.2, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "roughen_edges",
   "writes": true,
   "renders": true,
-  "note": "inside max 2.0, outside max 0.0"
+  "note": "inside max 2.0, outside max 0.1"
  },
  {
   "field": "effect",
   "id": "brush_strokes",
   "writes": true,
   "renders": true,
-  "note": "inside max 11.3, outside max 0.0"
+  "note": "inside max 11.3, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "noise",
   "writes": true,
   "renders": true,
-  "note": "inside max 20.6, outside max 0.0"
+  "note": "inside max 20.7, outside max 0.3"
  },
  {
   "field": "effect",
   "id": "posterize_time",
   "writes": true,
   "renders": true,
-  "note": "inside max 7.9, outside max 0.0"
+  "note": "inside max 7.9, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "camera_shake",
   "writes": true,
   "renders": true,
-  "note": "inside max 38.2, outside max 0.0"
+  "note": "inside max 37.3, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "wiggle",
   "writes": true,
   "renders": true,
-  "note": "inside max 46.7, outside max 0.0"
+  "note": "inside max 45.9, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "spin",
   "writes": true,
   "renders": true,
-  "note": "inside max 229.9, outside max 0.0"
+  "note": "inside max 232.3, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "rotate_3d",
   "writes": true,
   "renders": true,
-  "note": "inside max 77.4, outside max 0.0"
+  "note": "inside max 77.4, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "horizontal_flip",
   "writes": true,
   "renders": true,
-  "note": "inside max 234.1, outside max 0.0"
+  "note": "inside max 234.1, outside max 0.2"
  },
  {
   "field": "effect",
   "id": "vertical_flip",
   "writes": true,
   "renders": true,
-  "note": "inside max 19.8, outside max 0.0"
+  "note": "inside max 19.8, outside max 0.2"
+ },
+ {
+  "field": "effect_strength",
+  "id": "rgb_split",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "light_leaks",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "edge_glow",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "echo_glow",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "wonder_glow",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "glint",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "volumetric_rays",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "gaussian_blur",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "directional_blur",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "bokeh_blur",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "focus_blur",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "channel_blur",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "vignette",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "tint",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "invert",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "brightness_contrast",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "lens_distortion",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "magnify",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "spherize",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "twirl",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "wave_warp",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "turbulent_displace",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "strobe",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "mosaic",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "posterize",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.2"
+ },
+ {
+  "field": "effect_strength",
+  "id": "find_edges",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "roughen_edges",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "noise",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "posterize_time",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "camera_shake",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "wiggle",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "spin",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
+ },
+ {
+  "field": "effect_strength",
+  "id": "rotate_3d",
+  "writes": true,
+  "renders": true,
+  "note": "strength 0 differs by up to 0.0"
  },
  {
   "field": "effect",
@@ -1103,28 +1334,49 @@
   "id": "speed",
   "writes": true,
   "renders": true,
-  "note": "inside max 12.7, outside max 0.0"
+  "note": "inside max 11.3, outside max 0.0"
  },
  {
   "field": "reverse",
   "id": "reverse",
   "writes": true,
   "renders": true,
-  "note": "inside max 9.1, outside max 0.0"
+  "note": "inside max 8.2, outside max 0.0"
  },
  {
   "field": "freeze",
   "id": "freeze",
   "writes": true,
   "renders": true,
-  "note": "inside max 11.8, outside max 0.0"
+  "note": "inside max 9.2, outside max 0.0"
  },
  {
   "field": "camera",
   "id": "camera",
   "writes": true,
   "renders": true,
-  "note": "inside max 79.2, outside max 0.0"
+  "note": "inside max 88.3, outside max 0.0"
+ },
+ {
+  "field": "rotation",
+  "id": "rotation",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 102.3, outside max 0.0"
+ },
+ {
+  "field": "shake",
+  "id": "shake",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 34.2, outside max 0.0"
+ },
+ {
+  "field": "layer",
+  "id": "rotation",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 11.4, outside max 0.0"
  },
  {
   "field": "text_preset",

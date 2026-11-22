@@ -16,6 +16,7 @@ schema-1 project shape (FilmCraft migrates it on open; filmcraft/docs/project-fi
 import colorsys
 import hashlib
 import json
+import math
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -31,7 +32,9 @@ SAT, VAL = 0.65, 0.9  # asset colours: saturated enough to be far from a neighbo
 GOLDEN = 0.6180339887498949  # hue step between assets: neighbours are 0.38 of the wheel apart, no repeat for a long run
 TRANSITIONS = [i for i in get_args(ir.TransitionType) if i not in ("cut", "other")]
 # (field, id) pairs the converter writes natively. Text fades are keyed in text_effect; the rest grow phase by phase.
-WRITERS: set[tuple[str, str]] = {("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
+EFFECTS = [i for i in get_args(ir.EffectType) if i != "other" and not i.startswith("ec.")]
+WRITERS: set[tuple[str, str]] = ({("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
+                                 | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")})
 # Transition parameters (filmcraft/crates/project/src/vtransition.rs): the choice lists and who has which parameter.
 DIR_OPTS = ["From North", "From East", "From South", "From West"]
 AXIS_OPTS = ["Horizontal", "Vertical"]
@@ -47,6 +50,36 @@ TRANSITION_COLOUR = {"dip_to_color", "flare", "flash", "light_leak", "light_swee
 LOSS_NO_ROOM = "no room: empty window or no neighbouring slot"
 LOSS_NO_PARAM = "this transition has no such parameter, or the value is not one of its options"
 LOSS_CLAMPED = "window clamped to the two neighbouring slots"
+LOSS_EFFECT_WINDOW = "empty window, or the window is outside the reel"
+LOSS_EFFECT_CLAMPED = "window clamped to the reel"
+LOSS_NO_EFFECT_PARAM = "this effect has no such parameter, or the value is not usable"
+LOSS_BAD_SPEED = "speed factors must be positive and positions 0..1"
+LOSS_BAD_FREEZE = "freeze range outside the slot"
+LOSS_LABEL_ONLY = "a camera label with no path or shake to draw"
+# What `strength` (0..1) moves, per effect: (param id, value at strength 0, value at strength 1). Strength 1 is the value
+# measured to draw in docs/capability.json (the default where it does something, else a visible one). Effects missing
+# here (black_white, color_pass, mirror, the flips, brush_strokes: no setting leaves the picture alone) have nothing to scale and ignore strength.
+EFFECT_PRIMARY: dict[str, list[tuple[str, float, float]]] = {
+    "rgb_split": [("amount", 0.0, 10.0)], "light_leaks": [("intensity", 0.0, 70.0)], "edge_glow": [("intensity", 0.0, 150.0)],
+    "echo_glow": [("intensity", 0.0, 100.0)], "wonder_glow": [("intensity", 0.0, 100.0)], "glint": [("intensity", 0.0, 100.0)],
+    "volumetric_rays": [("intensity", 0.0, 100.0)], "gaussian_blur": [("blurriness", 0.0, 40.0)],
+    "directional_blur": [("length", 0.0, 20.0)], "bokeh_blur": [("amount", 0.0, 10.0)], "focus_blur": [("amount", 0.0, 20.0)],
+    "channel_blur": [("red", 0.0, 60.0), ("green", 0.0, 60.0), ("blue", 0.0, 60.0)], "vignette": [("amount", 0.0, -50.0)],
+    "tint": [("amount", 0.0, 100.0)], "invert": [("blend", 100.0, 0.0)], "brightness_contrast": [("brightness", 0.0, 50.0)],
+    "lens_distortion": [("curvature", 0.0, 80.0)], "magnify": [("magnification", 100.0, 200.0)],
+    "spherize": [("radius", 0.0, 120.0)], "twirl": [("angle", 0.0, 50.0)], "wave_warp": [("height", 0.0, 10.0)],
+    "turbulent_displace": [("amount", 0.0, 50.0)], "strobe": [("blend", 100.0, 0.0)],
+    "mosaic": [("horizontal", 1000.0, 10.0), ("vertical", 1000.0, 10.0)], "posterize": [("levels", 255.0, 3.0)],
+    "find_edges": [("blend", 100.0, 0.0)], "roughen_edges": [("border", 0.0, 8.0)],
+    "noise": [("amount", 0.0, 60.0)], "posterize_time": [("rate", 30.0, 12.0)],
+    "camera_shake": [("amount", 0.0, 20.0), ("rotation", 0.0, 1.0), ("zoom", 0.0, 5.0)], "wiggle": [("amount", 0.0, 20.0)],
+    "spin": [("amount", 0.0, 360.0)], "rotate_3d": [("rot_y", 0.0, 45.0)],
+}
+# Effects that need the clip's own time (hold frames, spin over the clip): an adjustment layer composites one instant and
+# draws nothing for them, so they go on the slot clips, which are cut at the effect's edges.
+CLIP_EFFECTS = {"posterize_time", "spin"}
+EFFECT_COLOUR = {"strobe": "color", "vignette": "color", "color_pass": "color", "edge_glow": "color", "glint": "color",
+                 "volumetric_rays": "color", "light_leaks": "c1"}  # the parameter a template's "color" sets
 LOSS_NO_WRITER = "no writer: marker only"
 LOSS_NOT_RENDERING = "does not render"
 
@@ -121,9 +154,134 @@ def slot_fields(s: ir.Slot) -> list[tuple[str, str]]:
         f.append(("reverse", "reverse"))
     if s.freeze:
         f.append(("freeze", "freeze"))
-    if s.camera_path or s.shake or s.shake_windows or s.camera.value != "static":
+    if s.camera_path or s.shake or s.shake_windows:
         f.append(("camera", "camera"))
+    elif s.camera.value != "static":
+        f.append(("camera_label", "camera"))
     return f
+
+
+def slot_problem(s: ir.Slot, field: str) -> str | None:
+    """Why a slot field cannot be drawn although the converter has a writer for it."""
+    n = s.end - s.start
+    if field == "speed" and any(f <= 0 or not 0 <= p <= 1 for p, f in s.speed):
+        return LOSS_BAD_SPEED
+    if field == "freeze" and any(a < 0 or b <= a or b > n for a, b in s.freeze):
+        return LOSS_BAD_FREEZE
+    return None
+
+
+def slot_pieces(s: ir.Slot, base: int, use: set[str], splits: tuple[int, ...] = ()) -> tuple[list[dict], float]:
+    """Cut a slot into constant-speed pieces. Each piece is {a, b (frames from the slot start), speed, src (source frame
+    it starts at), reverse, hold (the source frame it holds, or None)}. The source cursor starts at `base` (frames kept
+    before the cut for a transition), moves `speed` source frames per frame and stands still during a freeze. A reversed
+    slot plays the same source span backwards: every piece's range is mirrored about it. `splits` are extra cut points
+    (frames from the slot start) that change nothing but where a clip ends. Returns the pieces and the end of the
+    source span."""
+    n = s.end - s.start
+    at = [(round(p * n), f) for p, f in sorted(s.speed)] if "speed" in use else [(0, 1.0)]
+    if at[0][0] > 0:
+        at.insert(0, (0, 1.0))
+    frozen = [(max(0, a), min(n, b)) for a, b in s.freeze] if "freeze" in use else []
+    marks = {0, n} | {a for a, _ in at if 0 < a < n} | {x for ab in frozen for x in ab} | {x for x in splits if 0 < x < n}
+    pieces, cur = [], float(base)
+    xs = sorted(marks)
+    for a, b in zip(xs, xs[1:]):
+        if any(fa <= a < fb for fa, fb in frozen):
+            pieces.append({"a": a, "b": b, "speed": 1.0, "src": cur, "reverse": False, "hold": cur})
+        else:
+            f = [f for fa, f in at if fa <= a][-1]
+            pieces.append({"a": a, "b": b, "speed": f, "src": cur, "reverse": False, "hold": None})
+            cur += (b - a) * f
+    if "reverse" in use:
+        for pc in pieces:
+            if pc["hold"] is None:
+                pc["src"], pc["reverse"] = base + cur - (pc["src"] + (pc["b"] - pc["a"]) * pc["speed"]), True
+            else:
+                pc["src"] = pc["hold"] = base + cur - 1 - pc["hold"]
+    return pieces, cur
+
+
+def shake_at(s: ir.Slot, frame: int) -> tuple[float, float] | None:
+    """(amp, hz) of the shake active at an absolute frame, or None. Windows limit it when the slot has any."""
+    rel = frame - s.start
+    if s.shake_windows:
+        return next(((w.amp, w.hz) for w in s.shake_windows if w.start <= rel < w.end), None)
+    amp, hz = (s.shake or {}).get("amp"), (s.shake or {}).get("hz")
+    return (float(amp), float(hz)) if isinstance(amp, (int, float)) and isinstance(hz, (int, float)) and amp > 0 and hz > 0 else None
+
+
+def shake_offset(key: str, s: ir.Slot, frame: int, w: int) -> tuple[float, float]:
+    """Pixels of shake at a frame: two sines of the given rate with seeded phases, so the same slot shakes the same way
+    on every run. amp is the std as a share of the width, hence the sqrt(2) between std and peak."""
+    a = shake_at(s, frame)
+    if not a:
+        return 0.0, 0.0
+    d = hashlib.sha256(f"{key}:{s.id}".encode("utf-8")).hexdigest()
+    ph = [int(d[i:i + 8], 16) / 16 ** 8 * math.tau for i in (0, 8)]
+    peak, t = a[0] * w * math.sqrt(2), (frame - s.start) / FPS
+    return peak * math.sin(math.tau * a[1] * t + ph[0]), peak * math.sin(math.tau * a[1] * 1.31 * t + ph[1])
+
+
+def view_at(s: ir.Slot, frame: int) -> tuple[float, float, float, float]:
+    """(zoom, centre x, centre y, rotation) of the camera path at an absolute frame, linear between keys."""
+    ks = sorted(s.camera_path, key=lambda k: k.frame)
+    if not ks:
+        return 1.0, 0.5, 0.5, 0.0
+
+    def v(k: ir.Key) -> tuple[float, float, float, float]:
+        return 1 / max(k.box.w, 0.05), k.box.x + k.box.w / 2, k.box.y + k.box.h / 2, k.rotation
+    if frame <= ks[0].frame:
+        return v(ks[0])
+    for k0, k1 in zip(ks, ks[1:]):
+        if frame <= k1.frame:
+            u = (frame - k0.frame) / max(1, k1.frame - k0.frame)
+            return tuple(a + u * (b - a) for a, b in zip(v(k0), v(k1)))  # type: ignore[return-value]
+    return v(ks[-1])
+
+
+def camera_keys(t: ir.Template, s: ir.Slot, w: int, h: int, a: int, b: int) -> dict:
+    """Keyed scale / position / rotation for the motion effect of the piece covering absolute frames [a, b): the camera
+    path puts the visible source region on the frame (zoom z, region centre c: scale 100 z, position moved by (0.5 - c) z
+    of the frame), and shake is added on top at every frame it is active. Times are frames from the piece start."""
+    frames = {a, b - 1} | {k.frame for k in s.camera_path if a <= k.frame < b} | {f for f in range(a, b) if shake_at(s, f)}
+    ks: dict[str, list] = {"scale": [], "position": [], "rotation": []}
+    for f in sorted(frames):
+        z, cx, cy, rot = view_at(s, f)
+        dx, dy = shake_offset(t.key, s, f, w)
+        pos = {"x": w / 2 + (0.5 - cx) * w * z + dx, "y": h / 2 + (0.5 - cy) * h * z + dy}
+        for name, kind, val in (("scale", "Float", 100 * z), ("position", "Vec2", pos), ("rotation", "Float", rot)):
+            ks[name].append({"time": tk(f - a), "value": {kind: val}, "interp": "Linear"})
+    return ks
+
+
+def effect_params(e: ir.Effect, w: int, h: int) -> tuple[dict, list[str]]:
+    """FilmCraft params of an effect: strength moves the primary parameters between their two ends, "amount" replaces the
+    strength-1 end of the first one, "color" sets the colour parameter. Anything else the template gives is dropped."""
+    ty, s = e.type.value, min(1.0, max(0.0, e.strength))
+    prim = EFFECT_PRIMARY.get(ty, [])
+    params: dict = {}
+    dropped: list[str] = []
+    amount = e.params.get("amount")
+    for j, (pid, lo, hi) in enumerate(prim):
+        if j == 0 and isinstance(amount, (int, float)) and not isinstance(amount, bool):
+            hi = float(amount)
+        params[pid] = P("Float", lo + s * (hi - lo))
+    if ty == "spherize":
+        params["center"] = P("Vec2", {"x": w / 2, "y": h / 2})  # an automatic centre is not drawn at all sizes
+    for k, v in e.params.items():
+        if k == "amount" and prim:
+            continue
+        if k == "color" and ty in EFFECT_COLOUR and is_hex(v):
+            params[EFFECT_COLOUR[ty]] = P("Color", rgba(v))
+        else:
+            dropped.append(k)
+    return params, dropped
+
+
+def effect_window(t: ir.Template, e: ir.Effect) -> tuple[int, int] | None:
+    start, end = max(0, e.start), min(t.n_frames, e.end)
+    return (start, end) if end > start else None
 
 
 def window(t: ir.Template, tr: ir.Transition) -> tuple[int, int] | None:
@@ -195,6 +353,14 @@ class Builder:
 
     def matte(self, name: str, color: list[float], dur: int) -> int:
         return self.media_item(name, {"Generator": {"ColorMatte": {"color": color}}}, self.video_info(name, "Synthetic", dur, self.w, self.h))
+
+    def adjustment(self, dur: int) -> int:
+        """An adjustment layer: its effects apply to the tracks below it, only where its clip is."""
+        i = self.id()
+        self.items[str(i)] = {"id": i, "name": "Adjustment", "label": "Iris", "kind": {"AdjustmentLayer": {
+            "width": self.w, "height": self.h, "rate": {"num": FPS, "den": 1}, "duration": dur}}}
+        self.bin_children.append({"Item": i})
+        return i
 
     def graphic(self) -> int:
         i = self.id()
@@ -274,9 +440,12 @@ def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
     return {"effect": "graphic_text", "enabled": True, "params": params}
 
 
-def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None = None) -> tuple[dict, list[dict]]:
+def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None = None,
+               fill: Path | None = None) -> tuple[dict, list[dict]]:
     """The .fcproj dict and the loss report. slots_only switches every track but the slots off (a clean render of the
-    slots alone). A report row is {kind, id, value, start, end, reason}; id and kind are what rendered_label reads."""
+    slots alone). fill is one moving clip used under every slot instead of the colour canvases (training data: speed and
+    camera are invisible on a flat colour); it is an input only, FilmCraft still draws the output. A report row is
+    {kind, id, value, start, end, reason}; id and kind are what rendered_label reads."""
     src = t.narrative.get("source", {})
     w, h = int(src.get("width") or 1080), int(src.get("height") or 1920)
     b = Builder(t.key, w, h)
@@ -286,16 +455,59 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
     def lose(kind: str, id_: str, value: str, start: int, end: int, reason: str) -> None:
         report.append({"kind": kind, "id": id_, "value": value, "start": start, "end": end, "reason": reason})
 
-    # V1: slot placeholders, one seeded colour per asset
-    clips = []
+    slot_at = {x.id: i for i, x in enumerate(t.slots)}
+    # a slot whose shot comes in through a transition needs frames before its cut, and its outgoing shot frames after its end
+    handle, tail = [0] * len(t.slots), [0] * len(t.slots)
+    for tr in t.transitions:
+        win = window(t, tr)
+        if tr.type.value != "cut" and win and drawn("transition", tr.type.value):
+            i = slot_at[tr.after_slot]
+            handle[i + 1] = max(handle[i + 1], t.slots[i].end - win[0])
+            tail[i] = max(tail[i], win[1] - t.slots[i].end)
+    # effects that can be placed: their window and params (the loop below reports the others)
+    placed: dict[str, tuple[tuple[int, int], dict, list[str]]] = {}
+    for e in t.effects:
+        win = effect_window(t, e)
+        if drawn("effect", e.type.value) and win:
+            placed[e.id] = (win, *effect_params(e, w, h))
+    # V1: slot clips, one seeded colour per asset; a slot with speed changes or freezes is several clips
+    fill_item = None
+    if fill and (info := probe(fill)):
+        fill_item = b.media_item(fill.name, {"File": {"path": str(fill.resolve())}}, info)
+    slot_clips: list[list[dict]] = []
     ids = assets(t)
     for i, s in enumerate(t.slots):
-        m = b.matte(f"{s.id} placeholder", [*asset_colour(t.key, ids[i][0]), 1.0], tk(n))
-        clips.append(b.clip(m, f"{s.id} ({s.media.value})", s.start, s.end))
+        use: set[str] = set()
         for field, fid in slot_fields(s):
+            problem = slot_problem(s, field)
             if not drawn(field, fid):
-                lose(field, s.id, fid, s.start, s.end, why(field, fid))
-    b.track("Slots", clips)
+                lose(field, s.id, fid, s.start, s.end, why(field, fid) if field != "camera_label" else LOSS_LABEL_ONLY)
+            elif problem:
+                lose(field, s.id, fid, s.start, s.end, problem)
+            else:
+                use.add(field)
+        on_clip = [(e, placed[e.id][0], placed[e.id][1]) for e in t.effects
+                   if e.id in placed and e.type.value in CLIP_EFFECTS and placed[e.id][0][0] < s.end and placed[e.id][0][1] > s.start]
+        cuts = tuple(x - s.start for _, win, _ in on_clip for x in win)
+        pieces, end = slot_pieces(s, handle[i], use, cuts)
+        item = fill_item or b.matte(f"{s.id} placeholder", [*asset_colour(t.key, ids[i][0]), 1.0], tk(max(n, math.ceil(end) + tail[i] + 1)))
+        cl = []
+        for pc in pieces:
+            c = b.clip(item, f"{s.id} ({s.media.value})", s.start + pc["a"], s.start + pc["b"])
+            c["speed"], c["source_in"] = pc["speed"], tk(pc["src"])
+            if pc["reverse"]:
+                c["reverse"] = True
+            if pc["hold"] is not None:
+                c["frame_hold"] = tk(pc["hold"])
+            for e, win, params in on_clip:
+                if win[0] <= s.start + pc["a"] and s.start + pc["b"] <= win[1]:
+                    c["effects"].append({"effect": e.type.value, "enabled": True, "params": params})
+            if "camera" in use:
+                for name, keys in camera_keys(t, s, w, h, s.start + pc["a"], s.start + pc["b"]).items():
+                    c["effects"][0]["params"][name] = {"value": keys[0]["value"], "keyframes": keys}
+            cl.append(c)
+        slot_clips.append(cl)
+    b.track("Slots", [c for cl in slot_clips for c in cl])
     # solid layers
     for L in t.layers:
         name = L.kind.raw.get("name", "") if isinstance(L.kind.raw, dict) else ""
@@ -316,11 +528,30 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
                 "stroke": P("Bool", bool(raw.get("stroke"))), "stroke_color": P("Color", rgba(raw.get("stroke"))),
                 "stroke_width": P("Float", float(raw.get("stroke_px") or 0)), "stroke_type": P("Choice", 2),
                 "position": P("Vec2", {"x": (k.box.x + k.box.w / 2) * w, "y": (k.box.y + k.box.h / 2) * h}),
-                "opacity": P("Float", round(k.opacity * 100, 2))}}
+                "opacity": P("Float", round(k.opacity * 100, 2)), "rotation": P("Float", k.rotation)}}
             b.track(f"Layer {L.id}", [b.clip(g, f"{L.id} {name}", L.start, L.end, [shape])], enabled=not slots_only)
         else:
             b.marker(L.start, L.end, f"layer {L.id}", json.dumps(L.kind.raw, default=str))
             lose("layer", L.id, L.kind.value, L.start, L.end, LOSS_NO_WRITER)
+    # effects: an adjustment layer clip over the effect's frames, below the texts so the words stay clean
+    adj = None
+    for e in t.effects:
+        ty = e.type.value
+        win = effect_window(t, e)
+        if not drawn("effect", ty) or win is None:
+            b.marker(e.start, e.end, f"fx {ty}: {(e.type.raw or {}).get('name', '')}", json.dumps(e.type.raw, default=str))
+            lose("effect", e.id, ty, e.start, e.end, why("effect", ty) if win else LOSS_EFFECT_WINDOW)
+            continue
+        if win != (e.start, e.end):
+            lose("effect_window", e.id, ty, win[0], win[1], LOSS_EFFECT_CLAMPED)
+        _, params, dropped = placed[e.id]
+        for k in dropped:
+            lose("effect_param", f"{e.id}:{k}", k, win[0], win[1], LOSS_NO_EFFECT_PARAM)
+        if ty in CLIP_EFFECTS:
+            continue  # already on the slot clips
+        adj = adj or b.adjustment(tk(n))
+        fx = {"effect": ty, "enabled": True, "params": params}
+        b.track(f"Fx {e.id}", [b.clip(adj, f"{e.id} {ty}", win[0], win[1], [fx])], enabled=not slots_only)
     # texts, one track each (FilmCraft track items may not overlap)
     for x in t.texts:
         if not x.keys:  # no box path: nothing to place the text on
@@ -333,15 +564,10 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         for side, a in (("in", x.anim_in), ("out", x.anim_out)):
             if a.value != "none" and not drawn("text_preset", a.value):
                 lose("text_preset", f"{x.id}:{side}", a.value, x.start, x.end, why("text_preset", a.value))
-    for e in t.effects:
-        if not drawn("effect", e.type.value):
-            b.marker(e.start, e.end, f"fx {e.type.value}: {(e.type.raw or {}).get('name', '')}", json.dumps(e.type.raw, default=str))
-            lose("effect", e.id, e.type.value, e.start, e.end, why("effect", e.type.value))
     for o in t.overlays:
         if not drawn("overlay", o.kind.value):
             b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
             lose("overlay", o.id, o.kind.value, o.start, o.end, why("overlay", o.kind.value))
-    slot_at = {s.id: i for i, s in enumerate(t.slots)}
     for tr in t.transitions:
         ty = tr.type.value
         if ty == "cut":
@@ -358,8 +584,7 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         for k in dropped:
             lose("transition_param", f"{tr.after_slot}:{k}", k, start, end, LOSS_NO_PARAM)
         i = slot_at[tr.after_slot]
-        out_clip, in_clip = clips[i], clips[i + 1]
-        in_clip["source_in"] = max(in_clip["source_in"], tk(t.slots[i].end - start))  # the incoming shot needs frames before its cut
+        out_clip, in_clip = slot_clips[i][-1], slot_clips[i + 1][0]
         b.video_tracks[0]["transitions"].append({"id": b.id(), "effect": effect, "start": tk(start), "duration": tk(end) - tk(start),
                                                  "from": out_clip["id"], "to": in_clip["id"], "align": "CenterAtCut", "reverse": False})
     for u in t.unsupported:
@@ -395,6 +620,10 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
             tr.start, tr.end = w
         tr.params = {k: v for k, v in tr.params.items() if ("transition_param", f"{tr.after_slot}:{k}") not in lost}
     out.effects = [e for e in out.effects if ("effect", e.id) not in lost]
+    for src, e in zip([x for x in t.effects if ("effect", x.id) not in lost], out.effects):
+        if ("effect_window", e.id) in lost and (win := effect_window(t, src)):
+            e.start, e.end = win
+        e.params = {k: v for k, v in e.params.items() if ("effect_param", f"{e.id}:{k}") not in lost}
     out.overlays = [o for o in out.overlays if ("overlay", o.id) not in lost]
     out.layers = [L for L in out.layers if ("layer", L.id) not in lost]
     out.texts = [x for x in out.texts if ("text", x.id) not in lost]
@@ -414,6 +643,8 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
             s.freeze = []
         if ("camera", s.id) in lost:
             s.camera, s.camera_path, s.shake, s.shake_windows = ir.F[ir.CameraMove](value="static"), [], None, []
+        if ("camera_label", s.id) in lost:
+            s.camera = ir.F[ir.CameraMove](value="static")
     return out
 
 

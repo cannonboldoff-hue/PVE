@@ -31,7 +31,8 @@ def test_capability_covers_the_vocabulary():
     assert ids("effect") == set(rc.real(ir.EffectType))
     assert ids("text_preset") == {i for i in rc.real(ir.TextAnim) if i != "none"}
     assert ids("overlay") == set(rc.real(ir.OverlayKind))
-    assert set(rc.MOTION) <= ids("speed") | ids("reverse") | ids("freeze") | ids("camera")
+    assert all(f in ids(f) for f in rc.MOTION)  # a row per motion field, its id the field name
+    assert ids("effect_strength") == set(convert.EFFECT_PRIMARY) and ids("layer") == {"rotation"}
 
 
 def test_every_written_part_is_measured_and_renders():
@@ -67,6 +68,19 @@ def test_effect_renders(id_, measured):
 
 
 @pytest.mark.render
+@pytest.mark.parametrize("id_", list(convert.EFFECT_PRIMARY))
+def test_effect_at_strength_zero_leaves_the_picture(id_, measured):
+    row = measured["effect_strength", id_]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
+def test_layer_rotation_renders(measured):
+    row = measured["layer", "rotation"]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
 @pytest.mark.parametrize("field", list(rc.MOTION))
 def test_motion_renders(field, measured):
     row = measured[field, field]
@@ -86,5 +100,7 @@ def test_unknown_effect_id_is_caught(tmp_path):
     """The check itself works: an id FilmCraft does not know loads but changes no pixel."""
     fill = rc.fill_clip(tmp_path)
     base = rc.render(rc.project(rc.template(), fill), tmp_path / "base")
-    row = rc.case_effect("not_an_effect", tmp_path / "bad", base, fill)
-    assert row["writes"] and not row["renders"]
+    p = rc.project(rc.template(), fill)  # written by hand: the converter would not write an id it does not know
+    rc.slots_track(p)["items"][0]["effects"].append({"effect": "not_an_effect", "enabled": True, "params": {}})
+    ok, _ = rc.judge(rc.diff(rc.render(p, tmp_path / "bad"), base), 0, rc.CUT, outside=False)
+    assert not ok
