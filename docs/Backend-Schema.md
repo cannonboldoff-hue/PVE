@@ -63,6 +63,10 @@ Invariants the validator and the join step must check:
 
 Closed vocabularies (each has `other`): `TransitionType` (FilmCraft transition ids), `EffectType` (FilmCraft video-effect ids and `ec.*` EffectCraft ids), `TextAnim` (EffectCraft text-animator and transition preset ids), `CameraMove`, `Layout`, `OverlayKind`, `Role`, `TextRole`, `ShotSize`, `Media`, `LayerKind`. Lists in `ir.py`.
 
+### Converter output (`backend/app/convert.py`)
+
+`to_project(template, slots_only=False, preview=None) -> (project, report)`. `report` is a list of `{kind, id, value, start, end, reason}`, one row per part the converter did not draw (`reason`: `no writer: marker only`, `does not render`, `no box keys`, or the reader's own line for `unsupported`). `kind` and `id`: `transition` (id = `after_slot`), `effect`, `overlay`, `layer`, `text` (no box keys), `text_preset` (id = `<text id>:in` or `:out`), slot fields `tiles`, `speed`, `reverse`, `freeze`, `camera` (id = slot id), `unsupported` (id empty). `rendered_label(template, report)` returns the template minus those rows: this is the label a training record trains on. `docs/capability.json` is a list of `{field, id, writes, renders, note}` written by `tools/render_check.py`: `renders` is true, false or null (not measured) and says whether FilmCraft draws the field when it is written natively; `WRITERS` in `convert.py` says whether the converter writes it.
+
 ## 4. Filesystem layout under `data/`
 
 | Path | Content |

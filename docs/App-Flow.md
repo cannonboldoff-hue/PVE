@@ -50,7 +50,7 @@ reference reel
 ```
 mixkit/prproj/VN folders -> backend/tools/app_readers.py (+ effectcraft_import.py for .aep)
                          -> labels (PVE template JSON)
-                         -> backend/tools/filmcraft_bridge.py -> .fcproj
+                         -> backend/app/convert.py (batch: tools/filmcraft_bridge.py) -> .fcproj + loss report
 ```
 
 `.vnt` archives are encrypted and are not read. Unpacked VN folders come from the app itself. Status table: `data/mixkit/STATUS.md`.

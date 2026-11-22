@@ -30,4 +30,4 @@ Tests: `cd backend && .venv\Scripts\python -m pytest -q`.
 ## Notes
 - `data/` holds SQLite, per-reference proxies (`data/refs/<key>/`) and the template-reader inputs (`data/mixkit`, `data/vn`). The uploaded reference is deleted once its proxy exists.
 - Stage durations are logged to the `project_events` table.
-- Template-reader tools (`backend/tools/`): `app_readers` turns Premiere, After Effects and VN project files into template JSON labels, `filmcraft_bridge` writes them as `.fcproj`, `render_pairs` renders Mixkit templates through `effectcraft-cli`.
+- Template-reader tools (`backend/tools/`): `app_readers` turns Premiere, After Effects and VN project files into template JSON labels, `filmcraft_bridge` batch-runs the converter (`app/convert.py`) to write them as `.fcproj` with a loss report, `render_pairs` renders Mixkit templates through `effectcraft-cli`.

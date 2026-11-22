@@ -1,0 +1,599 @@
+<title>Template Render Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one long scroll. Each step = plain-words text, then one big picture, then small detail blocks. */
+:root {
+  --bg: #f4f5f8; --surface: #fcfcfb; --ink: #14161a; --ink2: #464b55; --muted: #6a707b; --line: #d5d9e0;
+  --read: #2a78d6; --colour: #1baf7a; --render: #eb6834; --record: #6250d6;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --crit: #d03b3b; --neutral: #9aa0aa;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101113; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #98988f; --line: #36373b;
+    --read: #3987e5; --colour: #199e70; --render: #d95926; --record: #9085e9; --neutral: #6c717b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101113; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #98988f; --line: #36373b;
+  --read: #3987e5; --colour: #199e70; --render: #d95926; --record: #9085e9; --neutral: #6c717b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; margin: 0;
+  padding-block: 0 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 1px 6px; border-radius: 4px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--read); outline-offset: 2px; }
+
+.top { padding-block: 56px 28px; display: grid; gap: 18px; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.18rem; color: var(--ink2); max-width: 62ch; }
+.index { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.index a { text-decoration: none; font-size: 0.86rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.index a:hover { border-color: var(--ink2); }
+
+.laneBg { }
+.step { padding-block: 52px 8px; display: grid; gap: 20px; border-top: 1px solid var(--line); margin-top: 36px; }
+.stepno { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.d-read { background: var(--read); } .d-colour { background: var(--colour); } .d-render { background: var(--render); } .d-record { background: var(--record); }
+.plain { font-size: 1.08rem; max-width: 66ch; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px 14px; display: grid; gap: 12px; }
+.fig-scroll { overflow-x: auto; }
+.fig-scroll svg { min-width: 720px; }
+figcaption { color: var(--ink2); font-size: 0.92rem; max-width: 80ch; }
+.swipe { display: none; font-size: 0.8rem; color: var(--muted); }
+@media (max-width: 760px) { .swipe { display: block; } }
+
+svg { display: block; width: 100%; height: auto; color: var(--ink2); }
+svg text { fill: var(--ink); font-family: var(--body); font-size: 14px; }
+svg .tt { font-family: var(--display); font-weight: 600; font-size: 18px; }
+svg .tt2 { font-family: var(--display); font-weight: 600; font-size: 15.5px; }
+svg .cap { fill: var(--ink2); font-size: 13px; }
+svg .small { font-size: 13px; }
+svg .mono { font-family: var(--mono); font-size: 12px; fill: var(--ink2); }
+svg .big { font-size: 14px; fill: var(--ink); }
+svg .ph2 { fill: var(--record); font-weight: 600; }
+svg .badgeT { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+svg .ptext { fill: #fff; font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
+svg .fixd { fill: #14161a; }
+svg .onGrey { fill: #f0efec; }
+svg .warnBang { fill: #14161a; font-weight: 700; font-size: 12px; }
+svg .node { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .n-read { fill: color-mix(in srgb, var(--read) 9%, var(--surface)); stroke: var(--read); }
+svg .n-colour { fill: color-mix(in srgb, var(--colour) 9%, var(--surface)); stroke: var(--colour); }
+svg .n-render { fill: color-mix(in srgb, var(--render) 9%, var(--surface)); stroke: var(--render); }
+svg .n-record { fill: color-mix(in srgb, var(--record) 9%, var(--surface)); stroke: var(--record); }
+svg .n-hub, svg .n-hubd { fill: var(--surface); stroke: var(--ink); stroke-width: 2.2; }
+svg .laneBg { fill: color-mix(in srgb, var(--ink) 4%, var(--surface)); stroke: var(--line); stroke-width: 1.2; }
+svg .bgS { fill: var(--surface); }
+svg .dash { stroke-dasharray: 6 5; }
+svg .chip { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .badge { fill: var(--surface); stroke-width: 2; }
+svg .b-read { stroke: var(--read); } svg .b-colour { stroke: var(--colour); } svg .b-render { stroke: var(--render); } svg .b-record { stroke: var(--record); } svg .b-hub { stroke: var(--ink); }
+svg .arrow { fill: none; stroke: var(--ink2); stroke-width: 1.8; }
+svg .ph { fill: none; stroke: var(--ink2); stroke-width: 2.5; }
+svg .ico { fill: color-mix(in srgb, var(--ink) 6%, var(--surface)); stroke: var(--ink2); stroke-width: 1.6; stroke-linejoin: round; }
+svg .ln { stroke: var(--ink2); stroke-width: 2; stroke-linecap: round; }
+svg .barInk { fill: var(--ink); } svg .barInk2 { fill: var(--ink2); }
+svg .dotInk { fill: var(--ink); }
+svg .tick { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+svg .cut { stroke: var(--ink); stroke-width: 2.5; }
+svg .winBox { fill: color-mix(in srgb, var(--read) 22%, var(--surface)); stroke: var(--read); stroke-width: 1.5; }
+svg .textBox { fill: color-mix(in srgb, var(--record) 22%, var(--surface)); stroke: var(--record); stroke-width: 1.5; }
+svg .fxBox { fill: color-mix(in srgb, var(--render) 24%, var(--surface)); stroke: var(--render); stroke-width: 1.5; }
+svg .layBox { fill: color-mix(in srgb, var(--ink) 8%, var(--surface)); stroke: var(--ink2); stroke-width: 1.5; }
+svg .slotLine { stroke: var(--line); stroke-width: 1; }
+svg .warnLine { fill: none; stroke: var(--serious); stroke-width: 2; }
+svg .warnFill { fill: var(--serious); }
+svg .ok { fill: var(--good); } svg .bad { fill: var(--crit); } svg .neu { fill: var(--neutral); }
+
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.block { padding: 14px 4px 0 0; border-top: 2px solid var(--ink); display: grid; gap: 6px; align-content: start; }
+.block p { font-size: 0.95rem; color: var(--ink2); }
+.callout { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; }
+.callout strong { font-family: var(--display); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; padding: 18px 0 0; margin: 0; list-style: none; border-top: 1px solid var(--line); }
+.rules li { font-size: 0.93rem; color: var(--ink2); }
+.rules b { color: var(--ink); font-weight: 600; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; min-width: 560px; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.tablewrap { overflow-x: auto; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.pill i { font-style: normal; font-family: var(--mono); width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 50%; font-size: 0.72rem; color: #14161a; }
+.p-ok i { background: var(--good); } .p-part i { background: var(--warn); } .p-todo i { background: var(--neutral); color: #fff; } .p-q i { background: var(--serious); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 36px; }
+.stat b { font-family: var(--display); font-size: 1.9rem; display: block; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--ink2); font-size: 0.88rem; }
+
+.decide { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.decide .callout { gap: 8px; }
+.order { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 70ch; }
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 32px; margin: 0; }
+.gloss div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.gloss dt { font-family: var(--display); font-weight: 600; }
+.gloss dd { margin: 2px 0 0; color: var(--ink2); font-size: 0.93rem; }
+footer { margin-top: 56px; color: var(--muted); font-size: 0.85rem; max-width: 80ch; }
+@media (prefers-reduced-motion: no-preference) { .index a { transition: border-color .15s; } }
+</style>
+<style>
+/* Additions for the rewrite: recommendation list, purpose table, advice tag. */
+.tldr { border: 1px solid var(--ink); background: var(--surface); border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; }
+.tldr h2 { font-size: 1.25rem; }
+.tldr ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.tldr li { max-width: 78ch; }
+.tldr li b { font-weight: 600; }
+.advice { display: inline-block; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--render); color: var(--ink); background: color-mix(in srgb, var(--render) 12%, var(--surface)); vertical-align: 2px; margin-right: 6px; }
+.block.adv { border-top-color: var(--render); }
+.files { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.files li { font-size: 0.95rem; color: var(--ink2); }
+.files code { color: var(--ink); }
+td code { white-space: nowrap; }
+.tablewrap table.purpose { min-width: 820px; }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">PVE &middot; pipeline design &middot; rewritten 2026-11-22</div>
+  <h1>Three pipelines, one shared core</h1>
+  <p class="lede">Pipeline A makes training data. Pipeline B turns a user's reference reel into an editable project. Pipeline C cuts a render back into shots. All three pass through the same step: a ReCast Template goes in, and a FilmCraft project with colour canvases and a loss report comes out. A fourth loop, E, scores the model on the gold reels. <b>Goal, decided 2026-11-22: the core renders every part of the template.</b> "Marker only" is a stage on the way, not the end state. Advice added in this rewrite is marked <span class="advice">Advice</span>.</p>
+  <nav class="index" aria-label="Sections"><a href="#tldr">Advice in brief</a><a href="#purpose">Purpose of each</a><a href="#core">Shared core</a><a href="#a">Pipeline A</a><a href="#b">Pipeline B</a><a href="#c">Pipeline C</a><a href="#e">Loop E</a><a href="#state">What exists</a><a href="#decide">Decisions</a><a href="#next">Build order</a><a href="#words">Words</a></nav>
+</header>
+
+<section class="tldr" id="tldr" aria-labelledby="htl">
+  <h2 id="htl">Advice in brief: seven changes to the design</h2>
+  <ol>
+    <li><b>Build the shared core first.</b> Grow <code>filmcraft_bridge.py</code> into the converter <code>app/convert.py</code> (plan item C1). A, B and C all call it, so nothing else draws a template.</li>
+    <li><b>Render every part of the template.</b> FilmCraft's project format already has places for it: transitions on each track, effects on each clip, and clip speed, reverse and frame hold. The bridge leaves them empty and writes markers instead. Fill them one part at a time, with a render test per vocabulary id.</li>
+    <li><b>Until a part renders, train on what was drawn.</b> Each record's label is the template minus everything the loss report says was not drawn. If a fade is still a marker, the label says hard cut, because that is what the pixels show. This guard goes quiet as coverage grows; the target is an empty loss report.</li>
+    <li><b>Make the random sampler the main data source.</b> 51 Mixkit templates cannot reach the roughly 800 reels the T0 trial needs. Sampled templates (D1) have exact labels and only use fields the core can draw. App templates add realism on top.</li>
+    <li><b>Vary the slot fill.</b> A distinct flat colour per asset turns every cut into a colour jump. Real reels often cut between similar shots. Start with colour, then mix in gradients, noise and footage we have rights to. Keep distinct colours for B's canvases and for C's test.</li>
+    <li><b>Store the video, run the gate when loading.</b> The gate threshold is still being swept (4, 8, 12). Baking kept frames into each record would mean re-rendering after every change.</li>
+    <li><b>Give Pipeline C one job.</b> Use it as the round-trip test of the core: cut, put the shots back, export, compare. Reusing shots for new training data can come later, and only for footage we have rights to.</li>
+  </ol>
+</section>
+
+<figure aria-labelledby="f0c">
+  <div class="swipe">Swipe sideways to see the whole picture.</div>
+  <div class="fig-scroll"><svg viewBox="0 0 1000 600" role="img" aria-label="Overview. Lane A: a random template sampler and app templates with readers feed the shared core, which writes a training record. Lane B: the model path feeds the shared core, which writes a user project with the reference audio. Lane C and E: a round-trip check runs on the core, and the gold evaluation scores the model path."><defs><marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <rect class="laneBg" x="0" y="0" width="1000" height="214" rx="14"/>
+    <text x="18" y="28" class="tt2">A &middot; Training data  (offline, we run it)</text>
+    <rect class="laneBg" x="0" y="232" width="1000" height="214" rx="14"/>
+    <text x="18" y="260" class="tt2">B &middot; A user's reel  (runs per upload)</text>
+    <rect class="laneBg" x="0" y="464" width="1000" height="134" rx="14"/>
+    <text x="18" y="492" class="tt2">C and E &middot; Checks  (never shipped)</text>
+
+    <rect class="node n-read" x="16" y="44" width="300" height="72" rx="10"/>
+    <text x="30" y="70" class="tt2">Random template sampler</text>
+    <text x="30" y="90" class="cap">main volume; samples only fields</text>
+    <text x="30" y="106" class="cap">the core can draw (D1)</text>
+    <rect class="node n-read" x="16" y="128" width="300" height="72" rx="10"/>
+    <text x="30" y="154" class="tt2">App templates + readers</text>
+    <text x="30" y="174" class="cap">Mixkit, .prproj, VN folders;</text>
+    <text x="30" y="190" class="cap">adds real-world looks</text>
+    <path d="M318 80 H368" class="arrow" marker-end="url(#m0)"/>
+    <path d="M318 164 H368" class="arrow" marker-end="url(#m0)"/>
+
+    <rect class="node n-hub" x="370" y="44" width="260" height="386" rx="12"/>
+    <text x="388" y="78" class="tt">Shared core</text>
+    <text x="388" y="98" class="cap">built once, used by A, B and C</text>
+    <text x="388" y="134" class="mono">to_project(template)</text>
+    <text x="388" y="154" class="cap">writes the .fcproj and</text>
+    <text x="388" y="170" class="cap">the loss report</text>
+    <text x="388" y="206" class="mono">colour per asset</text>
+    <text x="388" y="226" class="cap">seeded by template id</text>
+    <text x="388" y="242" class="cap">and asset number</text>
+    <text x="388" y="278" class="mono">filmcraft-cli export</text>
+    <text x="388" y="298" class="cap">FilmCraft / EffectCraft draw;</text>
+    <text x="388" y="314" class="cap">FFmpeg only decodes</text>
+    <text x="388" y="350" class="mono">rendered label</text>
+    <text x="388" y="370" class="cap">template minus what the</text>
+    <text x="388" y="386" class="cap">report says was not drawn</text>
+
+    <path d="M632 129 H682" class="arrow" marker-end="url(#m0)"/>
+    <rect class="node n-record" x="684" y="72" width="300" height="114" rx="10"/>
+    <text x="698" y="98" class="tt2">Training record</text>
+    <text x="698" y="120" class="cap">video.mp4 + rendered label</text>
+    <text x="698" y="137" class="cap">+ loss report + licence tag</text>
+    <text x="698" y="154" class="cap">frames are gated when loaded</text>
+
+    <rect class="node n-read" x="16" y="276" width="300" height="150" rx="10"/>
+    <text x="30" y="302" class="tt2">Model path</text>
+    <text x="30" y="324" class="cap">reference reel, decoded to 30 fps</text>
+    <text x="30" y="341" class="cap">frame gate, then chunker</text>
+    <text x="30" y="358" class="cap">Qwen3-VL writes template JSON</text>
+    <text x="30" y="375" class="cap">join, ir.expand, tiling check</text>
+    <path d="M318 351 H368" class="arrow" marker-end="url(#m0)"/>
+    <path d="M632 351 H682" class="arrow" marker-end="url(#m0)"/>
+    <rect class="node n-record" x="684" y="276" width="300" height="150" rx="10"/>
+    <text x="698" y="302" class="tt2">User project</text>
+    <text x="698" y="324" class="cap">one colour canvas per asset</text>
+    <text x="698" y="341" class="cap">reference audio, unchanged</text>
+    <text x="698" y="358" class="cap">user drops their shots in</text>
+    <text x="698" y="375" class="cap">loss report the user can read</text>
+
+    <rect class="node n-colour" x="16" y="508" width="300" height="76" rx="10"/>
+    <text x="30" y="534" class="tt2">E &middot; Gold evaluation</text>
+    <text x="30" y="554" class="cap">12 to 13 gold reels, per-track F1</text>
+    <text x="30" y="570" class="cap">test only, never trained on</text>
+    <path d="M166 428 V506" class="arrow dash" marker-end="url(#m0)"/>
+    <text x="176" y="476" class="small">score each checkpoint</text>
+
+    <rect class="node n-render dash" x="370" y="508" width="260" height="76" rx="10"/>
+    <text x="384" y="534" class="tt2">C &middot; Round-trip check</text>
+    <text x="384" y="554" class="cap">cut per asset, refill,</text>
+    <text x="384" y="570" class="cap">export, compare frames</text>
+    <path d="M480 432 V506" class="arrow dash" marker-end="url(#m0)"/>
+    <path d="M520 506 V432" class="arrow dash" marker-end="url(#m0)"/>
+
+    <text x="684" y="530" class="cap">The ReCast Template links everything.</text>
+    <text x="684" y="548" class="cap">In A it is the answer key we write.</text>
+    <text x="684" y="566" class="cap">In B it is what the model writes.</text>
+  </svg></div>
+  <figcaption id="f0c">One core, three users of it. Each lane hands the core a ReCast Template. The core is the only code that turns a template into pixels, so a fix there reaches training data, the product and the check at once.</figcaption>
+</figure>
+
+<ul class="rules" aria-label="Rules every pipeline keeps">
+  <li><b>30 frames = 1 second.</b> Every time in a template is a whole frame number. Seconds appear only at the edges.</li>
+  <li><b>Audio is never touched.</b> The reference reel's sound stays as it is. Nothing analyses it.</li>
+  <li><b>No frame is moved.</b> Checking, joining and converting never shift a cut or a text by one frame.</li>
+  <li><b>Gold reels never train.</b> The 12 to 13 hand-labelled reels are the test set only.</li>
+  <li><b>FilmCraft / EffectCraft draw the output.</b> FFmpeg decodes and normalises, and never renders.</li>
+</ul>
+
+<!-- PURPOSE -->
+<section class="step" id="purpose" aria-labelledby="hp">
+  <div class="stepno">Purpose and objective</div>
+  <h2 id="hp">What each pipeline is for, and how we know it works</h2>
+  <p class="plain">Each pipeline has one job and one test that says it is done. The "Done when" column uses the plan's own acceptance lines where they exist.</p>
+  <div class="tablewrap">
+    <table class="purpose">
+      <thead><tr><th>Pipeline</th><th>Purpose</th><th>Done when</th><th>Runs</th><th>Best design</th></tr></thead>
+      <tbody>
+        <tr><td><b>Core</b></td><td>Turn a ReCast Template into an editable FilmCraft project and a video.</td><td>Every vocabulary id renders, shown by one render test per id. A gold reel's template opens in FilmCraft with the right slot count and lengths, and the loss report is empty or lists only parts still being built.</td><td>Inside A, B, C</td><td>The bridge grown into <code>app/convert.py</code>. Fill FilmCraft's own transition, effect and clip fields instead of writing markers.</td></tr>
+        <tr><td><b>A</b> &middot; training data</td><td>Give the model pictures paired with exact answers.</td><td>About 800 records for T0. Every label loads through <code>ir.expand</code> and matches its pixels. Every record carries its source and licence.</td><td>Offline, by us</td><td>Sampler first, app templates second. Rendered label. Varied fill.</td></tr>
+        <tr><td><b>B</b> &middot; user's reel</td><td>Turn a reference reel into a project the user fills with their own shots.</td><td>An uploaded reel gives a valid template, passes the tiling check, and the UI offers a <code>.fcproj</code> with canvases, the reference audio and a readable loss report (T4).</td><td>Per upload</td><td>Same core as A. Check the frame rate before trusting frame numbers.</td></tr>
+        <tr><td><b>C</b> &middot; the way back</td><td>Prove the core is exact by running it backwards.</td><td>Cut, refill and export match the original render outside the transition windows.</td><td>In tests</td><td>A test harness first. Shot reuse is a later, separate question.</td></tr>
+        <tr><td><b>E</b> &middot; gold evaluation</td><td>Score every checkpoint the same way.</td><td>Gold labels scored against themselves give F1 1.0 on every track; a cut moved 3 frames lowers only the cut score (E1).</td><td>Per checkpoint</td><td>Build before T0. Targets come from the first gold run (G2).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CORE -->
+<section class="step" id="core" aria-labelledby="hc0">
+  <div class="stepno"><span class="dot d-render"></span>Shared core</div>
+  <h2 id="hc0">One converter turns a template into a project, and says what it dropped</h2>
+  <p class="plain">Pipeline A needs "template in, colour video out". Pipeline B needs "template in, colour canvas project out". Pipeline C needs both. They are the same code. Today that code is <code>backend/tools/filmcraft_bridge.py</code>; plan item C1 calls the finished version <code>to_project(template) -&gt; (.fcproj, report)</code>.</p>
+  <h3>What "marker only" means</h3>
+  <p class="plain">A marker is a small flag pinned on the editor's timeline at a frame, with a name and a comment, like a sticky note saying "fade here". Markers are never drawn, so the exported video looks the same with or without them. Today the bridge turns every transition, effect and overlay into a marker (<code>b.marker(...)</code> in <code>build()</code>), and every track it writes has an empty <code>"transitions": []</code> list.</p>
+  <div class="blocks">
+    <div class="block"><h3>The template asks for</h3><p>Slot 1 from f0 to f45, slot 2 from f45 to f90. A fade from f39 to f51, so slot 1 slowly blends into slot 2. A white flash from f100 to f130.</p></div>
+    <div class="block"><h3>The bridge writes today</h3><p>Two colour clips that meet at f45, plus two green flags: "transition fade" at f39 to f51 and "fx flash" at f100 to f130.</p></div>
+    <div class="block"><h3>The video shows</h3><p>Frame 44 is all slot 1, frame 45 is all slot 2: a sudden hard cut, no blend. Nothing happens at f100. The fade and the flash exist only as notes.</p></div>
+  </div>
+
+  <h3>Goal: render every part. How each part gets drawn</h3>
+  <p class="plain">The model's vocabulary is already FilmCraft's own transition and effect ids and EffectCraft's text presets (<code>docs/model-prompt.md</code>), so most labels have a native thing to draw. FilmCraft's project format (<code>filmcraft/crates/project/src/track.rs</code>) has the fields: a <code>Transition</code> with id, effect, start, duration and the clips on each side; an <code>effects</code> list on every clip; and clip <code>speed</code>, <code>reverse</code> and <code>frame_hold</code>. The bridge fills none of them yet. <b>Measured 2026-11-22</b> (<code>tools/render_check.py</code>, <code>docs/capability.json</code>): a full headless <code>filmcraft-cli export</code> works, and when these fields are written into the project by hand, every transition and FilmCraft effect in the vocabulary changes the pixels where it should. The bridge still writes markers, so none of this is drawn by the converter yet.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Part of the template</th><th>Today</th><th>How it gets drawn</th><th>Open point</th></tr></thead>
+      <tbody>
+        <tr><td>Slots</td><td><span class="pill p-ok"><i>&#10003;</i>Drawn</span></td><td>One colour clip per asset. Swap the 4 repeating greys (<code>SLOT_GREYS</code>) for a seeded colour per asset.</td><td>None</td></tr>
+        <tr><td>Text, words and timing</td><td><span class="pill p-ok"><i>&#10003;</i>Drawn</span></td><td>A text clip with position and opacity keyed from the box path.</td><td>None</td></tr>
+        <tr><td>Text animation presets</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td>Only <code>fadeIn</code> / <code>fadeOut</code> are keyed today. The other presets are EffectCraft's (<code>text_animators.json</code>, <code>transitions.json</code>): key their motion onto the FilmCraft text, or draw the text in EffectCraft.</td><td>Which route; test per preset</td></tr>
+        <tr><td>Solid layers, shapes</td><td><span class="pill p-ok"><i>&#10003;</i>Drawn</span></td><td>Mattes and rectangles. Add the rotation key that is left out today.</td><td>None</td></tr>
+        <tr><td>Transitions (76 ids in the vocabulary)</td><td><span class="pill p-part"><i>!</i>Marker only</span></td><td>A native <code>Transition</code> in the track's <code>transitions</code> list, between the two slot clips, over the template's window. Slot clips need handles (extra frames past the cut) for the blend. <b>Measured: 76 of 76 draw</b> with the second clip's <code>source_in</code> set to half the window.</td><td>Params, direction and window variants not swept</td></tr>
+        <tr><td>Effects (39 FilmCraft ids)</td><td><span class="pill p-part"><i>!</i>Marker only</span></td><td>An effect instance on the slot clip. <b>Measured: 39 of 39 draw</b> on a moving test clip. 9 only change pixels once a strength is set (blur, contrast, noise and similar: the default does nothing), so the converter must write the template's value. Over part of a slot: not yet tested.</td><td>Partial-window route (own clip or split clip)</td></tr>
+        <tr><td>Effects <code>ec.*</code></td><td><span class="pill p-part"><i>!</i>Marker only</span></td><td>These exist only in EffectCraft. Draw them in the EffectCraft lane, or render them in EffectCraft as a clip that FilmCraft places on top.</td><td>Route not chosen</td></tr>
+        <tr><td>Overlays</td><td><span class="pill p-part"><i>!</i>Marker only</span></td><td>A clip on its own track with its blend mode. Overlay kinds have no native list, so each needs a source: generated where possible.</td><td>Overlay media and licence</td></tr>
+        <tr><td>Collage boxes (layout, tiles)</td><td><span class="pill p-todo"><i>&ndash;</i>Not drawn</span></td><td>One clip per tile, each on its own track, scaled and placed on its box with the motion effect the bridge already writes.</td><td>Overlap order in a picture-in-picture</td></tr>
+        <tr><td>Speed, reverse, freeze</td><td><span class="pill p-todo"><i>&ndash;</i>Not drawn</span></td><td>The clip's <code>speed</code>, <code>reverse</code> and <code>frame_hold</code> fields. <b>Measured: all three draw</b> on a moving test clip, whole clip only.</td><td>Piecewise speed needs split clips; needs a moving fill to be visible</td></tr>
+        <tr><td>Camera (zoom, pan, shake)</td><td><span class="pill p-todo"><i>&ndash;</i>Not drawn</span></td><td>Scale and position keyframes on the clip's motion effect, from <code>camera_path</code> and shake. <b>Measured: a scale key draws</b>; position and shake keys are not tested separately.</td><td>Needs a textured fill to be visible</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><strong>The biggest gap in the whole design.</strong><p>Transitions and effects are the parts users notice most, and today they are notes on the timeline. The two checks came back good (2026-11-22): a full headless export works and the ids render. What is left is the converter writing them: each row above moves from marker to drawn, one part at a time.</p></div>
+  <div class="stats" aria-label="Measured coverage, 2026-11-22">
+    <div class="stat"><b>76 / 76</b><span>transitions draw</span></div>
+    <div class="stat"><b>39 / 39</b><span>FilmCraft effects draw</span></div>
+    <div class="stat"><b>4 / 4</b><span>speed, reverse, freeze, camera scale</span></div>
+    <div class="stat"><b>0 / 47</b><span>text presets, <code>ec.*</code>, overlays, tiles measured</span></div>
+  </div>
+  <div class="blocks">
+    <div class="block adv"><h3>One render test per id</h3><p>For each transition, effect and preset id: a 2-slot template with that id, rendered, and a check that the frames in its window differ from the same template with a hard cut. An id passes only when the test does. The test list is the coverage table.</p></div>
+    <div class="block adv"><h3>Flat colour hides motion</h3><p>Speed, reverse, freeze, zoom, pan and shake change how the footage moves. On a flat colour they are invisible. Rendering them for training needs a fill with texture and motion: the stripe at least, better a pattern or real footage.</p></div>
+    <div class="block adv"><h3>Order of work</h3><p>Transitions first (one per slot boundary, the most common label), then FilmCraft effects, speed and camera, then collage boxes, then text presets, <code>ec.*</code> effects and overlays.</p></div>
+  </div>
+  <h3><span class="advice">Advice</span>Until a part renders, train on the rendered label</h3>
+  <p class="plain">While a part is still a marker, the picture and the source template disagree. A model trained on that pair learns that a hard cut on screen means "fade". The core already knows what it dropped, so it writes a second label with those parts removed or downgraded, and that is the label we train on. As parts start to render, the loss report shrinks and the rendered label becomes the source template.</p>
+  <figure aria-labelledby="frlc">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 318" role="img" aria-label="The source template has a fade at frame 45 and a flash from frame 100 to 130. The loss report says both became markers. The rendered label has a hard cut at frame 45 and no flash, which matches what the video shows.">
+      <text x="0" y="40" class="tt2">Source template</text>
+      <text x="0" y="58" class="cap">what was asked for</text>
+      <rect x="131" y="22" width="196" height="34" rx="5" fill="#e87ba4"/><text x="229" y="44" class="small fixd" text-anchor="middle">slot 1</text>
+      <rect x="329" y="22" width="196" height="34" rx="5" fill="#eda100"/><text x="427" y="44" class="small fixd" text-anchor="middle">slot 2</text>
+      <rect x="527" y="22" width="130" height="34" rx="5" fill="#3aa0c8"/><text x="592" y="44" class="small fixd" text-anchor="middle">slot 3</text>
+      <rect x="659" y="22" width="130" height="34" rx="5" fill="#7db037"/><text x="724" y="44" class="small fixd" text-anchor="middle">slot 4</text>
+      <rect x="301.6" y="64" width="52.8" height="26" rx="6" class="winBox"/><text x="328" y="82" class="small" text-anchor="middle">fade</text>
+      <rect x="570" y="64" width="132" height="26" rx="6" class="fxBox"/><text x="636" y="82" class="small" text-anchor="middle">flash</text>
+
+      <text x="0" y="140" class="tt2">Loss report</text>
+      <text x="0" y="158" class="cap">written by the core</text>
+      <rect class="chip" x="131" y="118" width="658" height="50" rx="8"/>
+      <text x="147" y="139" class="mono">transition f39-f51 fade: marker only, not drawn</text>
+      <text x="147" y="157" class="mono">effect f100-f130 flash: marker only, not drawn</text>
+
+      <text x="0" y="226" class="tt2">Rendered label</text>
+      <text x="0" y="244" class="cap">what the pixels show</text>
+      <rect x="131" y="206" width="196" height="34" rx="5" fill="#e87ba4"/><text x="229" y="228" class="small fixd" text-anchor="middle">slot 1</text>
+      <rect x="329" y="206" width="196" height="34" rx="5" fill="#eda100"/><text x="427" y="228" class="small fixd" text-anchor="middle">slot 2</text>
+      <rect x="527" y="206" width="130" height="34" rx="5" fill="#3aa0c8"/><text x="592" y="228" class="small fixd" text-anchor="middle">slot 3</text>
+      <rect x="659" y="206" width="130" height="34" rx="5" fill="#7db037"/><text x="724" y="228" class="small fixd" text-anchor="middle">slot 4</text>
+      <line class="cut" x1="328" y1="248" x2="328" y2="274"/><text x="334" y="266" class="cap">hard cut at f45</text>
+      <text x="570" y="266" class="cap">no flash</text>
+      <text x="131" y="304" class="cap">The rendered label trains the model. The source template and the report stay in the record for audit.</text>
+    </svg></div>
+    <figcaption id="frlc">The same invented 5-second template used further down. Once the core writes the fade as a real transition, the report stops listing it and the rendered label keeps the fade, with no other code change.</figcaption>
+  </figure>
+  <div class="blocks">
+    <div class="block adv"><h3>The capability table drives three things</h3><p>The sampler samples only fields the table marks as drawn. The converter's report must match the table. The model vocabulary grows only with ids the table shows the core can write (plan section 3).</p></div>
+    <div class="block adv"><h3>Moving fill inside FilmCraft</h3><p>The bridge already writes mattes and rectangles. A moving stripe can be a rectangle with keyed position over the matte. That needs no extra clip files. If keyed shapes do not render, plain FFmpeg-generated input clips (as D1 already plans with <code>testsrc2</code>) are inputs only; FilmCraft still draws the output.</p></div>
+    <div class="block adv"><h3>A slots-only switch</h3><p>The bridge's <code>track()</code> already takes an <code>enabled</code> flag. One option that disables the text, effect and overlay tracks gives a clean render of the slots alone. Pipeline C needs it, and it helps debug colour tests.</p></div>
+  </div>
+  <h3>Which renderer draws which template</h3>
+  <figure aria-labelledby="f6c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 900 430" role="img" aria-label="A ReCast Template goes to EffectCraft if it came from After Effects, otherwise to FilmCraft. Both lanes end in the video file."><defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect class="node n-hub" x="0" y="180" width="130" height="70" rx="10"/><text x="14" y="210" class="tt2" text-anchor="start">ReCast</text><text x="14" y="230" class="tt2" text-anchor="start">Template</text><path d="M132 215 H170" class="arrow" marker-end="url(#a6)"/><polygon class="node n-hubd" points="240,170 310,215 240,260 170,215"/><text x="240" y="212" class="small" text-anchor="middle">which app</text><text x="240" y="228" class="small" text-anchor="middle">made it?</text><path d="M240 168 V95 H350" class="arrow" marker-end="url(#a6)"/><text x="250" y="128" class="small" text-anchor="start">After Effects</text><path d="M240 262 V335 H350" class="arrow" marker-end="url(#a6)"/><text x="250" y="306" class="small" text-anchor="start">Premiere, VN,</text><text x="250" y="322" class="small" text-anchor="start">other</text><rect class="node n-render" x="352" y="30" width="388" height="130" rx="12"/><text x="368" y="58" class="tt2" text-anchor="start">EffectCraft lane</text><text x="368" y="76" class="cap" text-anchor="start">keeps the full After Effects look</text><rect class="chip" x="366" y="88" width="112" height="60" rx="8"/><text x="422" y="108" class="small" text-anchor="middle">open the</text><text x="422" y="123" class="small" text-anchor="middle">.ecproj</text><path d="M479 118 H487" class="arrow" marker-end="url(#a6)"/><rect class="chip" x="488" y="88" width="112" height="60" rx="8"/><text x="544" y="108" class="small" text-anchor="middle">swap footage</text><text x="544" y="123" class="small" text-anchor="middle">for colour</text><text x="544" y="138" class="small" text-anchor="middle">clips</text><path d="M601 118 H609" class="arrow" marker-end="url(#a6)"/><rect class="chip" x="610" y="88" width="112" height="60" rx="8"/><text x="666" y="108" class="small" text-anchor="middle">render 5-frame</text><text x="666" y="123" class="small" text-anchor="middle">pieces, retry,</text><text x="666" y="138" class="small" text-anchor="middle">join</text><rect class="node n-colour" x="352" y="270" width="388" height="130" rx="12"/><text x="368" y="298" class="tt2" text-anchor="start">FilmCraft lane</text><text x="368" y="316" class="cap" text-anchor="start">for projects that are not After Effects</text><rect class="chip" x="366" y="328" width="112" height="60" rx="8"/><text x="422" y="348" class="small" text-anchor="middle">bridge writes</text><text x="422" y="363" class="small" text-anchor="middle">the .fcproj</text><path d="M479 358 H487" class="arrow" marker-end="url(#a6)"/><rect class="chip" x="488" y="328" width="112" height="60" rx="8"/><text x="544" y="348" class="small" text-anchor="middle">slots become</text><text x="544" y="363" class="small" text-anchor="middle">colour mattes</text><text x="544" y="378" class="small" text-anchor="middle">or clips</text><path d="M601 358 H609" class="arrow" marker-end="url(#a6)"/><rect class="chip" x="610" y="328" width="112" height="60" rx="8"/><text x="666" y="348" class="small" text-anchor="middle">filmcraft-cli</text><text x="666" y="363" class="small" text-anchor="middle">export</text><path d="M742 95 H830 V185" class="arrow" marker-end="url(#a6)"/><path d="M742 335 H830 V245" class="arrow" marker-end="url(#a6)"/><rect class="node n-record" x="770" y="185" width="120" height="60" rx="10"/><text x="830" y="220" class="mono" text-anchor="middle">video.mp4</text></svg></div>
+    <figcaption id="f6c">After Effects templates go to EffectCraft, which keeps their full look. Everything else goes to FilmCraft through the bridge. EffectCraft sometimes crashes with a memory error that is not a real shortage, so <code>render_pairs.py</code> renders 5 frames at a time with up to 10 retries. FFmpeg only decodes and joins the pieces.</figcaption>
+  </figure>
+</section>
+
+<!-- PIPELINE A -->
+<section class="step" id="a" aria-labelledby="ha">
+  <div class="stepno"><span class="dot d-read"></span>Pipeline A &middot; training data</div>
+  <h2 id="ha">Give the model pictures paired with exact answers</h2>
+  <p class="plain">The model has to learn what a template looks like from the outside. For each training reel we hold the answer (a ReCast Template) and a video drawn from it, with colour where the user's footage would go. The answer must match the pixels exactly, so we draw the video ourselves from the answer.</p>
+  <div class="blocks">
+    <div class="block adv"><h3>Source 1: random sampler (main volume)</h3><p>Plan item D1. Sample a template from the closed vocabularies, write it through the core, export. The label is exact by construction, there is no licence question for the template, and volume is limited only by render time. This is where the roughly 800 T0 reels come from.</p></div>
+    <div class="block adv"><h3>Source 2: app templates (realism)</h3><p>Real designers' templates show the timing, text styles and effect combinations a sampler would not invent. There are 51 in hand. Mixkit's terms bar competitive use, so the licence is checked before any of them trains a model.</p></div>
+    <div class="block adv"><h3>Source 3: real reels (from T1)</h3><p>From the pilot on, 80% of training is real reels with labels read from project files (D2). That depends on the rights decision in the PRD. It is the only source with real footage in the slots.</p></div>
+  </div>
+
+  <h3>Reading app templates: one reader per app, one output format</h3>
+  <p class="plain">Every editing app saves its project its own way. After Effects uses a binary file, Premiere uses gzipped XML, VN uses plain JSON in a folder. Each reader writes the same ReCast Template, so nothing after it cares which app the template came from.</p>
+  <figure aria-labelledby="f2c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 320" role="img" aria-label="Four apps each go through their own reader and all end up as the same ReCast Template. The CapCut reader is not built yet."><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect class="node n-read" x="0" y="12" width="220" height="60" rx="10"/><text x="14" y="37" class="tt2" text-anchor="start">After Effects</text><text x="14" y="57" class="mono" text-anchor="start">.mogrt / .aep</text><path d="M222 42 H300" class="arrow" marker-end="url(#a2)"/><text x="262" y="34" class="small" text-anchor="middle">unpack</text><rect class="node n-read" x="302" y="12" width="210" height="60" rx="10"/><text x="316" y="37" class="tt2" text-anchor="start">EffectCraft importer</text><text x="316" y="57" class="mono" text-anchor="start">effectcraft_import.py</text><path d="M514 42 H600" class="arrow" marker-end="url(#a2)"/><rect class="node n-read" x="0" y="88" width="220" height="60" rx="10"/><text x="14" y="113" class="tt2" text-anchor="start">Premiere Pro</text><text x="14" y="133" class="mono" text-anchor="start">.prproj</text><path d="M222 118 H300" class="arrow" marker-end="url(#a2)"/><text x="262" y="110" class="small" text-anchor="middle">gzip XML</text><rect class="node n-read" x="302" y="88" width="210" height="60" rx="10"/><text x="316" y="113" class="tt2" text-anchor="start">read_prproj</text><text x="316" y="133" class="mono" text-anchor="start">app_readers.py</text><path d="M514 118 H600" class="arrow" marker-end="url(#a2)"/><rect class="node n-read" x="0" y="164" width="220" height="60" rx="10"/><text x="14" y="189" class="tt2" text-anchor="start">VN</text><text x="14" y="209" class="mono" text-anchor="start">unpacked folder only</text><path d="M222 194 H300" class="arrow" marker-end="url(#a2)"/><text x="262" y="186" class="small" text-anchor="middle">plain JSON</text><rect class="node n-read" x="302" y="164" width="210" height="60" rx="10"/><text x="316" y="189" class="tt2" text-anchor="start">read_vn</text><text x="316" y="209" class="mono" text-anchor="start">app_readers.py</text><path d="M514 194 H600" class="arrow" marker-end="url(#a2)"/><rect class="node n-read dash" x="0" y="240" width="220" height="60" rx="10"/><text x="14" y="265" class="tt2" text-anchor="start">CapCut</text><text x="14" y="285" class="mono" text-anchor="start">your own edits only</text><path d="M222 270 H300" class="arrow dash" marker-end="url(#a2)"/><text x="262" y="262" class="small" text-anchor="middle">to do</text><rect class="node n-read dash" x="302" y="240" width="210" height="60" rx="10"/><text x="316" y="265" class="tt2" text-anchor="start">not built yet</text><text x="316" y="285" class="mono" text-anchor="start">planned</text><path d="M514 270 H600" class="arrow dash" marker-end="url(#a2)"/><rect class="node n-hub" x="602" y="12" width="218" height="288" rx="12"/><text x="620" y="44" class="tt" text-anchor="start">ReCast Template</text><text x="620" y="64" class="cap" text-anchor="start">one format for every app</text><circle cx="628" cy="98" r="3.5" class="dotInk"/><text x="640" y="102" class="small" text-anchor="start">slots  (where footage goes)</text><circle cx="628" cy="126" r="3.5" class="dotInk"/><text x="640" y="130" class="small" text-anchor="start">texts  (words, start, end)</text><circle cx="628" cy="154" r="3.5" class="dotInk"/><text x="640" y="158" class="small" text-anchor="start">transitions</text><circle cx="628" cy="182" r="3.5" class="dotInk"/><text x="640" y="186" class="small" text-anchor="start">effects</text><circle cx="628" cy="210" r="3.5" class="dotInk"/><text x="640" y="214" class="small" text-anchor="start">layers and shapes</text><circle cx="628" cy="238" r="3.5" class="dotInk"/><text x="640" y="242" class="small" text-anchor="start">overlays</text><text x="620" y="272" class="cap" text-anchor="start">anything unread goes in an</text><text x="620" y="288" class="cap" text-anchor="start">"unsupported" list</text></svg></div>
+    <figcaption id="f2c">Four apps, four readers, one result. The dashed row is not built. VN's locked <code>.vnt</code> files stay unread (every entry is password-encrypted); only an unpacked VN folder is read. CapCut is for our own edits only, and InShot is skipped.</figcaption>
+  </figure>
+  <figure aria-labelledby="f2bc">
+    <div class="fig-scroll"><svg viewBox="0 0 820 118" role="img" aria-label="Of 51 Mixkit templates, 47 rendered through EffectCraft, 2 failed, and 2 Premiere templates use the Mixkit preview video."><rect x="0" y="30" width="752.0" height="28" rx="4" class="ok"/><rect x="754.0" y="30" width="32.0" height="28" rx="4" class="bad"/><rect x="788.0" y="30" width="32.0" height="28" rx="4" class="neu"/><text x="0" y="20" class="tt2" text-anchor="start">51 Mixkit templates we already hold</text><rect x="0" y="84" width="12" height="12" rx="3" class="ok"/><text x="20" y="95" class="small" text-anchor="start">47 rendered by EffectCraft (After Effects)</text><rect x="330" y="84" width="12" height="12" rx="3" class="bad"/><text x="350" y="95" class="small" text-anchor="start">2 render failed</text><rect x="470" y="84" width="12" height="12" rx="3" class="neu"/><text x="490" y="95" class="small" text-anchor="start">2 Premiere: Mixkit preview video used</text></svg></div>
+    <figcaption id="f2bc">What happened when the Mixkit set was rendered, counted from <code>data/mixkit/pairs.jsonl</code>. The EffectCraft importer also reported 531 items it could not carry across over the 49 After Effects templates; those stay on the loss list so the gap remains visible. The EffectCraft renders still show Mixkit's own media in the slots, not colour.</figcaption>
+  </figure>
+
+  <h3>The ReCast Template: a timeline written down as numbers</h3>
+  <p class="plain">The ReCast Template is an editor's timeline saved as text: which slots exist and when, which words appear and for how long, where transitions and effects sit. In code it is <code>ir.Template</code>, the only template format in the project. Readers and the model write it; the core reads it. It is always loaded through <code>ir.expand</code> first, and a label always keeps its raw value, so an unknown word becomes <code>other</code> with the original kept.</p>
+  <figure aria-labelledby="f3c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 340" role="img" aria-label="A ReCast Template drawn as a timeline of 150 frames: four slots, a fade at frame 45, a text from frame 60 to 110, a flash from 100 to 130, and a border layer for the whole length."><defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><text x="130" y="16" class="small" text-anchor="start">frame number  (30 frames = 1 second)</text><line class="tick" x1="130.0" y1="24" x2="130.0" y2="332"/><text x="130.0" y="40" class="small" text-anchor="middle">0</text><line class="tick" x1="262.0" y1="24" x2="262.0" y2="332"/><text x="262.0" y="40" class="small" text-anchor="middle">30</text><line class="tick" x1="394.0" y1="24" x2="394.0" y2="332"/><text x="394.0" y="40" class="small" text-anchor="middle">60</text><line class="tick" x1="526.0" y1="24" x2="526.0" y2="332"/><text x="526.0" y="40" class="small" text-anchor="middle">90</text><line class="tick" x1="658.0" y1="24" x2="658.0" y2="332"/><text x="658.0" y="40" class="small" text-anchor="middle">120</text><line class="tick" x1="790.0" y1="24" x2="790.0" y2="332"/><text x="790.0" y="40" class="small" text-anchor="middle">150</text><text x="0" y="76" class="tt2" text-anchor="start">Slots</text><text x="0" y="92" class="cap" text-anchor="start">where footage goes</text><text x="0" y="144" class="tt2" text-anchor="start">Transitions</text><text x="0" y="160" class="cap" text-anchor="start">between slots</text><text x="0" y="194" class="tt2" text-anchor="start">Text</text><text x="0" y="210" class="cap" text-anchor="start">words + timing</text><text x="0" y="244" class="tt2" text-anchor="start">Effects</text><text x="0" y="260" class="cap" text-anchor="start">flash, zoom...</text><text x="0" y="294" class="tt2" text-anchor="start">Layers</text><text x="0" y="310" class="cap" text-anchor="start">borders, shapes</text><rect x="131.0" y="58" width="196.00000000000003" height="48" rx="5" fill="#e87ba4"/><text x="229.0" y="87" class="small fixd" text-anchor="middle">slot 1</text><rect x="329.0" y="58" width="196.00000000000003" height="48" rx="5" fill="#eda100"/><text x="427.0" y="87" class="small fixd" text-anchor="middle">slot 2</text><rect x="527.0" y="58" width="130.0" height="48" rx="5" fill="#3aa0c8"/><text x="592.0" y="87" class="small fixd" text-anchor="middle">slot 3</text><rect x="659.0" y="58" width="130.0" height="48" rx="5" fill="#7db037"/><text x="724.0" y="87" class="small fixd" text-anchor="middle">slot 4</text><rect x="301.6" y="126" width="52.800000000000004" height="30" rx="6" class="winBox"/><text x="328.0" y="146" class="small" text-anchor="middle">fade</text><text x="368.0" y="146" class="cap" text-anchor="start">f39 to f51</text><line class="cut" x1="526.0" y1="126" x2="526.0" y2="156"/><text x="532.0" y="146" class="cap" text-anchor="start">hard cut</text><line class="cut" x1="658.0" y1="126" x2="658.0" y2="156"/><text x="664.0" y="146" class="cap" text-anchor="start">hard cut</text><rect x="394.0" y="176" width="220.00000000000003" height="32" rx="6" class="textBox"/><text x="504.00000000000006" y="197" class="small" text-anchor="middle">"HELLO"  in: pop   out: fade</text><rect x="570.0" y="226" width="132.0" height="32" rx="6" class="fxBox"/><text x="636.0" y="247" class="small" text-anchor="middle">flash</text><rect x="130.0" y="276" width="660.0" height="32" rx="6" class="layBox"/><text x="460.0" y="297" class="small" text-anchor="middle">border (solid layer), whole video</text></svg></div>
+    <figcaption id="f3c">An invented 5-second template. A slot is a stretch of time where the user's shot will go. Everything else (fade, words, flash, border) is what the template adds on top.</figcaption>
+  </figure>
+  <p class="plain">One slot can show several shots at once, in a collage, split screen or picture-in-picture. A slot then has a layout (<code>split_h</code>, <code>split_v</code>, <code>collage</code>, <code>pip</code>), boxes given as shares of the frame, and one tile per box. A tile marked <code>continues</code> has no cut at the slot's start. One clip in one box, from start to cut, is an <em>asset</em>.</p>
+  <figure aria-labelledby="f3d">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 266" role="img" aria-label="A collage with three boxes over two slots. Box A holds one asset for both slots. Boxes B and C each change asset at frame 60. Five assets fill six boxes."><rect class="ph" x="0" y="10" width="110" height="196" rx="12"/><rect x="6" y="16" width="98" height="88" rx="5" fill="#e87ba4"/><rect x="6" y="108" width="47" height="92" rx="5" fill="#eda100"/><rect x="57" y="108" width="47" height="92" rx="5" fill="#3aa0c8"/><text x="30" y="64" class="small fixd" text-anchor="middle">A</text><text x="30" y="158" class="small fixd" text-anchor="middle">B</text><text x="80" y="158" class="small fixd" text-anchor="middle">C</text><text x="55" y="224" class="small" text-anchor="middle">frame 30</text><rect class="layBox" x="190" y="10" width="298" height="26" rx="5"/><text x="339" y="28" class="small" text-anchor="middle">slot 1 &middot; collage, 3 boxes</text><rect class="layBox" x="492" y="10" width="298" height="26" rx="5"/><text x="641" y="28" class="small" text-anchor="middle">slot 2 &middot; collage, 3 boxes</text><text x="122" y="76" class="small" text-anchor="start">box A</text><text x="122" y="130" class="small" text-anchor="start">box B</text><text x="122" y="184" class="small" text-anchor="start">box C</text><rect x="190" y="50" width="600" height="44" rx="6" fill="#e87ba4"/><text x="490" y="77" class="small fixd" text-anchor="middle">asset 1 &middot; no cut at f60, keeps playing</text><rect x="190" y="104" width="298" height="44" rx="6" fill="#eda100"/><text x="339" y="131" class="small fixd" text-anchor="middle">asset 2</text><rect x="492" y="104" width="298" height="44" rx="6" fill="#7db037"/><text x="641" y="131" class="small fixd" text-anchor="middle">asset 4</text><rect x="190" y="158" width="298" height="44" rx="6" fill="#3aa0c8"/><text x="339" y="185" class="small fixd" text-anchor="middle">asset 3</text><rect x="492" y="158" width="298" height="44" rx="6" fill="#7b6bd6"/><text x="641" y="185" class="small fixd" text-anchor="middle">asset 5</text><line class="cut dash" x1="490" y1="6" x2="490" y2="210"/><text x="190" y="226" class="small" text-anchor="middle">f0</text><text x="490" y="226" class="small" text-anchor="middle">f60</text><text x="790" y="226" class="small" text-anchor="middle">f120</text><text x="0" y="256" class="cap" text-anchor="start">Five assets fill six boxes. Asset 1 keeps playing through the cut at f60, so box A has no cut there.</text></svg></div>
+    <figcaption id="f3d">Two collage slots with three boxes each. The cut at f60 changes boxes B and C but not A. <code>docs/model-prompt.md</code> and <code>ir.Slot</code> have these fields; a search of the app, tools and tests found no reader, bridge or renderer that uses them yet.</figcaption>
+  </figure>
+
+  <h3>Filling the slots: one colour per asset, then more variety</h3>
+  <p class="plain">The user's shots are not part of the data, so each asset is filled with a plain colour. With a different colour per asset, a cut is a colour change and the boxes of a collage stay apart. Today the bridge cycles 4 dark greys, so slot 5 looks like slot 1.</p>
+  <figure aria-labelledby="f4c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 350" role="img" aria-label="Today the bridge cycles through only four dark greys, so slot 5 repeats slot 1. The plan gives every slot its own colour, picked from the template id."><defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><text x="0" y="18" class="tt2" text-anchor="start">Today: 4 greys on repeat</text><rect x="0" y="30" width="126" height="56" rx="8" fill="#383d4d" class="slotLine"/><text x="63" y="64" class="small onGrey" text-anchor="middle">slot 1</text><rect x="136" y="30" width="126" height="56" rx="8" fill="#4d3842" class="slotLine"/><text x="199" y="64" class="small onGrey" text-anchor="middle">slot 2</text><rect x="272" y="30" width="126" height="56" rx="8" fill="#334d3d" class="slotLine"/><text x="335" y="64" class="small onGrey" text-anchor="middle">slot 3</text><rect x="408" y="30" width="126" height="56" rx="8" fill="#4d4733" class="slotLine"/><text x="471" y="64" class="small onGrey" text-anchor="middle">slot 4</text><rect x="544" y="30" width="126" height="56" rx="8" fill="#383d4d" class="slotLine"/><text x="607" y="64" class="small onGrey" text-anchor="middle">slot 5</text><rect x="680" y="30" width="126" height="56" rx="8" fill="#4d3842" class="slotLine"/><text x="743" y="64" class="small onGrey" text-anchor="middle">slot 6</text><path class="warnLine" d="M63 94 V112 H607 V94"/><polygon points="335,104 345,122 325,122" class="warnFill"/><text x="335" y="118" class="warnBang" text-anchor="middle">!</text><text x="335" y="140" class="small" text-anchor="middle">slot 5 looks the same as slot 1: the model cannot tell them apart</text><text x="0" y="186" class="tt2" text-anchor="start">Planned: one colour per slot, never repeated</text><rect x="0" y="198" width="126" height="56" rx="8" fill="#e87ba4"/><text x="63" y="232" class="small fixd" text-anchor="middle">slot 1</text><rect x="136" y="198" width="126" height="56" rx="8" fill="#eda100"/><text x="199" y="232" class="small fixd" text-anchor="middle">slot 2</text><rect x="272" y="198" width="126" height="56" rx="8" fill="#3aa0c8"/><text x="335" y="232" class="small fixd" text-anchor="middle">slot 3</text><rect x="408" y="198" width="126" height="56" rx="8" fill="#7db037"/><text x="471" y="232" class="small fixd" text-anchor="middle">slot 4</text><rect x="544" y="198" width="126" height="56" rx="8" fill="#7b6bd6"/><text x="607" y="232" class="small fixd" text-anchor="middle">slot 5</text><rect x="680" y="198" width="126" height="56" rx="8" fill="#e8644a"/><text x="743" y="232" class="small fixd" text-anchor="middle">slot 6</text><rect class="node n-colour" x="0" y="284" width="190" height="52" rx="10"/><text x="14" y="306" class="tt2" text-anchor="start">template id</text><text x="14" y="324" class="mono" text-anchor="start">e.g. bold-quote-box-437</text><path d="M192 310 H262" class="arrow" marker-end="url(#a4)"/><text x="227" y="302" class="small" text-anchor="middle">seed</text><rect class="node n-colour" x="264" y="284" width="210" height="52" rx="10"/><text x="278" y="306" class="tt2" text-anchor="start">colour picker</text><text x="278" y="324" class="cap" text-anchor="start">spaced hues, no repeats</text><path d="M476 310 H546" class="arrow" marker-end="url(#a4)"/><text x="511" y="302" class="small" text-anchor="middle">colours</text><rect class="node n-colour" x="548" y="284" width="272" height="52" rx="10"/><text x="562" y="306" class="tt2" text-anchor="start">same id = same colours</text><text x="562" y="324" class="cap" text-anchor="start">every run, every machine</text></svg></div>
+    <figcaption id="f4c">Top: <code>SLOT_GREYS</code> in <code>filmcraft_bridge.py</code> repeats after 4 slots. Bottom: a seeded picker gives every asset its own colour, the same on every run. The key is the template id plus the asset number, so a box that continues across a slot edge keeps its colour.</figcaption>
+  </figure>
+  <div class="blocks">
+    <div class="block"><h3>Seeded and tested</h3><p>Same id, same colours, on every machine. The test reads rendered frames and checks the colour of each asset at known frames.</p></div>
+    <div class="block"><h3>No words in the pixels</h3><p>Slots carry colour only. Text drawn into a slot would be mistaken for the template's own text.</p></div>
+    <div class="block adv"><h3>Do not let colour become a shortcut</h3><p>If every cut is a jump between two saturated colours, the model can learn "colour jump = cut" and miss cuts between two similar real shots. Mix fills per slot: flat colour with a stripe, gradients, noise, and footage we have rights to. Allow neighbouring slots to be close in colour sometimes. Whether this helps is measured on the gold reels, not assumed.</p></div>
+  </div>
+  <figure aria-labelledby="f5c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 270" role="img" aria-label="A 5-second template drawn as a video. Each slot is a moving colour clip. The cuts, the fade and the text come from the template."><defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><defs><linearGradient id="sh5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><linearGradient id="bl5" x1="0" y1="0" x2="1" y2="0"><stop offset=".3" stop-color="#e87ba4"/><stop offset=".7" stop-color="#eda100"/></linearGradient></defs><g transform="translate(0 -246)"><clipPath id="cp20"><rect x="150" y="290" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp20)"><rect x="150" y="290" width="88" height="156" fill="#e87ba4"/><rect x="150" y="290" width="88" height="156" fill="url(#sh5)"/><polygon points="129.8,446 153.8,446 187.8,290 163.8,290" fill="#fff" fill-opacity=".30"/><polygon points="169.8,446 177.8,446 211.8,290 203.8,290" fill="#fff" fill-opacity=".18"/></g><rect class="ph" x="150" y="290" width="88" height="156" rx="9"/><rect x="181.0" y="295" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><clipPath id="cp21"><rect x="282" y="290" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp21)"><rect x="282" y="290" width="88" height="156" fill="url(#bl5)"/><rect x="282" y="290" width="88" height="156" fill="url(#sh5)"/><polygon points="317.0,446 341.0,446 375.0,290 351.0,290" fill="#fff" fill-opacity=".30"/><polygon points="357.0,446 365.0,446 399.0,290 391.0,290" fill="#fff" fill-opacity=".18"/></g><rect class="ph" x="282" y="290" width="88" height="156" rx="9"/><rect x="313.0" y="295" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><clipPath id="cp22"><rect x="414" y="290" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp22)"><rect x="414" y="290" width="88" height="156" fill="#eda100"/><rect x="414" y="290" width="88" height="156" fill="url(#sh5)"/><polygon points="421.4,446 445.4,446 479.4,290 455.4,290" fill="#fff" fill-opacity=".30"/><polygon points="461.4,446 469.4,446 503.4,290 495.4,290" fill="#fff" fill-opacity=".18"/><rect x="423" y="375.96000000000004" width="70" height="26" rx="5" fill="#000" fill-opacity=".55"/><text class="ptext" x="458.0" y="393.96000000000004" text-anchor="middle">HELLO</text></g><rect class="ph" x="414" y="290" width="88" height="156" rx="9"/><rect x="445.0" y="295" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><clipPath id="cp23"><rect x="546" y="290" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp23)"><rect x="546" y="290" width="88" height="156" fill="#3aa0c8"/><rect x="546" y="290" width="88" height="156" fill="url(#sh5)"/><polygon points="581.0,446 605.0,446 639.0,290 615.0,290" fill="#fff" fill-opacity=".30"/><polygon points="621.0,446 629.0,446 663.0,290 655.0,290" fill="#fff" fill-opacity=".18"/><rect x="555" y="375.96000000000004" width="70" height="26" rx="5" fill="#000" fill-opacity=".55"/><text class="ptext" x="590.0" y="393.96000000000004" text-anchor="middle">HELLO</text></g><rect class="ph" x="546" y="290" width="88" height="156" rx="9"/><rect x="577.0" y="295" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><clipPath id="cp24"><rect x="678" y="290" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp24)"><rect x="678" y="290" width="88" height="156" fill="#7db037"/><rect x="678" y="290" width="88" height="156" fill="url(#sh5)"/><polygon points="754.4,446 778.4,446 812.4,290 788.4,290" fill="#fff" fill-opacity=".30"/><polygon points="794.4,446 802.4,446 836.4,290 828.4,290" fill="#fff" fill-opacity=".18"/></g><rect class="ph" x="678" y="290" width="88" height="156" rx="9"/><rect x="709.0" y="295" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/></g><text x="194.0" y="26" class="small" text-anchor="middle">frame 15</text><text x="194.0" y="38" class="cap" text-anchor="middle">0.5 s</text><text x="326.0" y="26" class="small" text-anchor="middle">frame 45</text><text x="326.0" y="38" class="cap" text-anchor="middle">1.5 s</text><text x="458.0" y="26" class="small" text-anchor="middle">frame 70</text><text x="458.0" y="38" class="cap" text-anchor="middle">2.3 s</text><text x="590.0" y="26" class="small" text-anchor="middle">frame 105</text><text x="590.0" y="38" class="cap" text-anchor="middle">3.5 s</text><text x="722.0" y="26" class="small" text-anchor="middle">frame 140</text><text x="722.0" y="38" class="cap" text-anchor="middle">4.7 s</text><text x="0" y="112" class="tt2" text-anchor="start">Video render</text><text x="0" y="132" class="cap" text-anchor="start">slots = moving</text><text x="0" y="148" class="cap" text-anchor="start">colour clips</text><text x="410" y="232" class="cap" text-anchor="middle">The light stripe in the bottom row is the motion: it sits in a different place in every frame.</text><text x="410" y="250" class="cap" text-anchor="middle">Real footage would go where the colour is. Cuts, fade and text stay exactly where they are.</text></svg></div>
+    <figcaption id="f5c">One template, five moments. Frame 45 sits in the middle of the fade, so it shows both colours blending. HELLO is on screen from frame 60 to 110. A moving fill matters because the model must find cuts while the picture inside a slot moves, as it will in a real reel.</figcaption>
+  </figure>
+
+  <h3>The training record</h3>
+  <p class="plain">Each reel ends as one folder under <code>training/&lt;reel_id&gt;/</code>. The model never sees the label while it works: it sees the gated frames, writes its own template, and is corrected where it differs from the rendered label.</p>
+  <div class="blocks">
+    <div class="block adv"><h3>What the folder holds</h3>
+      <ul class="files">
+        <li><code>video.mp4</code>: the render, 30 fps, 544 x 960</li>
+        <li><code>label.json</code>: the rendered label (trained on)</li>
+        <li><code>template.json</code>: the source template</li>
+        <li><code>report.json</code>: what the core dropped</li>
+        <li><code>source.json</code>: sampler or app, licence, reader and core version</li>
+      </ul></div>
+    <div class="block adv"><h3>No frames folder</h3><p>The gate runs when the record is loaded, with the result cached per threshold. Changing the threshold then costs a re-gate, not a re-render of every reel.</p></div>
+    <div class="block"><h3>Gold reels stay out</h3><p>No gold reel, and no template read from a gold reel's project, ever lands in this folder.</p></div>
+  </div>
+</section>
+
+<!-- PIPELINE B -->
+<section class="step" id="b" aria-labelledby="hb">
+  <div class="stepno"><span class="dot d-record"></span>Pipeline B &middot; a user's reel</div>
+  <h2 id="hb">The model writes the template; the core turns it into a project the user fills</h2>
+  <p class="plain">A user picks a reference reel. It is decoded to 30 fps at 544 x 960, the frame gate keeps the frames where something changed, and long reels are split into chunks. Qwen3-VL writes a ReCast Template per chunk; the join merges them by absolute frame and runs the tiling check. The core then writes a project with one colour canvas per asset, the template's text and cuts, and the reference reel's audio unchanged. The upload page waits at <code>awaiting_model</code> until this exists.</p>
+  <figure aria-labelledby="fb1c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 900 400" role="img" aria-label="Pipeline B in detail: the reference reel is decoded, the frame gate drops unchanged frames, the model writes a ReCast Template, it is checked and converted to a canvas project, the user drops shots on it, and the export keeps the reference reel audio."><defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect class="node n-read" x="0" y="10" width="140" height="100" rx="10"/><text x="12" y="38" class="tt2" text-anchor="start">Reference reel</text><text x="12" y="60" class="cap" text-anchor="start">decoded to 30 fps,</text><text x="12" y="77" class="cap" text-anchor="start">544 x 960</text><path d="M142 60 H188" class="arrow" marker-end="url(#a11)"/><text x="165" y="50" class="small" text-anchor="middle">frames</text><rect class="node n-read" x="190" y="10" width="140" height="100" rx="10"/><text x="202" y="38" class="tt2" text-anchor="start">Frame gate</text><text x="202" y="60" class="cap" text-anchor="start">keeps frames where</text><text x="202" y="77" class="cap" text-anchor="start">something changed</text><path d="M332 60 H378" class="arrow" marker-end="url(#a11)"/><text x="355" y="50" class="small" text-anchor="middle">kept</text><rect class="node n-read" x="380" y="10" width="140" height="100" rx="10"/><text x="392" y="38" class="tt2" text-anchor="start">Model</text><text x="392" y="60" class="cap" text-anchor="start">writes the template</text><text x="392" y="77" class="cap" text-anchor="start">as JSON text</text><path d="M522 60 H568" class="arrow" marker-end="url(#a11)"/><text x="545" y="50" class="small" text-anchor="middle">JSON</text><rect class="node n-hub" x="570" y="10" width="140" height="100" rx="10"/><text x="582" y="38" class="tt2" text-anchor="start">ReCast Template</text><text x="582" y="60" class="cap" text-anchor="start">must load through</text><text x="582" y="77" class="cap" text-anchor="start">ir.expand</text><path d="M712 60 H758" class="arrow" marker-end="url(#a11)"/><text x="735" y="50" class="small" text-anchor="middle">valid</text><rect class="node n-render" x="760" y="10" width="140" height="100" rx="10"/><text x="772" y="38" class="tt2" text-anchor="start">Converter</text><text x="772" y="60" class="cap" text-anchor="start">to_project(template)</text><text x="772" y="77" class="cap" text-anchor="start">one colour per slot</text><path d="M760 112 V170 H135 V208" class="arrow" marker-end="url(#a11)"/><text x="450" y="162" class="small" text-anchor="middle">the template becomes a project, not just a video</text><rect class="node n-render" x="0" y="210" width="270" height="110" rx="10"/><text x="12" y="238" class="tt2" text-anchor="start">Colour canvases</text><text x="12" y="260" class="cap" text-anchor="start">The project has one colour</text><text x="12" y="277" class="cap" text-anchor="start">canvas per slot, with the</text><text x="12" y="294" class="cap" text-anchor="start">template's text and cuts.</text><path d="M272 265 H313" class="arrow" marker-end="url(#a11)"/><rect class="node n-record" x="315" y="210" width="270" height="110" rx="10"/><text x="327" y="238" class="tt2" text-anchor="start">You drop your shots</text><text x="327" y="260" class="cap" text-anchor="start">each shot replaces one colour</text><text x="327" y="277" class="cap" text-anchor="start">canvas. Text, cuts and effects</text><text x="327" y="294" class="cap" text-anchor="start">stay where they are.</text><path d="M587 265 H628" class="arrow" marker-end="url(#a11)"/><rect class="node n-colour" x="630" y="210" width="270" height="110" rx="10"/><text x="642" y="238" class="tt2" text-anchor="start">Export</text><text x="642" y="260" class="cap" text-anchor="start">FilmCraft / EffectCraft draws</text><text x="642" y="277" class="cap" text-anchor="start">the final reel. The audio is</text><text x="642" y="294" class="cap" text-anchor="start">the reference reel's own.</text><text x="0" y="356" class="cap" text-anchor="start">Nothing in this lane analyses the audio. The reference reel supplies it unchanged.</text><text x="0" y="376" class="cap" text-anchor="start">The renderer is the same code Pipeline A uses to make the coloured training pictures.</text></svg></div>
+    <figcaption id="fb1c">From upload to export. The chunker and join (F2, F3) sit inside the model box. The converter is the shared core, the same code Pipeline A uses for training renders.</figcaption>
+  </figure>
+  <figure aria-labelledby="fb2c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 540" role="img" aria-label="Four slots shown three ways: the colour canvas, the user shot that replaces it, and the final frame. The text HELLO and the cut timing stay the same."><defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><text x="214.0" y="24" class="small" text-anchor="middle">frame 15</text><text x="214.0" y="40" class="cap" text-anchor="middle">slot 1</text><clipPath id="cp1"><rect x="170" y="48" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp1)"><rect x="170" y="48" width="88" height="156" fill="#e87ba4"/></g><rect class="ph" x="170" y="48" width="88" height="156" rx="9"/><rect x="201.0" y="53" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path class="arrow dash" d="M214.0 208 V236" marker-end="url(#a12)"/><clipPath id="cp2"><rect x="192" y="242" width="44" height="78" rx="9"/></clipPath><g clip-path="url(#cp2)"><rect x="192" y="242" width="44" height="78" fill="#f4a261"/><circle cx="214.0" cy="281.0" r="8.8" fill="#ffd166"/><polygon points="192,320 192,299.72 209.6,291.92 236,304.4 236,320" fill="#3d405b"/></g><rect class="ph" x="192" y="242" width="44" height="78" rx="9"/><rect x="201.0" y="247" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path d="M214.0 324 V348" class="arrow" marker-end="url(#a12)"/><clipPath id="cp3"><rect x="170" y="352" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp3)"><rect x="170" y="352" width="88" height="156" fill="#f4a261"/><circle cx="214.0" cy="430.0" r="17.6" fill="#ffd166"/><polygon points="170,508 170,467.44 205.2,451.84000000000003 258,476.8 258,508" fill="#3d405b"/></g><rect class="ph" x="170" y="352" width="88" height="156" rx="9"/><rect x="201.0" y="357" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><text x="364.0" y="24" class="small" text-anchor="middle">frame 70</text><text x="364.0" y="40" class="cap" text-anchor="middle">slot 2</text><clipPath id="cp4"><rect x="320" y="48" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp4)"><rect x="320" y="48" width="88" height="156" fill="#eda100"/><rect x="329" y="133.96" width="70" height="26" rx="5" fill="#000" fill-opacity=".55"/><text class="ptext" x="364.0" y="151.96" text-anchor="middle">HELLO</text></g><rect class="ph" x="320" y="48" width="88" height="156" rx="9"/><rect x="351.0" y="53" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path class="arrow dash" d="M364.0 208 V236" marker-end="url(#a12)"/><clipPath id="cp5"><rect x="342" y="242" width="44" height="78" rx="9"/></clipPath><g clip-path="url(#cp5)"><rect x="342" y="242" width="44" height="78" fill="#8ecae6"/><polygon points="336,308.3 359.6,273.2 388.2,308.3" fill="#5c677d"/><polygon points="355.2,282.56 359.6,273.2 364.0,282.56 359.6,281.0" fill="#fff"/><rect x="342" y="308.3" width="44" height="11.7" fill="#4f772d"/></g><rect class="ph" x="342" y="242" width="44" height="78" rx="9"/><rect x="351.0" y="247" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path d="M364.0 324 V348" class="arrow" marker-end="url(#a12)"/><clipPath id="cp6"><rect x="320" y="352" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp6)"><rect x="320" y="352" width="88" height="156" fill="#8ecae6"/><polygon points="314,484.6 355.2,414.4 412.4,484.6" fill="#5c677d"/><polygon points="346.4,433.12 355.2,414.4 364.0,433.12 355.2,430.0" fill="#fff"/><rect x="320" y="484.6" width="88" height="23.4" fill="#4f772d"/><rect x="329" y="437.96000000000004" width="70" height="26" rx="5" fill="#000" fill-opacity=".55"/><text class="ptext" x="364.0" y="455.96000000000004" text-anchor="middle">HELLO</text></g><rect class="ph" x="320" y="352" width="88" height="156" rx="9"/><rect x="351.0" y="357" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><text x="514.0" y="24" class="small" text-anchor="middle">frame 105</text><text x="514.0" y="40" class="cap" text-anchor="middle">slot 3</text><clipPath id="cp7"><rect x="470" y="48" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp7)"><rect x="470" y="48" width="88" height="156" fill="#3aa0c8"/><rect x="479" y="133.96" width="70" height="26" rx="5" fill="#000" fill-opacity=".55"/><text class="ptext" x="514.0" y="151.96" text-anchor="middle">HELLO</text></g><rect class="ph" x="470" y="48" width="88" height="156" rx="9"/><rect x="501.0" y="53" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path class="arrow dash" d="M514.0 208 V236" marker-end="url(#a12)"/><clipPath id="cp8"><rect x="492" y="242" width="44" height="78" rx="9"/></clipPath><g clip-path="url(#cp8)"><rect x="492" y="242" width="44" height="78" fill="#22304a"/><rect x="494.2" y="281.0" width="8.8" height="39.0" fill="#0b132b"/><rect x="505.2" y="269.3" width="8.8" height="50.7" fill="#0b132b"/><rect x="516.2" y="284.9" width="8.8" height="35.099999999999994" fill="#0b132b"/><rect x="526.32" y="274.76" width="8.8" height="45.24000000000001" fill="#0b132b"/><rect x="509.2" y="277.3" width="5" height="5" fill="#ffd166"/><rect x="509.2" y="291.3" width="5" height="5" fill="#ffd166"/><rect x="509.2" y="305.3" width="5" height="5" fill="#ffd166"/><rect x="520.2" y="292.9" width="5" height="5" fill="#ffd166"/><rect x="520.2" y="306.9" width="5" height="5" fill="#ffd166"/><rect x="520.2" y="320.9" width="5" height="5" fill="#ffd166"/></g><rect class="ph" x="492" y="242" width="44" height="78" rx="9"/><rect x="501.0" y="247" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path d="M514.0 324 V348" class="arrow" marker-end="url(#a12)"/><clipPath id="cp9"><rect x="470" y="352" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp9)"><rect x="470" y="352" width="88" height="156" fill="#22304a"/><rect x="474.4" y="430.0" width="17.6" height="78.0" fill="#0b132b"/><rect x="496.4" y="406.6" width="17.6" height="101.4" fill="#0b132b"/><rect x="518.4" y="437.8" width="17.6" height="70.19999999999999" fill="#0b132b"/><rect x="538.64" y="417.52" width="17.6" height="90.48000000000002" fill="#0b132b"/><rect x="500.4" y="414.6" width="5" height="5" fill="#ffd166"/><rect x="500.4" y="428.6" width="5" height="5" fill="#ffd166"/><rect x="500.4" y="442.6" width="5" height="5" fill="#ffd166"/><rect x="522.4" y="445.8" width="5" height="5" fill="#ffd166"/><rect x="522.4" y="459.8" width="5" height="5" fill="#ffd166"/><rect x="522.4" y="473.8" width="5" height="5" fill="#ffd166"/><rect x="479" y="437.96000000000004" width="70" height="26" rx="5" fill="#000" fill-opacity=".55"/><text class="ptext" x="514.0" y="455.96000000000004" text-anchor="middle">HELLO</text></g><rect class="ph" x="470" y="352" width="88" height="156" rx="9"/><rect x="501.0" y="357" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><text x="664.0" y="24" class="small" text-anchor="middle">frame 140</text><text x="664.0" y="40" class="cap" text-anchor="middle">slot 4</text><clipPath id="cp10"><rect x="620" y="48" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp10)"><rect x="620" y="48" width="88" height="156" fill="#7db037"/></g><rect class="ph" x="620" y="48" width="88" height="156" rx="9"/><rect x="651.0" y="53" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path class="arrow dash" d="M664.0 208 V236" marker-end="url(#a12)"/><clipPath id="cp11"><rect x="642" y="242" width="44" height="78" rx="9"/></clipPath><g clip-path="url(#cp11)"><rect x="642" y="242" width="44" height="78" fill="#a9def9"/><circle cx="673.68" cy="261.5" r="6.16" fill="#ffe066"/><rect x="642" y="284.9" width="44" height="19.5" fill="#4895ef"/><rect x="642" y="304.4" width="44" height="15.600000000000001" fill="#f6d8ae"/></g><rect class="ph" x="642" y="242" width="44" height="78" rx="9"/><rect x="651.0" y="247" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><path d="M664.0 324 V348" class="arrow" marker-end="url(#a12)"/><clipPath id="cp12"><rect x="620" y="352" width="88" height="156" rx="9"/></clipPath><g clip-path="url(#cp12)"><rect x="620" y="352" width="88" height="156" fill="#a9def9"/><circle cx="683.36" cy="391.0" r="12.32" fill="#ffe066"/><rect x="620" y="437.8" width="88" height="39.0" fill="#4895ef"/><rect x="620" y="476.8" width="88" height="31.200000000000003" fill="#f6d8ae"/></g><rect class="ph" x="620" y="352" width="88" height="156" rx="9"/><rect x="651.0" y="357" width="26" height="5" rx="2.5" fill="#000" fill-opacity=".35"/><text x="0" y="128" class="tt2" text-anchor="start">Colour canvas</text><text x="0" y="148" class="cap" text-anchor="start">colour waits</text><text x="0" y="164" class="cap" text-anchor="start">in every slot</text><text x="0" y="284" class="tt2" text-anchor="start">Your shots</text><text x="0" y="304" class="cap" text-anchor="start">one per slot</text><text x="0" y="432" class="tt2" text-anchor="start">Your reel</text><text x="0" y="452" class="cap" text-anchor="start">same cuts,</text><text x="0" y="468" class="cap" text-anchor="start">same text</text><text x="410" y="530" class="cap" text-anchor="middle">The shots shown are examples. In the real product they come from the user.</text></svg></div>
+    <figcaption id="fb2c">Each column is one slot. The colour is a placeholder: the user's shot takes its place, and the template's text, cuts and timing stay where they were. The shots shown are examples.</figcaption>
+  </figure>
+  <div class="blocks">
+    <div class="block"><h3>One shot per box</h3><p>In a collage slot the user drops a shot on each box. A box whose tile continues keeps the same shot across the slot edge.</p></div>
+    <div class="block"><h3>The loss report reaches the user</h3><p>If the model names something FilmCraft cannot draw, the report lists it and the user is told what was dropped.</p></div>
+    <div class="block adv"><h3>Check the frame rate first</h3><p>Many phone reels are 29.97 fps or variable. If the picture is normalised to 30 fps while the audio is kept untouched, a 30 s reel can drift by about 1 frame (0.1% of 900 frames). Record the source rate, normalise to constant 30 fps, and check that frame count and audio length agree before the frame numbers are trusted. This is an estimate, not measured.</p></div>
+    <div class="block adv"><h3>Retry one seam, not the reel</h3><p>When the join finds a gap or overlap between chunks, it reports the seam and re-runs only that chunk once (F3). Model output is data: it passes <code>ir.expand</code> and the tiling check before the core sees it.</p></div>
+    <div class="block adv"><h3>Colour in training, real footage here</h3><p>B reads real reels, while early training reads colour renders. Whether colour alone transfers is untested. The varied fill in A and the 80% real share from T1 both target this gap; the gold score is the judge.</p></div>
+  </div>
+</section>
+
+<!-- PIPELINE C -->
+<section class="step" id="c" aria-labelledby="hcc">
+  <div class="stepno"><span class="dot d-render"></span>Pipeline C &middot; the way back</div>
+  <h2 id="hcc">Cut a render back into one shot per asset, to prove the core is exact</h2>
+  <p class="plain">Pipeline C takes a template and its <code>video.mp4</code> and cuts the video into one shot file per asset: the slot's frames for a single-shot slot, or each box's area, cropped, for as long as that box plays in a collage. The template gives the frames and the boxes; the cutter does nothing else. Nothing here is built.</p>
+  <figure aria-labelledby="fc1c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 310" role="img" aria-label="Pipeline C. template.json gives the slot edges at frames 45, 90 and 120. video.mp4 is cut at those frames into four shot files, one per slot."><defs><marker id="a13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect class="node n-hub" x="130" y="0" width="260" height="56" rx="10"/><text x="144" y="24" class="tt2" text-anchor="start">template.json</text><text x="144" y="43" class="cap" text-anchor="start">slot start and end, in frames</text><path d="M260 58 V112" class="arrow" marker-end="url(#a13)"/><text x="272" y="84" class="small" text-anchor="start">cut at these frames</text><text x="131" y="108" class="small" text-anchor="middle">f0</text><text x="328" y="108" class="small" text-anchor="middle">f45</text><text x="526" y="108" class="small" text-anchor="middle">f90</text><text x="658" y="108" class="small" text-anchor="middle">f120</text><text x="789" y="108" class="small" text-anchor="middle">f150</text><text x="0" y="140" class="tt2" text-anchor="start">video.mp4</text><text x="0" y="158" class="cap" text-anchor="start">one file</text><rect x="131" y="120" width="196" height="48" rx="5" fill="#e87ba4"/><text x="229" y="149" class="small fixd" text-anchor="middle">slot 1</text><rect x="329" y="120" width="196" height="48" rx="5" fill="#eda100"/><text x="427" y="149" class="small fixd" text-anchor="middle">slot 2</text><rect x="527" y="120" width="130" height="48" rx="5" fill="#3aa0c8"/><text x="592" y="149" class="small fixd" text-anchor="middle">slot 3</text><rect x="659" y="120" width="130" height="48" rx="5" fill="#7db037"/><text x="724" y="149" class="small fixd" text-anchor="middle">slot 4</text><line class="cut dash" x1="328" y1="114" x2="328" y2="174"/><line class="cut dash" x1="526" y1="114" x2="526" y2="174"/><line class="cut dash" x1="658" y1="114" x2="658" y2="174"/><text x="0" y="238" class="tt2" text-anchor="start">Shots</text><text x="0" y="256" class="cap" text-anchor="start">one per slot</text><path d="M229 172 V206" class="arrow" marker-end="url(#a13)"/><rect class="chip" x="131" y="210" width="196" height="56" rx="8"/><rect x="131" y="210" width="196" height="6" rx="3" fill="#e87ba4"/><text x="229" y="238" class="mono" text-anchor="middle">shot_01.mp4</text><text x="229" y="256" class="cap" text-anchor="middle">frames 0 to 45</text><path d="M427 172 V206" class="arrow" marker-end="url(#a13)"/><rect class="chip" x="329" y="210" width="196" height="56" rx="8"/><rect x="329" y="210" width="196" height="6" rx="3" fill="#eda100"/><text x="427" y="238" class="mono" text-anchor="middle">shot_02.mp4</text><text x="427" y="256" class="cap" text-anchor="middle">frames 45 to 90</text><path d="M592 172 V206" class="arrow" marker-end="url(#a13)"/><rect class="chip" x="527" y="210" width="130" height="56" rx="8"/><rect x="527" y="210" width="130" height="6" rx="3" fill="#3aa0c8"/><text x="592" y="238" class="mono" text-anchor="middle">shot_03.mp4</text><text x="592" y="256" class="cap" text-anchor="middle">frames 90 to 120</text><path d="M724 172 V206" class="arrow" marker-end="url(#a13)"/><rect class="chip" x="659" y="210" width="130" height="56" rx="8"/><rect x="659" y="210" width="130" height="6" rx="3" fill="#7db037"/><text x="724" y="238" class="mono" text-anchor="middle">shot_04.mp4</text><text x="724" y="256" class="cap" text-anchor="middle">frames 120 to 150</text><text x="0" y="296" class="cap" text-anchor="start">Each cut lands on a whole frame number. No frame is moved and nothing is re-timed.</text></svg></div>
+    <figcaption id="fc1c">The same example template. Slot edges at frames 45, 90 and 120 give four shots. Each cut lands on a whole frame.</figcaption>
+  </figure>
+  <figure aria-labelledby="fc2c">
+    <div class="swipe">Swipe sideways to see the whole picture.</div>
+    <div class="fig-scroll"><svg viewBox="0 0 820 250" role="img" aria-label="A collage frame of video.mp4 is cropped box by box into five shot files, using the box areas and frame ranges from the template."><defs><marker id="a14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect class="ph" x="0" y="10" width="110" height="196" rx="12"/><rect x="6" y="16" width="98" height="88" rx="5" fill="#e87ba4"/><rect x="6" y="108" width="47" height="92" rx="5" fill="#eda100"/><rect x="57" y="108" width="47" height="92" rx="5" fill="#3aa0c8"/><text x="30" y="64" class="small fixd" text-anchor="middle">A</text><text x="30" y="158" class="small fixd" text-anchor="middle">B</text><text x="80" y="158" class="small fixd" text-anchor="middle">C</text><text x="55" y="224" class="small" text-anchor="middle">video.mp4, frame 30</text><path d="M118 108 H194" class="arrow" marker-end="url(#a14)"/><text x="122" y="86" class="small" text-anchor="start">crop the box,</text><text x="122" y="102" class="small" text-anchor="start">cut the frames</text><rect class="chip" x="200" y="10" width="600" height="34" rx="7"/><rect x="200" y="10" width="8" height="34" rx="4" fill="#e87ba4"/><text x="222" y="32" class="mono" text-anchor="start">shot_01.mp4</text><text x="350" y="32" class="cap" text-anchor="start">box A, frames 0 to 120</text><rect class="chip" x="200" y="50" width="600" height="34" rx="7"/><rect x="200" y="50" width="8" height="34" rx="4" fill="#eda100"/><text x="222" y="72" class="mono" text-anchor="start">shot_02.mp4</text><text x="350" y="72" class="cap" text-anchor="start">box B, frames 0 to 60</text><rect class="chip" x="200" y="90" width="600" height="34" rx="7"/><rect x="200" y="90" width="8" height="34" rx="4" fill="#3aa0c8"/><text x="222" y="112" class="mono" text-anchor="start">shot_03.mp4</text><text x="350" y="112" class="cap" text-anchor="start">box C, frames 0 to 60</text><rect class="chip" x="200" y="130" width="600" height="34" rx="7"/><rect x="200" y="130" width="8" height="34" rx="4" fill="#7db037"/><text x="222" y="152" class="mono" text-anchor="start">shot_04.mp4</text><text x="350" y="152" class="cap" text-anchor="start">box B, frames 60 to 120</text><rect class="chip" x="200" y="170" width="600" height="34" rx="7"/><rect x="200" y="170" width="8" height="34" rx="4" fill="#7b6bd6"/><text x="222" y="192" class="mono" text-anchor="start">shot_05.mp4</text><text x="350" y="192" class="cap" text-anchor="start">box C, frames 60 to 120</text><text x="200" y="236" class="cap" text-anchor="start">A box is stored as a share of the frame (0 to 1). The crop is that share of the video's width and height.</text></svg></div>
+    <figcaption id="fc2c">The collage example. Five assets give five shots. Asset 1 is one file across both slots because its box never cuts.</figcaption>
+  </figure>
+  <div class="blocks">
+    <div class="block adv"><h3>Its purpose: a round-trip test</h3><p>Render a template, cut it, drop the shots back on the canvases, export, compare frames with the first render. Any frame shift, wrong crop or wrong colour in the core shows up as a mismatch, with exact ground truth and no human labelling.</p></div>
+    <div class="block adv"><h3>Cut from a slots-only render</h3><p>The normal render has the words and flash drawn in. Shots cut from it would carry them, and the re-export would draw them twice. Cut from the slots-only render instead (the <code>enabled</code> switch in the core section).</p></div>
+    <div class="block"><h3>Transitions straddle a cut</h3><p>The fade runs from frame 39 to 51 across the cut at 45, so those frames hold a blend. The comparison skips transition windows, and the shot manifest lists them.</p></div>
+    <div class="block"><h3>Crops can be one pixel out</h3><p>Boxes are shares of the frame, and rounding to whole pixels can move an edge by one. The test measures it. In a picture-in-picture the main crop still contains the small box; that stays an open point.</p></div>
+    <div class="block"><h3>No audio</h3><p>Shots are video only. The reference audio is not read or cut.</p></div>
+  </div>
+</section>
+
+<!-- LOOP E -->
+<section class="step" id="e" aria-labelledby="he">
+  <div class="stepno"><span class="dot d-colour"></span>Loop E &middot; gold evaluation</div>
+  <h2 id="he">Score every checkpoint on the same 12 to 13 hand-labelled reels</h2>
+  <p class="plain">The gold reels are labelled by hand, frame by frame, in the compact <code>ir.Template</code> form (G1). The evaluator scores a model's template against them per track: cuts at an exact frame and within 2 frames, transitions, text words and frames, effects, speed, camera and layout (E1). Each run appends a line to <code>gold/history.jsonl</code>. Targets come from the first run (G2), and a stage moves up only when the previous one plateaus.</p>
+  <div class="blocks">
+    <div class="block adv"><h3>Start the labelling now</h3><p>G1 is human time and blocks every score. It does not depend on the core or the sampler, so it can run while they are built.</p></div>
+    <div class="block adv"><h3>Score the rendered label too</h3><p>Score a few training records' rendered labels against their own renders with the same evaluator. It is a cheap check that the evaluator and the core agree before any model is involved.</p></div>
+  </div>
+</section>
+
+<!-- STATE -->
+<section class="step" id="state" aria-labelledby="hst">
+  <div class="stepno">Where we are</div>
+  <h2 id="hst">What exists, what is partly there, what is still to build</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Piece</th><th>Pipeline</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>FilmCraft bridge (.fcproj)</td><td>Core</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td>Slots, text and shapes drawn. 4 repeating greys. All 51 projects open and draw one frame.</td></tr>
+        <tr><td>Full headless export</td><td>Core</td><td><span class="pill p-ok"><i>&#10003;</i>Verified</span></td><td>2026-11-22: a 60-frame project exports with <code>filmcraft-cli --project p.fcproj export</code>, about 6 frames per second at 1080x1920.</td></tr>
+        <tr><td>Per-field capability table</td><td>Core</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td><code>docs/capability.json</code>, written by <code>tools/render_check.py</code>: transitions, FilmCraft effects and 4 motion fields measured. Text presets, <code>ec.*</code>, overlays and tiles not yet. Still needed: the converter's report matching it.</td></tr>
+        <tr><td>Draw transitions, effects, overlays</td><td>Core</td><td><span class="pill p-part"><i>!</i>Marker only</span></td><td>Goal: all drawn. FilmCraft's format has the fields; the bridge writes markers.</td></tr>
+        <tr><td>Draw speed, reverse, freeze, camera</td><td>Core</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Clip <code>speed</code>, <code>reverse</code>, <code>frame_hold</code> and motion keys.</td></tr>
+        <tr><td>Text animation presets</td><td>Core</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td>Only <code>fadeIn</code> / <code>fadeOut</code> keyed.</td></tr>
+        <tr><td>Per-id render tests</td><td>Core</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td><code>pytest -m render</code>: 119 cases plus one that checks the check, all passing, about 90 s. They write the field by hand into the project; they do not test the converter yet. Presets, <code>ec.*</code>, overlays and tiles have none.</td></tr>
+        <tr><td>Loss report, rendered label, colour per asset</td><td>Core</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Rendered label is new advice on this page.</td></tr>
+        <tr><td>Multi-box slots (layout, tiles, continues)</td><td>Core</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td>In <code>ir.py</code> and the model prompt. Readers and bridge ignore them.</td></tr>
+        <tr><td>EffectCraft render</td><td>Core</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td>47 of 49 After Effects templates rendered. Slots still show the template's own media.</td></tr>
+        <tr><td>After Effects reader</td><td>A</td><td><span class="pill p-ok"><i>&#10003;</i>Built</span></td><td>EffectCraft importer; 531 unread items over 49 templates counted.</td></tr>
+        <tr><td>Premiere reader</td><td>A</td><td><span class="pill p-ok"><i>&#10003;</i>Built</span></td><td><code>read_prproj</code>. Two real projects so far.</td></tr>
+        <tr><td>VN reader</td><td>A</td><td><span class="pill p-part"><i>!</i>Partly</span></td><td>Unpacked folders only. Many VN codes stay <code>other</code>.</td></tr>
+        <tr><td>CapCut reader</td><td>A</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Own edits only.</td></tr>
+        <tr><td>Random template sampler</td><td>A</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Plan item D1.</td></tr>
+        <tr><td>Record writer (one command per template)</td><td>A</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Writes the folder described in Pipeline A.</td></tr>
+        <tr><td>Frame gate, chunker, join</td><td>B</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>F1 to F3. Not started.</td></tr>
+        <tr><td>Model (Qwen3-VL)</td><td>B</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Nothing trained yet.</td></tr>
+        <tr><td>Upload page and project statuses</td><td>B</td><td><span class="pill p-ok"><i>&#10003;</i>Built</span></td><td>A thin shell that waits at <code>awaiting_model</code>.</td></tr>
+        <tr><td>Slot cutter and round-trip test</td><td>C</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>Not in the Implementation Plan yet.</td></tr>
+        <tr><td>Gold labels</td><td>E</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>G1, human time.</td></tr>
+        <tr><td>Evaluator</td><td>E</td><td><span class="pill p-todo"><i>&ndash;</i>To build</span></td><td>E1, <code>tools/score_model.py</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- DECISIONS -->
+<section class="step" id="decide" aria-labelledby="hd">
+  <div class="stepno">Decisions for you</div>
+  <h2 id="hd">Four decisions, each with a recommendation</h2>
+  <div class="decide">
+    <div class="callout"><strong>1. Which renderer draws After Effects templates?</strong>
+      <p>EffectCraft keeps the full look but crashes at random and needs retries. FilmCraft is steadier and is where most of the vocabulary lives once the bridge writes it. <code>ec.*</code> effects and most text presets exist only in EffectCraft, so some parts need it either way.</p>
+      <p><b>Recommended:</b> EffectCraft for After Effects templates and for <code>ec.*</code> effects; FilmCraft for everything else. Both write a rendered label until their loss report is empty.</p></div>
+    <div class="callout"><strong>2. How rich should the slot fill be?</strong>
+      <p>A flat colour with a moving stripe is simple and repeatable. Varied fills are closer to real reels but take more work to keep exact.</p>
+      <p><b>Recommended:</b> stripe for the first 100 sampler reels, then add gradients and noise before the 800-reel T0 set, and keep whichever scores better on gold.</p></div>
+    <div class="callout"><strong>3. What is Pipeline C for?</strong>
+      <p>It can test the core, or supply real shots for new synthetic reels. The second needs footage we have rights to and adds a rights question.</p>
+      <p><b>Recommended:</b> test harness only, added to the Implementation Plan next to C1.</p></div>
+    <div class="callout"><strong>4. Which footage may fill slots in training?</strong>
+      <p>Open in <code>docs/Security.md</code> 4.2. Mixkit's terms bar competitive use.</p>
+      <p><b>Recommended:</b> generated fills and your own shots until the licence question is settled; Mixkit only after a licence check.</p></div>
+  </div>
+</section>
+
+<!-- NEXT -->
+<section class="step" id="next" aria-labelledby="hn">
+  <div class="stepno">Build order</div>
+  <h2 id="hn">Proposed build order</h2>
+  <p class="plain">This moves C1 earlier than section 4 of the Implementation Plan, because D1 already starts with C1's measurement and both A and B wait on it. If you accept it, the plan's order and decisions log change in the same commit.</p>
+  <ol class="order">
+    <li><b>G1 gold labels</b>, starting now, in parallel with everything below.</li>
+    <li><b>C1 measure:</b> a full headless <code>filmcraft-cli export</code>, and the per-field capability table for FilmCraft and EffectCraft.</li>
+    <li><b>Core:</b> bridge into <code>app/convert.py</code> with the loss report, rendered label, seeded colour per asset and the slots-only switch.</li>
+    <li><b>Render everything, part by part, each with its per-id test:</b> transitions, then FilmCraft effects, speed, reverse, freeze and camera, then collage boxes, then text presets, <code>ec.*</code> effects and overlays.</li>
+    <li><b>C round-trip test</b> on the core: cut, refill, export, compare.</li>
+    <li><b>E1 evaluator</b>, checked by scoring gold labels against themselves.</li>
+    <li><b>D1 sampler</b> through the core: 100 reels, then 800, written as training records.</li>
+    <li><b>F1 gate, F2 chunker, F3 join</b>, with the frame-rate check on input.</li>
+    <li><b>T0 trial</b>, then <b>G2</b>: the first gold run sets the targets.</li>
+    <li><b>App templates and D2 real reels</b> into Pipeline A, after the licence and rights decisions.</li>
+    <li><b>Pipeline B as a product:</b> worker behind <code>awaiting_model</code>, report view, export with the reference audio (T4).</li>
+  </ol>
+</section>
+
+<!-- WORDS -->
+<section class="step" id="words" aria-labelledby="hw">
+  <div class="stepno">Glossary</div>
+  <h2 id="hw">Words used on this page</h2>
+  <dl class="gloss">
+    <div><dt>ReCast Template</dt><dd>The one template format. In code: <code>ir.Template</code>.</dd></div>
+    <div><dt>Shared core</dt><dd>The converter: template in, FilmCraft project, video and loss report out. Used by A, B and C.</dd></div>
+    <div><dt>Rendered label</dt><dd>The template minus what the core could not draw. What the model trains on.</dd></div>
+    <div><dt>Loss report</dt><dd>What a reader or the core could not carry across.</dd></div>
+    <div><dt>Marker</dt><dd>A note pinned on the timeline at a frame. Never drawn in the video.</dd></div>
+    <div><dt>Slot</dt><dd>A stretch of the timeline. It holds one shot, or several boxes in a collage.</dd></div>
+    <div><dt>Box</dt><dd>One rectangle of a collage slot, as a share of the frame.</dd></div>
+    <div><dt>Asset</dt><dd>One clip in one box, from where it starts to where it cuts. Count them by following <code>continues</code>.</dd></div>
+    <div><dt>Canvas</dt><dd>An asset's area filled with colour. The user drops a shot on it.</dd></div>
+    <div><dt>Shot</dt><dd>The footage that plays in one asset.</dd></div>
+    <div><dt>Reference reel</dt><dd>The reel a user picks. The model reads it and its audio is kept.</dd></div>
+    <div><dt>Reader</dt><dd>Code that opens one app's project file and writes a ReCast Template.</dd></div>
+    <div><dt>Random sampler</dt><dd>Code that invents templates from the closed vocabularies (D1).</dd></div>
+    <div><dt>Frame gate</dt><dd>Drops frames where nothing changed before they go to the model.</dd></div>
+    <div><dt>Slot cutter</dt><dd>Pipeline C code that cuts a render into one shot per asset.</dd></div>
+    <div><dt>Gold reels</dt><dd>Hand-labelled reels used only to test the model.</dd></div>
+    <div><dt>FilmCraft, EffectCraft</dt><dd>The two tools that draw output. FFmpeg only decodes.</dd></div>
+  </dl>
+</section>
+
+<footer>Rewritten 2026-11-22 from the earlier version of this page, <code>docs/Implementation-Plan.md</code>, <code>TODO.md</code>, <code>backend/tools/filmcraft_bridge.py</code>, <code>render_pairs.py</code>, <code>docs/model-prompt.md</code> and <code>filmcraft/crates/project/src/track.rs</code>. The "render everything" goal was set on 2026-11-22; that FilmCraft renders the transition, effect, speed, reverse, freeze and camera-scale fields headlessly was measured on 2026-11-22 (one case per id at 270x480, a flat colour for transitions and an FFmpeg test clip for the rest; a pass means the pixels changed where expected and stayed the same elsewhere, not that the look is right). Not measured: text presets, <code>ec.*</code> effects, overlays, collage boxes, partial-window effects. Mixkit counts come from <code>data/mixkit/pairs.jsonl</code> and <code>STATUS.md</code> as read on 2026-11-21. Nothing was run or re-measured for this page. The 5-second template and collage are invented for the pictures. The frame-drift figure is arithmetic, not a measurement. Pipeline C, the rendered label, the slots-only switch and the build order are proposals.</footer>
+</div>
