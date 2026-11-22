@@ -186,6 +186,44 @@ def case_motion(field: str, work: Path, base: np.ndarray, fill: Path) -> dict:
     return row | {"writes": True, "renders": ok, "note": note}
 
 
+COLOUR_TOL = 25  # per channel, 0..255: the canvas colour after the encode and the colour conversion
+
+
+def collage_template() -> ir.Template:
+    """Both slots a split over a full-height left box and a half-height right box (boxes as shares of the frame)."""
+    t = template()
+    for s in t.slots:
+        s.layout = ir.F[ir.Layout](value="split_v")
+        s.layout_boxes = [ir.Box(x=0, y=0, w=0.5, h=1), ir.Box(x=0.5, y=0.25, w=0.5, h=0.5)]
+    return t
+
+
+def collage_failures(frames: np.ndarray, t: ir.Template) -> list[str]:
+    """What is wrong with a rendered collage: each box must show its asset's colour on its rectangle, edges included, and
+    the frame outside the boxes must be black. Points are shares of the frame; edges are tested 2% inside and outside."""
+    bad = []
+    black = np.zeros(3)
+    for slot, frame in ((0, 10), (1, 40)):
+        c0, c1 = (np.array(fb.asset_colour(t.key, a)) * 255 for a in fb.assets(t)[slot])
+        want = [((0.25, 0.5), c0), ((0.2, 0.05), c0), ((0.48, 0.5), c0), ((0.75, 0.5), c1), ((0.95, 0.3), c1), ((0.52, 0.5), c1),
+                ((0.75, 0.27), c1), ((0.75, 0.73), c1), ((0.75, 0.23), black), ((0.75, 0.77), black), ((0.75, 0.05), black), ((0.98, 0.95), black)]
+        for (x, y), c in want:
+            got = frames[frame, int(y * H), int(x * W)].astype(float)
+            if np.abs(got - c).max() > COLOUR_TOL:
+                bad.append(f"slot {slot + 1} at ({x}, {y}): got {got.astype(int).tolist()}, want {c.astype(int).tolist()}")
+    return bad
+
+
+def case_tiles(work: Path) -> dict:
+    row = {"field": "tiles", "id": "layout_boxes", "writes": False, "renders": None, "note": ""}
+    t = collage_template()
+    try:
+        bad = collage_failures(render(project(t), work), t)
+    except Exception as e:
+        return row | {"note": f"{type(e).__name__}: {e}"}
+    return row | {"writes": True, "renders": not bad, "note": "; ".join(bad[:3]) or "every box shows its colour on its rectangle"}
+
+
 def case_layer_rotation(work: Path) -> dict:
     """A rectangle layer with a rotation key must look different from the same rectangle upright."""
     row = {"field": "layer", "id": "rotation", "writes": False, "renders": None, "note": ""}
@@ -240,10 +278,10 @@ def measure(which: str, jobs: int) -> list[dict]:
         if which in ("motion", "all"):
             rows += list(ex.map(lambda f: case_motion(f, root / f"m_{f}", base, fill), MOTION))
             rows.append(case_layer_rotation(root / "lr"))
+            rows.append(case_tiles(root / "tiles"))
     if which == "all":
         rows += not_measured("text_preset", [i for i in real(ir.TextAnim) if i != "none"])
         rows += not_measured("overlay", real(ir.OverlayKind))
-        rows += not_measured("tiles", ["layout_boxes"])
     return rows
 
 
@@ -254,7 +292,7 @@ def main() -> None:
     rows = run(which, jobs)
     old = json.loads(CAPABILITY.read_text(encoding="utf-8")) if CAPABILITY.exists() and which != "all" else []
     mine = {"transition": {"transition"}, "param": {"transition_param"}, "effect": {"effect", "effect_strength"},
-            "motion": set(MOTION) | {"layer"}}.get(which, set())
+            "motion": set(MOTION) | {"layer", "tiles"}}.get(which, set())
     keep = [r for r in old if r["field"] not in mine]
     CAPABILITY.write_text(json.dumps(keep + rows, indent=1) + "\n", encoding="utf-8")
     for fld in sorted({r["field"] for r in rows}):

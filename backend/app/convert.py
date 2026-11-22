@@ -34,7 +34,7 @@ TRANSITIONS = [i for i in get_args(ir.TransitionType) if i not in ("cut", "other
 # (field, id) pairs the converter writes natively. Text fades are keyed in text_effect; the rest grow phase by phase.
 EFFECTS = [i for i in get_args(ir.EffectType) if i != "other" and not i.startswith("ec.")]
 WRITERS: set[tuple[str, str]] = ({("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
-                                 | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")})
+                                 | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")} | {("tiles", "layout_boxes")})
 # Transition parameters (filmcraft/crates/project/src/vtransition.rs): the choice lists and who has which parameter.
 DIR_OPTS = ["From North", "From East", "From South", "From West"]
 AXIS_OPTS = ["Horizontal", "Vertical"]
@@ -56,6 +56,14 @@ LOSS_NO_EFFECT_PARAM = "this effect has no such parameter, or the value is not u
 LOSS_BAD_SPEED = "speed factors must be positive and positions 0..1"
 LOSS_BAD_FREEZE = "freeze range outside the slot"
 LOSS_LABEL_ONLY = "a camera label with no path or shake to draw"
+LOSS_TILE_CAMERA = "camera inside a collage box needs a crop: not drawn yet"
+LOSS_SLOT_LEVEL = "motion set on a collage slot, not on its tiles"
+LOSS_MIXED = "a transition between a single shot and a collage is not drawn"
+LOSS_BLUR_FILL = "the blurred background of blur_fill is not drawn"
+LOSS_BOXES_SINGLE = "boxes on a single layout"
+LOSS_NO_BOXES = "a collage layout with no boxes"
+LOSS_BAD_BOX = "a box is empty or outside the frame"
+LOSS_BAD_TILES = "the tiles do not match the boxes one to one"
 # What `strength` (0..1) moves, per effect: (param id, value at strength 0, value at strength 1). Strength 1 is the value
 # measured to draw in docs/capability.json (the default where it does something, else a visible one). Effects missing
 # here (black_white, color_pass, mirror, the flips, brush_strokes: no setting leaves the picture alone) have nothing to scale and ignore strength.
@@ -133,8 +141,9 @@ def assets(t: ir.Template) -> list[list[int]]:
     for s in t.slots:
         prev = out[-1] if out else []
         row = []
-        for j in range(max(1, len(s.tiles))):
-            if j < len(s.tiles) and s.tiles[j].continues and j < len(prev):
+        tiles = tiles_of(s) if s.layout.value != "single" and s.layout_boxes else []
+        for j in range(max(1, len(tiles))):
+            if j < len(tiles) and tiles[j].continues and j < len(prev):
                 row.append(prev[j])
             else:
                 row.append(n)
@@ -159,6 +168,30 @@ def slot_fields(s: ir.Slot) -> list[tuple[str, str]]:
     elif s.camera.value != "static":
         f.append(("camera_label", "camera"))
     return f
+
+
+def tiles_problem(s: ir.Slot) -> str | None:
+    """Why a slot's boxes cannot be drawn as a collage (it is then drawn as a single shot), or None."""
+    if s.layout.value == "single":
+        return LOSS_BOXES_SINGLE
+    if not s.layout_boxes:
+        return LOSS_NO_BOXES
+    if any(not (b.w > 0 and b.h > 0 and b.x >= 0 and b.y >= 0 and b.x + b.w <= 1.0001 and b.y + b.h <= 1.0001) for b in s.layout_boxes):
+        return LOSS_BAD_BOX
+    if s.tiles and sorted(x.box for x in s.tiles) != list(range(len(s.layout_boxes))):
+        return LOSS_BAD_TILES
+    return None
+
+
+def tiles_of(s: ir.Slot) -> list[ir.Tile]:
+    """One tile per box, in box order; a slot with boxes and no tiles gets plain ones."""
+    return sorted(s.tiles, key=lambda x: x.box) if s.tiles else [ir.Tile(box=j) for j in range(len(s.layout_boxes))]
+
+
+def tile_slot(s: ir.Slot, tile: ir.Tile) -> ir.Slot:
+    """A tile as a slot of its own, so the slot helpers (pieces, problems) serve it too."""
+    return ir.Slot(id=f"{s.id}:{tile.box}", start=s.start, end=s.end, speed=tile.speed, freeze=tile.freeze, reverse=tile.reverse,
+                   camera=tile.camera, camera_path=tile.camera_path, shake_windows=tile.shake_windows)
 
 
 def slot_problem(s: ir.Slot, field: str) -> str | None:
@@ -456,14 +489,17 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         report.append({"kind": kind, "id": id_, "value": value, "start": start, "end": end, "reason": reason})
 
     slot_at = {x.id: i for i, x in enumerate(t.slots)}
+    # a slot is drawn as a collage when its boxes are usable; otherwise as one shot
+    collage = [any(f == "tiles" for f, _ in slot_fields(x)) and tiles_problem(x) is None and drawn("tiles", "layout_boxes") for x in t.slots]
     # a slot whose shot comes in through a transition needs frames before its cut, and its outgoing shot frames after its end
     handle, tail = [0] * len(t.slots), [0] * len(t.slots)
     for tr in t.transitions:
         win = window(t, tr)
-        if tr.type.value != "cut" and win and drawn("transition", tr.type.value):
+        if tr.type.value != "cut" and win and drawn("transition", tr.type.value) and tr.after_slot in slot_at:
             i = slot_at[tr.after_slot]
-            handle[i + 1] = max(handle[i + 1], t.slots[i].end - win[0])
-            tail[i] = max(tail[i], win[1] - t.slots[i].end)
+            if collage[i] == collage[i + 1]:
+                handle[i + 1] = max(handle[i + 1], t.slots[i].end - win[0])
+                tail[i] = max(tail[i], win[1] - t.slots[i].end)
     # effects that can be placed: their window and params (the loop below reports the others)
     placed: dict[str, tuple[tuple[int, int], dict, list[str]]] = {}
     for e in t.effects:
@@ -474,40 +510,99 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
     fill_item = None
     if fill and (info := probe(fill)):
         fill_item = b.media_item(fill.name, {"File": {"path": str(fill.resolve())}}, info)
-    slot_clips: list[list[dict]] = []
+    need: dict[int, float] = {}  # source frames each canvas must last, so none runs out before its clips do
     ids = assets(t)
-    for i, s in enumerate(t.slots):
-        use: set[str] = set()
-        for field, fid in slot_fields(s):
-            problem = slot_problem(s, field)
-            if not drawn(field, fid):
-                lose(field, s.id, fid, s.start, s.end, why(field, fid) if field != "camera_label" else LOSS_LABEL_ONLY)
-            elif problem:
-                lose(field, s.id, fid, s.start, s.end, problem)
-            else:
-                use.add(field)
+
+    def canvas(name: str, asset: int) -> int:
+        if fill_item:
+            return fill_item
+        item = b.matte(name, [*asset_colour(t.key, asset), 1.0], tk(n))
+        need[item] = 0
+        return item
+
+    def place(item: int, sl: ir.Slot, base: float, use: set[str], name: str, media: str, geom: ir.Box | None, hi: int) -> tuple[list[dict], float]:
+        """The clips of one slot or tile: one per constant-speed stretch. geom puts the canvas on a collage box."""
         on_clip = [(e, placed[e.id][0], placed[e.id][1]) for e in t.effects
-                   if e.id in placed and e.type.value in CLIP_EFFECTS and placed[e.id][0][0] < s.end and placed[e.id][0][1] > s.start]
-        cuts = tuple(x - s.start for _, win, _ in on_clip for x in win)
-        pieces, end = slot_pieces(s, handle[i], use, cuts)
-        item = fill_item or b.matte(f"{s.id} placeholder", [*asset_colour(t.key, ids[i][0]), 1.0], tk(max(n, math.ceil(end) + tail[i] + 1)))
+                   if e.id in placed and e.type.value in CLIP_EFFECTS and placed[e.id][0][0] < sl.end and placed[e.id][0][1] > sl.start]
+        pieces, end = slot_pieces(sl, base, use, tuple(x - sl.start for _, win, _ in on_clip for x in win))
         cl = []
         for pc in pieces:
-            c = b.clip(item, f"{s.id} ({s.media.value})", s.start + pc["a"], s.start + pc["b"])
+            c = b.clip(item, f"{name} ({media})", sl.start + pc["a"], sl.start + pc["b"])
             c["speed"], c["source_in"] = pc["speed"], tk(pc["src"])
             if pc["reverse"]:
                 c["reverse"] = True
             if pc["hold"] is not None:
                 c["frame_hold"] = tk(pc["hold"])
             for e, win, params in on_clip:
-                if win[0] <= s.start + pc["a"] and s.start + pc["b"] <= win[1]:
+                if win[0] <= sl.start + pc["a"] and sl.start + pc["b"] <= win[1]:
                     c["effects"].append({"effect": e.type.value, "enabled": True, "params": params})
-            if "camera" in use:
-                for name, keys in camera_keys(t, s, w, h, s.start + pc["a"], s.start + pc["b"]).items():
-                    c["effects"][0]["params"][name] = {"value": keys[0]["value"], "keyframes": keys}
+            if geom:  # the canvas squeezed onto its box: position at the box centre, width and height from the box
+                prm = c["effects"][0]["params"]
+                prm["position"] = P("Vec2", {"x": (geom.x + geom.w / 2) * w, "y": (geom.y + geom.h / 2) * h})
+                prm["uniform_scale"], prm["scale"], prm["scale_width"] = P("Bool", False), P("Float", geom.h * 100), P("Float", geom.w * 100)
+            elif "camera" in use:
+                for name_, keys in camera_keys(t, sl, w, h, sl.start + pc["a"], sl.start + pc["b"]).items():
+                    c["effects"][0]["params"][name_] = {"value": keys[0]["value"], "keyframes": keys}
             cl.append(c)
-        slot_clips.append(cl)
+        if item in need:
+            need[item] = max(need[item], end + hi + 1)
+        return cl, end
+
+    def use_of(sl: ir.Slot, id_: str, skip: tuple[str, ...] = ()) -> set[str]:
+        """The motion fields of a slot or tile that will be drawn; the others go in the report."""
+        use: set[str] = set()
+        for field, fid in slot_fields(sl):
+            if field in skip:
+                continue
+            problem = slot_problem(sl, field)
+            if not drawn(field, fid):
+                lose(field, id_, fid, sl.start, sl.end, why(field, fid) if field != "camera_label" else LOSS_LABEL_ONLY)
+            elif problem:
+                lose(field, id_, fid, sl.start, sl.end, problem)
+            else:
+                use.add(field)
+        return use
+
+    slot_clips: list[list[dict]] = []  # a collage slot has none on V1
+    tile_clips: dict[tuple[int, int], list[dict]] = {}
+    carried: dict[int, tuple[int, float, int]] = {}  # box -> (canvas, source cursor, slot) a continuing tile picks up
+    for i, s in enumerate(t.slots):
+        if any(f == "tiles" for f, _ in slot_fields(s)) and not collage[i]:
+            lose("tiles", s.id, "layout_boxes", s.start, s.end, tiles_problem(s) or why("tiles", "layout_boxes"))
+        if not collage[i]:
+            use = use_of(s, s.id)
+            item = canvas(f"{s.id} placeholder", ids[i][0])
+            cl, _ = place(item, s, handle[i], use, s.id, s.media.value, None, tail[i])
+            slot_clips.append(cl)
+            continue
+        slot_clips.append([])
+        if s.layout.value == "blur_fill":
+            lose("layout", s.id, "blur_fill", s.start, s.end, LOSS_BLUR_FILL)
+        for f, fid in slot_fields(s):  # motion belongs on the tiles of a collage
+            if f != "tiles":
+                lose(f, s.id, fid, s.start, s.end, LOSS_SLOT_LEVEL)
+        for tile in tiles_of(s):
+            j, ts = tile.box, tile_slot(s, tile)
+            for f, fid in slot_fields(ts):
+                if f in ("camera", "camera_label"):
+                    lose(f, ts.id, fid, s.start, s.end, LOSS_TILE_CAMERA)
+            use = use_of(ts, ts.id, skip=("camera", "camera_label"))
+            if tile.continues and j in carried and carried[j][2] == i - 1:
+                item, base = carried[j][0], carried[j][1]  # the same clip plays on, no cut in this box
+            else:
+                item, base = canvas(f"{s.id} box {j}", ids[i][j]), handle[i]
+            cl, end = place(item, ts, base, use, f"{s.id} box {j}", s.media.value, s.layout_boxes[j], tail[i])
+            if item in need:
+                need[item] = max(need[item], end + tail[i] + 1)
+            carried[j] = (item, end, i)
+            tile_clips[i, j] = cl
     b.track("Slots", [c for cl in slot_clips for c in cl])
+    box_track: dict[int, dict] = {}
+    for j in sorted({j for _, j in tile_clips}):  # one track per box, higher boxes cover lower ones
+        b.track(f"Box {j}", [c for (_, jj), cl in tile_clips.items() if jj == j for c in cl])
+        box_track[j] = b.video_tracks[-1]
+    for item, nd in need.items():
+        b.items[str(item)]["kind"]["Media"]["info"]["duration"] = tk(max(n, math.ceil(nd)))
     # solid layers
     for L in t.layers:
         name = L.kind.raw.get("name", "") if isinstance(L.kind.raw, dict) else ""
@@ -572,21 +667,29 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         ty = tr.type.value
         if ty == "cut":
             continue
-        w = window(t, tr)
-        if not drawn("transition", ty) or w is None:
+        w_ = window(t, tr)
+        mixed = w_ is not None and collage[slot_at[tr.after_slot]] != collage[slot_at[tr.after_slot] + 1]
+        if not drawn("transition", ty) or w_ is None or mixed:
             b.marker(tr.start, tr.end, f"transition {ty}", json.dumps(tr.params))
-            lose("transition", tr.after_slot, ty, tr.start, tr.end, why("transition", ty) if w else LOSS_NO_ROOM)
+            lose("transition", tr.after_slot, ty, tr.start, tr.end, LOSS_MIXED if mixed else (why("transition", ty) if w_ else LOSS_NO_ROOM))
             continue
-        start, end = w
+        start, end = w_
         if (start, end) != (tr.start, tr.end):
             lose("transition_window", tr.after_slot, ty, start, end, LOSS_CLAMPED)
         effect, dropped = transition_effect(tr)
         for k in dropped:
             lose("transition_param", f"{tr.after_slot}:{k}", k, start, end, LOSS_NO_PARAM)
         i = slot_at[tr.after_slot]
-        out_clip, in_clip = slot_clips[i][-1], slot_clips[i + 1][0]
-        b.video_tracks[0]["transitions"].append({"id": b.id(), "effect": effect, "start": tk(start), "duration": tk(end) - tk(start),
-                                                 "from": out_clip["id"], "to": in_clip["id"], "align": "CenterAtCut", "reverse": False})
+        pairs = []  # (track, outgoing clip, incoming clip)
+        if collage[i]:
+            carry = {x.box: x.continues for x in tiles_of(t.slots[i + 1])}
+            pairs = [(box_track[j], tile_clips[i, j][-1], tile_clips[i + 1, j][0]) for j in box_track
+                     if (i, j) in tile_clips and (i + 1, j) in tile_clips and not carry.get(j)]  # no cut where a box continues
+        else:
+            pairs = [(b.video_tracks[0], slot_clips[i][-1], slot_clips[i + 1][0])]
+        for track, out_clip, in_clip in pairs:
+            track["transitions"].append({"id": b.id(), "effect": effect, "start": tk(start), "duration": tk(end) - tk(start),
+                                         "from": out_clip["id"], "to": in_clip["id"], "align": "CenterAtCut", "reverse": False})
     for u in t.unsupported:
         b.marker(0, 0, "unsupported", u)
         lose("unsupported", "", u, 0, 0, "the reader could not represent it")
@@ -645,6 +748,20 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
             s.camera, s.camera_path, s.shake, s.shake_windows = ir.F[ir.CameraMove](value="static"), [], None, []
         if ("camera_label", s.id) in lost:
             s.camera = ir.F[ir.CameraMove](value="static")
+        if ("layout", s.id) in lost:
+            s.layout = ir.F[ir.Layout](value="other")
+        for tile in s.tiles:
+            key = f"{s.id}:{tile.box}"
+            if ("speed", key) in lost:
+                tile.speed = [(0.0, 1.0)]
+            if ("reverse", key) in lost:
+                tile.reverse = False
+            if ("freeze", key) in lost:
+                tile.freeze = []
+            if ("camera", key) in lost:
+                tile.camera, tile.camera_path, tile.shake_windows = "static", [], []
+            if ("camera_label", key) in lost:
+                tile.camera = "static"
     return out
 
 

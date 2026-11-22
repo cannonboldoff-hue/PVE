@@ -1379,6 +1379,13 @@
   "note": "inside max 11.4, outside max 0.0"
  },
  {
+  "field": "tiles",
+  "id": "layout_boxes",
+  "writes": true,
+  "renders": true,
+  "note": "every box shows its colour on its rectangle"
+ },
+ {
   "field": "text_preset",
   "id": "typewriter",
   "writes": false,
@@ -1633,13 +1640,6 @@
  {
   "field": "overlay",
   "id": "logo",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "tiles",
-  "id": "layout_boxes",
   "writes": false,
   "renders": null,
   "note": "not measured"

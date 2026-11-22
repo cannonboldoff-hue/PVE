@@ -75,6 +75,12 @@ def test_effect_at_strength_zero_leaves_the_picture(id_, measured):
 
 
 @pytest.mark.render
+def test_collage_boxes_render(measured):
+    row = measured["tiles", "layout_boxes"]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
 def test_layer_rotation_renders(measured):
     row = measured["layer", "rotation"]
     assert row["renders"], row["note"]

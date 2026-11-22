@@ -85,3 +85,9 @@ def test_camera_zoom_shows_the_cropped_source(fill):
     first = float(np.abs(got[0].astype(np.int16) - src[0]).mean())
     assert first < MATCH  # the path starts on the full frame
     assert zoomed < 12 and zoomed < plain / 3, (zoomed, plain)  # and ends on the crop, not on the full frame
+
+
+def test_collage_boxes_show_their_colour_on_their_rectangle(tmp_path):
+    t = rc.collage_template()
+    bad = rc.collage_failures(rc.render(rc.project(t), tmp_path), t)
+    assert not bad, bad

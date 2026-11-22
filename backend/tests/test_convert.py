@@ -30,7 +30,7 @@ def lossy() -> ir.Template:
     s = t.slots[2]
     s.speed, s.reverse, s.freeze = [(0.0, 1.0), (0.5, 2.0)], True, [(5, 9)]
     s.camera, s.camera_path = ir.F[ir.CameraMove](value="zoom_in"), [KEY]
-    s.layout, s.layout_boxes = ir.F[ir.Layout](value="split_v"), [BOX, BOX]
+    s.layout = ir.F[ir.Layout](value="split_v")  # no boxes: the layout cannot be drawn
     return t
 
 
@@ -55,7 +55,7 @@ def test_asset_colours_are_seeded_and_apart():
 def test_continuing_tile_keeps_its_asset():
     t = template(3)
     for s in t.slots:
-        s.layout_boxes, s.tiles = [BOX, BOX], [ir.Tile(box=0), ir.Tile(box=1)]
+        s.layout, s.layout_boxes, s.tiles = ir.F[ir.Layout](value="split_v"), [BOX, BOX], [ir.Tile(box=0), ir.Tile(box=1)]
     t.slots[1].tiles[0].continues = True
     assert convert.assets(t) == [[0, 1], [0, 2], [3, 4]]
 
@@ -290,3 +290,106 @@ def test_shake_is_seeded_windowed_and_zero_mean_sized():
     assert len(b) == 45
     dx = [k["value"]["Vec2"]["x"] - 540.0 for k in b]
     assert max(map(abs, dx)) <= 0.01 * 1080 * 2 ** 0.5 + 1e-6 and max(map(abs, dx)) > 5  # bounded by the peak, and it moves
+
+
+def collage(n_slots=3, tiles=None) -> ir.Template:
+    """Three 45-frame collage slots over a left and a right box."""
+    t = template(n_slots)
+    for s in t.slots:
+        s.layout = ir.F[ir.Layout](value="split_v")
+        s.layout_boxes = [ir.Box(x=0, y=0, w=0.5, h=1), ir.Box(x=0.5, y=0.25, w=0.5, h=0.5)]
+        s.tiles = [ir.Tile(box=0), ir.Tile(box=1)] if tiles is None else tiles
+    return t
+
+
+def box_tracks(p: dict) -> list[dict]:
+    return [x for x in sequence(p)["video_tracks"] if x["name"].startswith("Box ")]
+
+
+def test_a_collage_is_one_track_per_box_with_each_canvas_on_its_box():
+    t = collage()
+    t.slots[1].tiles[0].continues = True  # box 0 keeps its shot through the cut at 45
+    p, report = convert.to_project(t)
+    assert report == []
+    assert [x["name"] for x in sequence(p)["video_tracks"]] == ["Slots", "Box 0", "Box 1"]
+    assert sequence(p)["video_tracks"][0]["items"] == []  # nothing on V1 in a collage
+    b0, b1 = box_tracks(p)
+    assert [(c["start"], c["duration"]) for c in b0["items"]] == [(convert.tk(45 * k), convert.tk(45)) for k in range(3)]
+    assert b0["items"][0]["item"] == b0["items"][1]["item"] != b0["items"][2]["item"]  # asset 0 plays on through slot 2
+    assert len({c["item"] for c in b1["items"]}) == 3  # box 1 changes asset at every cut
+    prm = b1["items"][0]["effects"][0]["params"]  # the right box: x .5..1, y .25..75 of a 1080x1920 frame
+    assert prm["position"] == convert.P("Vec2", {"x": 0.75 * 1080, "y": 0.5 * 1920})
+    assert (prm["uniform_scale"], prm["scale"], prm["scale_width"]) == (convert.P("Bool", False), convert.P("Float", 50.0), convert.P("Float", 50.0))
+    prm = b0["items"][0]["effects"][0]["params"]
+    assert (prm["scale"], prm["scale_width"]) == (convert.P("Float", 100.0), convert.P("Float", 50.0))
+    colours = [p["items"][str(c["item"])]["kind"]["Media"]["media"]["Generator"]["ColorMatte"]["color"] for c in b0["items"] + b1["items"]]
+    assert colours[0] == colours[1] and len(set(map(tuple, colours))) == 5  # five assets fill six boxes
+    assert colours[0] == [*convert.asset_colour("check", 0), 1.0] and colours[3] == [*convert.asset_colour("check", 1), 1.0]
+
+
+def test_a_continuing_tile_picks_up_the_source_where_it_stopped():
+    t = collage(2)
+    t.slots[0].tiles[0].speed = [(0.0, 2.0)]
+    t.slots[1].tiles[0].continues = True
+    p, report = convert.to_project(t)
+    assert report == []
+    c = box_tracks(p)[0]["items"]
+    assert (c[0]["speed"], c[0]["source_in"], c[1]["source_in"]) == (2.0, 0, convert.tk(90))  # 45 frames at 2x
+    assert (c[1]["speed"], c[0]["item"]) == (1.0, c[1]["item"])
+    assert box_tracks(p)[1]["items"][1]["source_in"] == 0  # box 1 cut: a new canvas starts at its beginning
+
+
+def test_each_box_gets_its_own_transition_except_where_it_continues():
+    t = collage(3)
+    t.transitions = [ir.Transition(after_slot="s01", type="cross_dissolve", start=39, end=51),
+                     ir.Transition(after_slot="s02", type="push", start=84, end=96)]
+    t.slots[1].tiles[0].continues = True  # no cut in box 0 at 45: no transition there
+    p, report = convert.to_project(t)
+    assert report == []
+    b0, b1 = box_tracks(p)
+    assert [(g["effect"]["effect"], g["from"], g["to"]) for g in b1["transitions"]] == [
+        ("cross_dissolve", b1["items"][0]["id"], b1["items"][1]["id"]), ("push", b1["items"][1]["id"], b1["items"][2]["id"])]
+    assert [g["effect"]["effect"] for g in b0["transitions"]] == ["push"]
+    assert b1["items"][1]["source_in"] == convert.tk(6) and b0["items"][1]["source_in"] == convert.tk(45)  # handle only where a cut comes in; the continuing box resumes
+    assert not sequence(p)["video_tracks"][0]["transitions"]
+
+
+def test_a_transition_between_a_shot_and_a_collage_is_reported():
+    t = collage(2)
+    t.slots[0].layout, t.slots[0].layout_boxes, t.slots[0].tiles = ir.F[ir.Layout](value="single"), [], []
+    t.transitions = [ir.Transition(after_slot="s01", type="cross_dissolve", start=39, end=51)]
+    p, report = convert.to_project(t)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("transition", "s01", convert.LOSS_MIXED)]
+    assert not any(x["transitions"] for x in sequence(p)["video_tracks"])
+    assert convert.rendered_label(t, report).transitions[0].type.value == "cut"
+
+
+def test_unusable_boxes_fall_back_to_a_single_shot_and_the_label_follows():
+    t = collage(5)
+    t.slots[0].layout_boxes[1] = ir.Box(x=0.5, y=0.5, w=0.6, h=0.5)  # runs off the frame
+    t.slots[1].layout_boxes = []
+    t.slots[2].tiles = [ir.Tile(box=0), ir.Tile(box=0)]
+    t.slots[3].layout = ir.F[ir.Layout](value="single")  # boxes on a single layout
+    t.slots[4].layout = ir.F[ir.Layout](value="blur_fill")  # drawn, but not blurred
+    p, report = convert.to_project(t)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
+        ("tiles", "s01", convert.LOSS_BAD_BOX), ("tiles", "s02", convert.LOSS_NO_BOXES), ("tiles", "s03", convert.LOSS_BAD_TILES),
+        ("tiles", "s04", convert.LOSS_BOXES_SINGLE), ("layout", "s05", convert.LOSS_BLUR_FILL)]
+    assert [len(c) for c in [slot_clips(p)]] == [4]  # slots 1 to 4 are single clips on V1
+    label = convert.rendered_label(t, report)
+    assert [(x.layout.value, x.layout_boxes, x.tiles) for x in label.slots[:4]] == [("single", [], [])] * 4
+    assert label.slots[4].layout.value == "other" and len(label.slots[4].layout_boxes) == 2  # still two boxes
+
+
+def test_motion_inside_a_box():
+    t = collage(1)
+    t.slots[0].tiles = [ir.Tile(box=0, reverse=True, speed=[(0.0, 2.0)], freeze=[(0, 5)]),
+                        ir.Tile(box=1, camera="zoom_in", camera_path=[ir.Key(frame=0, box=ir.Box(x=0, y=0, w=0.5, h=0.5))])]
+    t.slots[0].speed = [(0.0, 3.0)]  # on the slot of a collage: belongs on the tiles
+    p, report = convert.to_project(t)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
+        ("speed", "s01", convert.LOSS_SLOT_LEVEL), ("camera", "s01:1", convert.LOSS_TILE_CAMERA)]
+    assert [(c["reverse"] if "reverse" in c else False, c["speed"]) for c in box_tracks(p)[0]["items"]] == [(False, 1.0), (True, 2.0)]
+    label = convert.rendered_label(t, report)
+    assert label.slots[0].speed == [(0.0, 1.0)] and label.slots[0].tiles[1].camera == "static" and not label.slots[0].tiles[1].camera_path
+    assert label.slots[0].tiles[0].reverse  # drawn, so kept
