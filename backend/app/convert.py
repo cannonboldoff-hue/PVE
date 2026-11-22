@@ -19,6 +19,7 @@ import json
 import subprocess
 from functools import lru_cache
 from pathlib import Path
+from typing import get_args
 
 from app import ir
 
@@ -28,8 +29,24 @@ CAPABILITY = Path(__file__).resolve().parents[2] / "docs" / "capability.json"
 ALIGN = {"left": 0, "center": 1, "right": 2}  # filmcraft_project::graphic::ALIGN_OPTS
 SAT, VAL = 0.65, 0.9  # asset colours: saturated enough to be far from a neighbour, not so bright they hide a white text
 GOLDEN = 0.6180339887498949  # hue step between assets: neighbours are 0.38 of the wheel apart, no repeat for a long run
+TRANSITIONS = [i for i in get_args(ir.TransitionType) if i not in ("cut", "other")]
 # (field, id) pairs the converter writes natively. Text fades are keyed in text_effect; the rest grow phase by phase.
-WRITERS: set[tuple[str, str]] = {("text_preset", "fadeIn"), ("text_preset", "fadeOut")}
+WRITERS: set[tuple[str, str]] = {("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
+# Transition parameters (filmcraft/crates/project/src/vtransition.rs): the choice lists and who has which parameter.
+DIR_OPTS = ["From North", "From East", "From South", "From West"]
+AXIS_OPTS = ["Horizontal", "Vertical"]
+CORNER_OPTS = ["Top Left", "Top Right", "Bottom Right", "Bottom Left"]
+TRANSITION_CHOICES = {
+    "direction": (DIR_OPTS, {"block_motion", "flip_motion", "fold_motion", "pull_motion", "spring_motion", "travel_motion",
+                             "roll_3d", "film_roll", "push", "roll", "slide", "stretch", "whip", "spin_3d", "spinback_3d",
+                             "mirror_transition", "wave", "panel_wipe", "stretch_wipe"}),
+    "orientation": (AXIS_OPTS, {"split", "louver", "barn_doors"}),
+    "corner": (CORNER_OPTS, {"page_peel", "radial_wipe", "inset"}),
+}
+TRANSITION_COLOUR = {"dip_to_color", "flare", "flash", "light_leak", "light_sweep", "phosphor", "stripe", "neon_wipe"}
+LOSS_NO_ROOM = "no room: empty window or no neighbouring slot"
+LOSS_NO_PARAM = "this transition has no such parameter, or the value is not one of its options"
+LOSS_CLAMPED = "window clamped to the two neighbouring slots"
 LOSS_NO_WRITER = "no writer: marker only"
 LOSS_NOT_RENDERING = "does not render"
 
@@ -107,6 +124,35 @@ def slot_fields(s: ir.Slot) -> list[tuple[str, str]]:
     if s.camera_path or s.shake or s.shake_windows or s.camera.value != "static":
         f.append(("camera", "camera"))
     return f
+
+
+def window(t: ir.Template, tr: ir.Transition) -> tuple[int, int] | None:
+    """The transition's window clamped to its two neighbouring slots, or None when there is no room for one."""
+    ids = [s.id for s in t.slots]
+    if tr.after_slot not in ids or ids.index(tr.after_slot) + 1 >= len(ids):
+        return None
+    i = ids.index(tr.after_slot)
+    start, end = max(tr.start, t.slots[i].start), min(tr.end, t.slots[i + 1].end)
+    return (start, end) if end > start else None
+
+
+def is_hex(v) -> bool:
+    return isinstance(v, str) and len(v) == 7 and v[0] == "#" and all(c in "0123456789abcdefABCDEF" for c in v[1:])
+
+
+def transition_effect(tr: ir.Transition) -> tuple[dict, list[str]]:
+    """The FilmCraft effect instance of a transition and the template params it has no place for."""
+    params: dict = {}
+    dropped: list[str] = []
+    for k, v in tr.params.items():
+        opts, owners = TRANSITION_CHOICES.get(k, ([], set()))
+        if tr.type.value in owners and isinstance(v, str) and v in opts:
+            params[k] = P("Choice", opts.index(v))
+        elif k == "color" and tr.type.value in TRANSITION_COLOUR and is_hex(v):
+            params[k] = P("Color", rgba(v))
+        elif k != "match_cut":  # match_cut says how the shots line up; nothing to draw
+            dropped.append(k)
+    return {"effect": tr.type.value, "enabled": True, "params": params}, dropped
 
 
 def layer_kind(L: ir.Layer) -> str | None:
@@ -295,10 +341,27 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         if not drawn("overlay", o.kind.value):
             b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
             lose("overlay", o.id, o.kind.value, o.start, o.end, why("overlay", o.kind.value))
+    slot_at = {s.id: i for i, s in enumerate(t.slots)}
     for tr in t.transitions:
-        if tr.type.value != "cut" and not drawn("transition", tr.type.value):
-            b.marker(tr.start, tr.end, f"transition {tr.type.value}", json.dumps(tr.params))
-            lose("transition", tr.after_slot, tr.type.value, tr.start, tr.end, why("transition", tr.type.value))
+        ty = tr.type.value
+        if ty == "cut":
+            continue
+        w = window(t, tr)
+        if not drawn("transition", ty) or w is None:
+            b.marker(tr.start, tr.end, f"transition {ty}", json.dumps(tr.params))
+            lose("transition", tr.after_slot, ty, tr.start, tr.end, why("transition", ty) if w else LOSS_NO_ROOM)
+            continue
+        start, end = w
+        if (start, end) != (tr.start, tr.end):
+            lose("transition_window", tr.after_slot, ty, start, end, LOSS_CLAMPED)
+        effect, dropped = transition_effect(tr)
+        for k in dropped:
+            lose("transition_param", f"{tr.after_slot}:{k}", k, start, end, LOSS_NO_PARAM)
+        i = slot_at[tr.after_slot]
+        out_clip, in_clip = clips[i], clips[i + 1]
+        in_clip["source_in"] = max(in_clip["source_in"], tk(t.slots[i].end - start))  # the incoming shot needs frames before its cut
+        b.video_tracks[0]["transitions"].append({"id": b.id(), "effect": effect, "start": tk(start), "duration": tk(end) - tk(start),
+                                                 "from": out_clip["id"], "to": in_clip["id"], "align": "CenterAtCut", "reverse": False})
     for u in t.unsupported:
         b.marker(0, 0, "unsupported", u)
         lose("unsupported", "", u, 0, 0, "the reader could not represent it")
@@ -322,11 +385,15 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
     lost = {(r["kind"], r["id"]) for r in report}
     out = t.model_copy(deep=True)
     end_of = {s.id: s.end for s in out.slots}
-    for tr in out.transitions:
+    for src, tr in zip(t.transitions, out.transitions):
         if ("transition", tr.after_slot) in lost and tr.after_slot in end_of:
             tr.type = ir.F[ir.TransitionType](value="cut")
             tr.start = tr.end = end_of[tr.after_slot]
             tr.params = {}
+            continue
+        if ("transition_window", tr.after_slot) in lost and (w := window(t, src)):
+            tr.start, tr.end = w
+        tr.params = {k: v for k, v in tr.params.items() if ("transition_param", f"{tr.after_slot}:{k}") not in lost}
     out.effects = [e for e in out.effects if ("effect", e.id) not in lost]
     out.overlays = [o for o in out.overlays if ("overlay", o.id) not in lost]
     out.layers = [L for L in out.layers if ("layer", L.id) not in lost]

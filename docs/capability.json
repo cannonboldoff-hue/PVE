@@ -4,259 +4,259 @@
   "id": "cross_dissolve",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "additive_dissolve",
   "writes": true,
   "renders": true,
-  "note": "inside max 85.0, outside max 0.0"
+  "note": "inside max 81.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "blur_dissolve",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "film_dissolve",
   "writes": true,
   "renders": true,
-  "note": "inside max 85.0, outside max 0.0"
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "dip_to_black",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 152.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "dip_to_white",
   "writes": true,
   "renders": true,
-  "note": "inside max 170.3, outside max 0.0"
+  "note": "inside max 103.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "dip_to_color",
   "writes": true,
   "renders": true,
-  "note": "inside max 156.7, outside max 0.0"
+  "note": "inside max 90.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "luma_fade",
   "writes": true,
   "renders": true,
-  "note": "inside max 89.0, outside max 0.0"
+  "note": "inside max 114.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "burn_alpha",
   "writes": true,
   "renders": true,
-  "note": "inside max 138.1, outside max 0.0"
+  "note": "inside max 80.2, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "mosaic_transition",
   "writes": true,
   "renders": true,
-  "note": "inside max 85.7, outside max 0.0"
+  "note": "inside max 57.6, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "slide",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 56.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "push",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.6, outside max 0.0"
+  "note": "inside max 56.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "whip",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 56.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "split",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 56.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "stretch",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "roll",
   "writes": true,
   "renders": true,
-  "note": "inside max 83.4, outside max 0.0"
+  "note": "inside max 63.4, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "roll_3d",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 65.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "film_roll",
   "writes": true,
   "renders": true,
-  "note": "inside max 87.5, outside max 0.0"
+  "note": "inside max 58.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "block_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.6, outside max 0.0"
+  "note": "inside max 70.1, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "flip_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 82.9, outside max 0.0"
+  "note": "inside max 138.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "fold_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 87.6, outside max 0.0"
+  "note": "inside max 63.1, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "pop_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 138.4, outside max 0.0"
+  "note": "inside max 117.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "pull_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 90.5, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "spin_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 151.2, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "spring_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 162.4, outside max 0.0"
+  "note": "inside max 121.5, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "travel_motion",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 95.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "flash",
   "writes": true,
   "renders": true,
-  "note": "inside max 170.3, outside max 0.0"
+  "note": "inside max 103.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "cross_zoom",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "zoom_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "radial_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "directional_blur_transition",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "lens_blur",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "glow",
   "writes": true,
   "renders": true,
-  "note": "inside max 85.0, outside max 0.0"
+  "note": "inside max 93.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "flare",
   "writes": true,
   "renders": true,
-  "note": "inside max 127.6, outside max 0.0"
+  "note": "inside max 73.4, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "light_leak",
   "writes": true,
   "renders": true,
-  "note": "inside max 142.9, outside max 0.0"
+  "note": "inside max 82.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "light_sweep",
   "writes": true,
   "renders": true,
-  "note": "inside max 136.3, outside max 0.0"
+  "note": "inside max 82.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "chroma_leak",
   "writes": true,
   "renders": true,
-  "note": "inside max 140.8, outside max 0.0"
+  "note": "inside max 81.6, outside max 0.0"
  },
  {
   "field": "transition",
@@ -270,560 +270,497 @@
   "id": "phosphor",
   "writes": true,
   "renders": true,
-  "note": "inside max 113.0, outside max 0.0"
+  "note": "inside max 68.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "ray",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 66.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "solarize",
   "writes": true,
   "renders": true,
-  "note": "inside max 141.0, outside max 0.0"
+  "note": "inside max 119.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "stripe",
   "writes": true,
   "renders": true,
-  "note": "inside max 82.9, outside max 0.0"
+  "note": "inside max 54.4, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "glitch",
   "writes": true,
   "renders": true,
-  "note": "inside max 81.4, outside max 0.0"
+  "note": "inside max 54.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "chaos",
   "writes": true,
   "renders": true,
-  "note": "inside max 85.2, outside max 0.0"
+  "note": "inside max 57.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "earthquake",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "flicker",
   "writes": true,
   "renders": true,
-  "note": "inside max 11.7, outside max 0.0"
+  "note": "inside max 24.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "glass",
   "writes": true,
   "renders": true,
-  "note": "inside max 80.2, outside max 0.0"
+  "note": "inside max 52.5, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "grunge",
   "writes": true,
   "renders": true,
-  "note": "inside max 79.9, outside max 0.0"
+  "note": "inside max 58.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "kaleidoscope",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "liquid_distortion",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.3, outside max 0.0"
+  "note": "inside max 56.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "tv_power",
   "writes": true,
   "renders": true,
-  "note": "inside max 107.3, outside max 0.0"
+  "note": "inside max 159.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "vhs_damage",
   "writes": true,
   "renders": true,
-  "note": "inside max 101.8, outside max 0.0"
+  "note": "inside max 56.6, outside max 0.2"
  },
  {
   "field": "transition",
   "id": "spin_3d",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 152.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "spinback_3d",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 152.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "frame",
   "writes": true,
   "renders": true,
-  "note": "inside max 101.9, outside max 0.0"
+  "note": "inside max 102.5, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "louver",
   "writes": true,
   "renders": true,
-  "note": "inside max 74.1, outside max 0.0"
+  "note": "inside max 76.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "mirror_transition",
   "writes": true,
   "renders": true,
-  "note": "inside max 64.9, outside max 0.0"
+  "note": "inside max 43.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "page_peel",
   "writes": true,
   "renders": true,
-  "note": "inside max 96.7, outside max 0.0"
+  "note": "inside max 62.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "slice",
   "writes": true,
   "renders": true,
-  "note": "inside max 113.5, outside max 0.0"
+  "note": "inside max 76.4, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "wave",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 56.9, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "linear_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "soft_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 56.2, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "clock_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 85.1, outside max 0.0"
+  "note": "inside max 57.3, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "radial_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 121.7, outside max 0.0"
+  "note": "inside max 82.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "panel_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "plateau_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 88.9, outside max 0.0"
+  "note": "inside max 59.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "stretch_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 122.9, outside max 0.0"
+  "note": "inside max 83.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "star_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 94.4, outside max 0.0"
+  "note": "inside max 63.5, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "neon_wipe",
   "writes": true,
   "renders": true,
-  "note": "inside max 103.9, outside max 0.0"
+  "note": "inside max 60.4, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "iris_round",
   "writes": true,
   "renders": true,
-  "note": "inside max 91.8, outside max 0.0"
+  "note": "inside max 61.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "iris_box",
   "writes": true,
   "renders": true,
-  "note": "inside max 127.0, outside max 0.0"
+  "note": "inside max 85.5, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "iris_diamond",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 57.1, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "iris_cross",
   "writes": true,
   "renders": true,
-  "note": "inside max 116.8, outside max 0.0"
+  "note": "inside max 78.7, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "barn_doors",
   "writes": true,
   "renders": true,
-  "note": "inside max 84.7, outside max 0.0"
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "center_split",
   "writes": true,
   "renders": true,
-  "note": "inside max 117.1, outside max 0.0"
+  "note": "inside max 78.8, outside max 0.0"
  },
  {
   "field": "transition",
   "id": "inset",
   "writes": true,
   "renders": true,
-  "note": "inside max 127.0, outside max 0.0"
+  "note": "inside max 85.5, outside max 0.0"
  },
  {
-  "field": "speed",
-  "id": "speed",
+  "field": "transition_param",
+  "id": "slide.direction",
   "writes": true,
   "renders": true,
-  "note": "inside max 12.7, outside max 0.0"
+  "note": "inside max 56.2, outside max 0.0"
  },
  {
-  "field": "reverse",
-  "id": "reverse",
+  "field": "transition_param",
+  "id": "push.direction",
   "writes": true,
   "renders": true,
-  "note": "inside max 9.1, outside max 0.0"
+  "note": "inside max 56.2, outside max 0.0"
  },
  {
-  "field": "freeze",
-  "id": "freeze",
+  "field": "transition_param",
+  "id": "whip.direction",
   "writes": true,
   "renders": true,
-  "note": "inside max 11.8, outside max 0.0"
+  "note": "inside max 55.2, outside max 0.0"
  },
  {
-  "field": "camera",
-  "id": "camera",
+  "field": "transition_param",
+  "id": "stretch.direction",
   "writes": true,
   "renders": true,
-  "note": "inside max 79.2, outside max 0.0"
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "typewriter",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "roll.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 74.4, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "fadeUpCharacters",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "roll_3d.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 67.2, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "bounceInWords",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "film_roll.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 60.1, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "trackingIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "block_motion.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 74.8, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "scramble",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "flip_motion.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 61.8, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "blurIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "fold_motion.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 58.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "jitter",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "pull_motion.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 106.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "dropInLines",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "spring_motion.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 56.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "fadeIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "travel_motion.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 98.1, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "wipeInFromLeft",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "spin_3d.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 47.4, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "wipeInFromRight",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "spinback_3d.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 42.6, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "wipeInFromTop",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "mirror_transition.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 51.5, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "wipeInFromBottom",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "wave.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 56.7, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "diagonalSweepIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "panel_wipe.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "clockReveal",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "stretch_wipe.direction",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 52.9, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "fanOpen",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "split.orientation",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 56.2, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "blindsOpen",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "louver.orientation",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 89.6, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "slatsDown",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "barn_doors.orientation",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 57.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "pixelDissolveIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "page_peel.corner",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 98.7, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "mosaicFadeIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "radial_wipe.corner",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 113.5, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "cardFlipIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "inset.corner",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 76.0, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "gridDoorsIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "dip_to_color.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 169.3, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "lensPopIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "flash.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 169.3, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "lineSweepIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "flare.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 27.9, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "jawsCloseIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "light_leak.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 25.5, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "fadeOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "light_sweep.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 30.5, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "wipeOutToRight",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "phosphor.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 54.3, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "clockWipeOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "stripe.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 3.1, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "blindsClose",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "pixelDissolveOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "cardFlipOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "sticker",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "emoji",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "shape",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "frame",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "progress_bar",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "logo",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "tiles",
-  "id": "layout_boxes",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "transition_param",
+  "id": "neon_wipe.color",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 12.3, outside max 0.0"
  },
  {
   "field": "effect",
@@ -1157,6 +1094,300 @@
  {
   "field": "effect",
   "id": "ec.time.echo",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "speed",
+  "id": "speed",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 12.7, outside max 0.0"
+ },
+ {
+  "field": "reverse",
+  "id": "reverse",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 9.1, outside max 0.0"
+ },
+ {
+  "field": "freeze",
+  "id": "freeze",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 11.8, outside max 0.0"
+ },
+ {
+  "field": "camera",
+  "id": "camera",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 79.2, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "typewriter",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "fadeUpCharacters",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "bounceInWords",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "trackingIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "scramble",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "blurIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "jitter",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "dropInLines",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "fadeIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromLeft",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromRight",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromTop",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromBottom",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "diagonalSweepIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "clockReveal",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "fanOpen",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "blindsOpen",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "slatsDown",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "pixelDissolveIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "mosaicFadeIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "cardFlipIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "gridDoorsIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "lensPopIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "lineSweepIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "jawsCloseIn",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "fadeOut",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeOutToRight",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "clockWipeOut",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "blindsClose",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "pixelDissolveOut",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "text_preset",
+  "id": "cardFlipOut",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "overlay",
+  "id": "sticker",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "overlay",
+  "id": "emoji",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "overlay",
+  "id": "shape",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "overlay",
+  "id": "frame",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "overlay",
+  "id": "progress_bar",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "overlay",
+  "id": "logo",
+  "writes": false,
+  "renders": null,
+  "note": "not measured"
+ },
+ {
+  "field": "tiles",
+  "id": "layout_boxes",
   "writes": false,
   "renders": null,
   "note": "not measured"

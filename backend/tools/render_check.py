@@ -1,6 +1,6 @@
 """Phase 0 measure: which vocabulary ids does a headless `filmcraft-cli export` really draw?
 
-    .venv\\Scripts\\python -m tools.render_check [-j 3] [transition|effect|motion|all]
+    .venv\\Scripts\\python -m tools.render_check [-j 3] [transition|param|effect|motion|all]
 
 Each case is a tiny project (270x480, 60 frames) written with the bridge, then a field is added the way FilmCraft's
 own format holds it (track.rs / effect.rs). The case is exported, decoded with FFmpeg and compared with the same
@@ -69,14 +69,8 @@ def slots_track(p: dict) -> dict:
     return sequence(p)["video_tracks"][0]
 
 
-def add_transition(p: dict, id_: str, start: int, end: int) -> None:
-    """A native FilmCraft transition between the two slot clips, with source handles so it can blend."""
-    tr = slots_track(p)
-    a, b = tr["items"][:2]
-    b["source_in"] = fb.tk(HALF)  # the incoming clip needs frames before the cut
-    tr["transitions"].append({"id": 1, "effect": {"effect": id_, "enabled": True, "params": {}}, "start": fb.tk(start),
-                              "duration": fb.tk(end - start), "from": a["id"], "to": b["id"], "align": "CenterAtCut",
-                              "reverse": False})
+def transition(id_: str, params: dict | None = None) -> ir.Transition:
+    return ir.Transition(after_slot="s01", type=id_, start=CUT - HALF, end=CUT + HALF, params=params or {})
 
 
 def render(p: dict, work: Path) -> np.ndarray:
@@ -117,12 +111,31 @@ def judge(d: np.ndarray, lo: int, hi: int, outside: bool) -> tuple[bool, str]:
 def case_transition(id_: str, work: Path, base: np.ndarray) -> dict:
     row = {"field": "transition", "id": id_, "writes": False, "renders": None, "note": ""}
     try:
-        p = project(template())
-        add_transition(p, id_, CUT - HALF, CUT + HALF)
-        frames = render(p, work)
+        frames = render(project(template(transition=transition(id_))), work)  # the converter writes the transition
     except Exception as e:  # one bad id must not stop the batch
         return row | {"note": f"{type(e).__name__}: {e}"}
     ok, note = judge(diff(frames, base), CUT - HALF, CUT + HALF, outside=True)
+    return row | {"writes": True, "renders": ok, "note": note}
+
+
+PARAM_PAIRS = {"direction": ("From North", "From East"), "orientation": ("Horizontal", "Vertical"),
+               "corner": ("Top Left", "Bottom Right"), "color": ("#FF0000", "#0000FF")}
+
+
+def param_cases() -> list[tuple[str, str]]:
+    """(transition id, param) for every transition parameter the converter maps."""
+    pairs = [(i, k) for k, (_, owners) in fb.TRANSITION_CHOICES.items() for i in fb.TRANSITIONS if i in owners]
+    return pairs + [(i, "color") for i in fb.TRANSITIONS if i in fb.TRANSITION_COLOUR]
+
+
+def case_param(id_: str, param: str, work: Path) -> dict:
+    """Two values of one parameter must give two different transitions inside the window and the same shots outside."""
+    row = {"field": "transition_param", "id": f"{id_}.{param}", "writes": False, "renders": None, "note": ""}
+    try:
+        a, b = (render(project(template(transition=transition(id_, {param: v}))), work / str(n)) for n, v in enumerate(PARAM_PAIRS[param]))
+    except Exception as e:
+        return row | {"note": f"{type(e).__name__}: {e}"}
+    ok, note = judge(diff(a, b), CUT - HALF, CUT + HALF, outside=True)
     return row | {"writes": True, "renders": ok, "note": note}
 
 
@@ -192,6 +205,8 @@ def run(which: str, jobs: int) -> list[dict]:
         if which in ("transition", "all"):
             base = render(project(template()), root / "base_t")
             rows += list(ex.map(lambda i: case_transition(i, root / f"t_{i}", base), real(ir.TransitionType)))
+        if which in ("param", "all"):
+            rows += list(ex.map(lambda c: case_param(*c, root / f"p_{c[0]}_{c[1]}"), param_cases()))
         if which in ("effect", "all"):
             base = render(project(template(), fill), root / "base_e")
             fc = [i for i in real(ir.EffectType) if not i.startswith("ec.")]
@@ -209,15 +224,16 @@ def run(which: str, jobs: int) -> list[dict]:
 def main() -> None:
     args = sys.argv[1:]
     jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
-    which = next((a for a in args if a in ("transition", "effect", "motion", "all")), "all")
+    which = next((a for a in args if a in ("transition", "param", "effect", "motion", "all")), "all")
     rows = run(which, jobs)
     old = json.loads(CAPABILITY.read_text(encoding="utf-8")) if CAPABILITY.exists() and which != "all" else []
-    keep = [r for r in old if which != "all" and r["field"] != which and not (which == "motion" and r["field"] in MOTION)]
+    mine = {"transition": {"transition"}, "param": {"transition_param"}, "effect": {"effect"}, "motion": set(MOTION)}.get(which, set())
+    keep = [r for r in old if r["field"] not in mine]
     CAPABILITY.write_text(json.dumps(keep + rows, indent=1) + "\n", encoding="utf-8")
     for fld in sorted({r["field"] for r in rows}):
-        mine = [r for r in rows if r["field"] == fld]
-        print(f"{fld}: {sum(r['renders'] is True for r in mine)} render, {sum(r['renders'] is False for r in mine)} do not, "
-              f"{sum(r['renders'] is None for r in mine)} not measured, of {len(mine)}")
+        sub = [r for r in rows if r["field"] == fld]
+        print(f"{fld}: {sum(r["renders"] is True for r in sub)} render, {sum(r["renders"] is False for r in sub)} do not, "
+              f"{sum(r["renders"] is None for r in sub)} not measured, of {len(sub)}")
 
 
 if __name__ == "__main__":

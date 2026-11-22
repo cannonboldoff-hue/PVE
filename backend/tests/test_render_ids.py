@@ -1,14 +1,13 @@
 """Capability table (docs/capability.json) and the per-id render tests behind it.
 
-The fast test checks the table's shape and that it covers the whole vocabulary. The `render` tests export one tiny
-project per id with filmcraft-cli and need tools-bin; run them with `pytest -m render`."""
+The fast tests check the table's shape and that it covers the whole vocabulary. The `render` tests export one tiny
+project per id with filmcraft-cli (transitions through the converter) and need tools-bin; run them with
+`pytest -m render`. All cases run once, three at a time, in one fixture; each id is then its own test."""
 import json
-import tempfile
-from pathlib import Path
 
 import pytest
 
-from app import ir
+from app import convert, ir
 from tools import render_check as rc
 
 ROWS = json.loads(rc.CAPABILITY.read_text(encoding="utf-8"))
@@ -28,51 +27,64 @@ def test_capability_rows_have_one_shape():
 
 def test_capability_covers_the_vocabulary():
     assert ids("transition") == set(rc.real(ir.TransitionType))
+    assert ids("transition_param") == {f"{i}.{k}" for i, k in rc.param_cases()}
     assert ids("effect") == set(rc.real(ir.EffectType))
     assert ids("text_preset") == {i for i in rc.real(ir.TextAnim) if i != "none"}
     assert ids("overlay") == set(rc.real(ir.OverlayKind))
     assert set(rc.MOTION) <= ids("speed") | ids("reverse") | ids("freeze") | ids("camera")
 
 
-@pytest.fixture(scope="module")
-def work():
-    root = Path(tempfile.mkdtemp(prefix="render_ids_"))
-    return root, rc.fill_clip(root)
+def test_every_written_part_is_measured_and_renders():
+    """A converter writer must not point at a part the table says does not draw."""
+    bad = [(f, i) for f, i in convert.WRITERS if (f, i) in convert.capability() and convert.capability()[(f, i)]["renders"] is False]
+    assert not bad
 
 
 @pytest.fixture(scope="module")
-def base_transition(work):
-    return rc.render(rc.project(rc.template()), work[0] / "base_t")
-
-
-@pytest.fixture(scope="module")
-def base_effect(work):
-    return rc.render(rc.project(rc.template(), work[1]), work[0] / "base_e")
+def measured():
+    return {(r["field"], r["id"]): r for r in rc.run("all", jobs=3)}
 
 
 @pytest.mark.render
 @pytest.mark.parametrize("id_", rc.real(ir.TransitionType))
-def test_transition_renders(id_, work, base_transition):
-    row = rc.case_transition(id_, work[0] / f"t_{id_}", base_transition)
+def test_transition_renders(id_, measured):
+    row = measured["transition", id_]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
+@pytest.mark.parametrize("case", [f"{i}.{k}" for i, k in rc.param_cases()])
+def test_transition_param_changes_the_picture(case, measured):
+    row = measured["transition_param", case]
     assert row["renders"], row["note"]
 
 
 @pytest.mark.render
 @pytest.mark.parametrize("id_", [i for i in rc.real(ir.EffectType) if not i.startswith("ec.")])
-def test_effect_renders(id_, work, base_effect):
-    row = rc.case_effect(id_, work[0] / f"e_{id_}", base_effect, work[1])
+def test_effect_renders(id_, measured):
+    row = measured["effect", id_]
     assert row["renders"], row["note"]
 
 
 @pytest.mark.render
 @pytest.mark.parametrize("field", list(rc.MOTION))
-def test_motion_renders(field, work):
-    row = rc.case_motion(field, work[0] / f"m_{field}", work[1])
+def test_motion_renders(field, measured):
+    row = measured[field, field]
     assert row["renders"], row["note"]
 
 
 @pytest.mark.render
-def test_unknown_effect_id_is_caught(work, base_effect):
+def test_capability_file_is_current(measured):
+    """docs/capability.json says what this run found; regenerate it with `python -m tools.render_check -j 3`."""
+    now = {k: (r["writes"], r["renders"]) for k, r in measured.items()}
+    was = {(r["field"], r["id"]): (r["writes"], r["renders"]) for r in ROWS}
+    assert now == was
+
+
+@pytest.mark.render
+def test_unknown_effect_id_is_caught(tmp_path):
     """The check itself works: an id FilmCraft does not know loads but changes no pixel."""
-    row = rc.case_effect("not_an_effect", work[0] / "e_bad", base_effect, work[1])
+    fill = rc.fill_clip(tmp_path)
+    base = rc.render(rc.project(rc.template(), fill), tmp_path / "base")
+    row = rc.case_effect("not_an_effect", tmp_path / "bad", base, fill)
     assert row["writes"] and not row["renders"]
