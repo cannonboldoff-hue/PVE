@@ -1267,69 +1267,6 @@
   "note": "strength 0 differs by up to 0.0"
  },
  {
-  "field": "effect",
-  "id": "ec.generate.lensflare",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.generate.cclightsweep",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.stylize.glow",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.stylize.cckaleida",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.stylize.motiontile",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.stylize.ccburnfilm",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.noise.addgrain",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.vr.digitalglitch",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "effect",
-  "id": "ec.time.echo",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
   "field": "speed",
   "id": "speed",
   "writes": true,
@@ -1386,262 +1323,325 @@
   "note": "every box shows its colour on its rectangle"
  },
  {
-  "field": "text_preset",
-  "id": "typewriter",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "overlay",
+  "id": "shape",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 8.3, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "fadeUpCharacters",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "overlay",
+  "id": "frame",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 0.9, outside max 0.0"
  },
  {
-  "field": "text_preset",
-  "id": "bounceInWords",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "trackingIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "scramble",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "blurIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "jitter",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "dropInLines",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "fadeIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "wipeInFromLeft",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "wipeInFromRight",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "wipeInFromTop",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "wipeInFromBottom",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "diagonalSweepIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "clockReveal",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "fanOpen",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "blindsOpen",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "slatsDown",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "pixelDissolveIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "mosaicFadeIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "cardFlipIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "gridDoorsIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "lensPopIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "lineSweepIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "jawsCloseIn",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "fadeOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "wipeOutToRight",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "clockWipeOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "blindsClose",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "pixelDissolveOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "text_preset",
-  "id": "cardFlipOut",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "field": "overlay",
+  "id": "progress_bar",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 8.0, outside max 0.0"
  },
  {
   "field": "overlay",
   "id": "sticker",
   "writes": false,
   "renders": null,
-  "note": "not measured"
+  "note": "no licensed source for the picture"
  },
  {
   "field": "overlay",
   "id": "emoji",
   "writes": false,
   "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "shape",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "frame",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
- },
- {
-  "field": "overlay",
-  "id": "progress_bar",
-  "writes": false,
-  "renders": null,
-  "note": "not measured"
+  "note": "no licensed source for the picture"
  },
  {
   "field": "overlay",
   "id": "logo",
   "writes": false,
   "renders": null,
-  "note": "not measured"
+  "note": "no licensed source for the picture"
+ },
+ {
+  "field": "text_preset",
+  "id": "typewriter",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "fadeUpCharacters",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 5.8, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "bounceInWords",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.5, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "trackingIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 6.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "scramble",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 5.1, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "blurIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 18.7, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "jitter",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.4, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "dropInLines",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 8.4, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "fadeIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromLeft",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromRight",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromTop",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeInFromBottom",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "diagonalSweepIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "clockReveal",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "fanOpen",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "blindsOpen",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "slatsDown",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "pixelDissolveIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "mosaicFadeIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "cardFlipIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.4, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "gridDoorsIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "lensPopIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.8, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "lineSweepIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "jawsCloseIn",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 8.9, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "fadeOut",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 1.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "wipeOutToRight",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.3, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "clockWipeOut",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.0, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "blindsClose",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 3.9, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "pixelDissolveOut",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.2, outside max 0.0"
+ },
+ {
+  "field": "text_preset",
+  "id": "cardFlipOut",
+  "writes": true,
+  "renders": true,
+  "note": "inside max 4.4, outside max 0.0"
+ },
+ {
+  "field": "effect",
+  "id": "ec.generate.lensflare",
+  "writes": true,
+  "renders": true,
+  "note": "mean light 17.3 on black"
+ },
+ {
+  "field": "effect",
+  "id": "ec.generate.cclightsweep",
+  "writes": true,
+  "renders": true,
+  "note": "mean light 13.0 on black"
+ },
+ {
+  "field": "effect",
+  "id": "ec.noise.addgrain",
+  "writes": true,
+  "renders": true,
+  "note": "mean light 9.1 on black"
+ },
+ {
+  "field": "effect",
+  "id": "ec.stylize.glow",
+  "writes": false,
+  "renders": null,
+  "note": "a filter: needs the shot under it"
+ },
+ {
+  "field": "effect",
+  "id": "ec.stylize.cckaleida",
+  "writes": false,
+  "renders": null,
+  "note": "a filter: needs the shot under it"
+ },
+ {
+  "field": "effect",
+  "id": "ec.stylize.motiontile",
+  "writes": false,
+  "renders": null,
+  "note": "a filter: needs the shot under it"
+ },
+ {
+  "field": "effect",
+  "id": "ec.stylize.ccburnfilm",
+  "writes": false,
+  "renders": null,
+  "note": "a filter: needs the shot under it"
+ },
+ {
+  "field": "effect",
+  "id": "ec.vr.digitalglitch",
+  "writes": false,
+  "renders": null,
+  "note": "a filter: needs the shot under it"
+ },
+ {
+  "field": "effect",
+  "id": "ec.time.echo",
+  "writes": false,
+  "renders": null,
+  "note": "a filter: needs the shot under it"
  }
 ]

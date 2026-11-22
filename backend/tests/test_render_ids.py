@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from app import convert, ir
+from app import convert, ec, ir
 from tools import render_check as rc
 
 ROWS = json.loads(rc.CAPABILITY.read_text(encoding="utf-8"))
@@ -71,6 +71,29 @@ def test_effect_renders(id_, measured):
 @pytest.mark.parametrize("id_", list(convert.EFFECT_PRIMARY))
 def test_effect_at_strength_zero_leaves_the_picture(id_, measured):
     row = measured["effect_strength", id_]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
+@pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
+@pytest.mark.parametrize("id_", [i for i in rc.real(ir.TextAnim) if i != "none"])
+def test_text_preset_renders(id_, measured):
+    row = measured["text_preset", id_]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
+@pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
+@pytest.mark.parametrize("id_", list(ec.GENERATORS))
+def test_generated_look_renders(id_, measured):
+    row = measured["effect", id_]
+    assert row["renders"], row["note"]
+
+
+@pytest.mark.render
+@pytest.mark.parametrize("kind", ["shape", "frame", "progress_bar"])
+def test_overlay_renders(kind, measured):
+    row = measured["overlay", kind]
     assert row["renders"], row["note"]
 
 

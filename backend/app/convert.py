@@ -22,7 +22,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import get_args
 
-from app import ir
+from app import ec, ir
 
 TICKS = 254_016_000_000
 FPS = ir.FPS
@@ -34,7 +34,8 @@ TRANSITIONS = [i for i in get_args(ir.TransitionType) if i not in ("cut", "other
 # (field, id) pairs the converter writes natively. Text fades are keyed in text_effect; the rest grow phase by phase.
 EFFECTS = [i for i in get_args(ir.EffectType) if i != "other" and not i.startswith("ec.")]
 WRITERS: set[tuple[str, str]] = ({("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
-                                 | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")} | {("tiles", "layout_boxes")})
+                                 | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")} | {("tiles", "layout_boxes")}
+                                 | {("overlay", k) for k in ("shape", "frame", "progress_bar")})
 # Transition parameters (filmcraft/crates/project/src/vtransition.rs): the choice lists and who has which parameter.
 DIR_OPTS = ["From North", "From East", "From South", "From West"]
 AXIS_OPTS = ["Horizontal", "Vertical"]
@@ -62,6 +63,14 @@ LOSS_MIXED = "a transition between a single shot and a collage is not drawn"
 LOSS_BLUR_FILL = "the blurred background of blur_fill is not drawn"
 LOSS_BOXES_SINGLE = "boxes on a single layout"
 LOSS_NO_BOXES = "a collage layout with no boxes"
+KEYED_FADES = {("in", "fadeIn"), ("out", "fadeOut")}  # the text animations text_effect draws itself
+LOSS_NO_EC = "needs EffectCraft, which is not available here"
+LOSS_EC_FAILED = "EffectCraft could not render it"
+LOSS_PRESET_PATH = "a text animation preset on text that also moves along a path"
+LOSS_PRESET_SIDE = "the preset is not an in (or out) animation"
+LOSS_PRESET_TIMING = "the preset runs for its own length, not the template's frame count"
+LOSS_NO_OVERLAY_KEYS = "an overlay with no box keys"
+LOSS_FILTER = "a filter: it needs the shot under it, which an overlay clip cannot read"
 LOSS_BAD_BOX = "a box is empty or outside the frame"
 LOSS_BAD_TILES = "the tiles do not match the boxes one to one"
 # What `strength` (0..1) moves, per effect: (param id, value at strength 0, value at strength 1). Strength 1 is the value
@@ -437,6 +446,47 @@ class Builder:
                 "items": self.items, "next_id": self.id() + 1, "version": 1}
 
 
+def text_layout(t: ir.TextEvent, w: int, h: int) -> tuple[str, bool]:
+    """The text with plain line breaks, and whether it wraps inside a box (box text) rather than sitting on a point."""
+    rest = t.keys[0].box
+    size = max(1.0, t.style.size * h)
+    text = t.text.value.replace(chr(13) + chr(10), chr(10)).replace(chr(13), chr(10))
+    return text, max(1, round(rest.h * h / (size * 1.2))) > text.count(chr(10)) + 1
+
+
+def overlay_shape(o: ir.Overlay, w: int, h: int) -> dict:
+    """A FilmCraft shape layer for a shape, frame or progress bar overlay: white, on its box path. A frame is the outline
+    only; a progress bar with a single box grows from nothing to that box over the overlay."""
+    ks = sorted(o.keys, key=lambda k: k.frame)
+    ks = [k for k in ks if o.start <= k.frame <= o.end] or ks[:1]
+    k0, kind = ks[0], o.kind.value
+
+    def size(k: ir.Key) -> dict:
+        return {"x": k.box.w * w, "y": k.box.h * h}
+
+    def pos(k: ir.Key) -> dict:
+        return {"x": (k.box.x + k.box.w / 2) * w, "y": (k.box.y + k.box.h / 2) * h}
+    params = {"name": {"value": {"Text": o.id}}, "shape": P("Choice", 0), "size": P("Vec2", size(k0)), "fill": P("Bool", kind != "frame"),
+              "fill_color": P("Color", rgba("#FFFFFF")), "stroke": P("Bool", kind == "frame"), "stroke_color": P("Color", rgba("#FFFFFF")),
+              "stroke_width": P("Float", max(2.0, 0.004 * h) if kind == "frame" else 0.0), "stroke_type": P("Choice", 2),
+              "position": P("Vec2", pos(k0)), "opacity": P("Float", round(k0.opacity * 100, 2)), "rotation": P("Float", k0.rotation)}
+
+    def keyed(name: str, kind_: str, frames_values: list[tuple[int, object]]) -> None:
+        params[name]["keyframes"] = [{"time": tk(f), "value": {kind_: v}, "interp": "Linear"} for f, v in frames_values]
+    d = o.end - o.start
+    if len(ks) > 1:
+        rel = [(k.frame - o.start, k) for k in ks]
+        keyed("size", "Vec2", [(f, size(k)) for f, k in rel])
+        keyed("position", "Vec2", [(f, pos(k)) for f, k in rel])
+        keyed("opacity", "Float", [(f, round(k.opacity * 100, 2)) for f, k in rel])
+        keyed("rotation", "Float", [(f, k.rotation) for f, k in rel])
+    elif kind == "progress_bar" and d > 0:
+        full, left = size(k0)["x"], k0.box.x * w
+        keyed("size", "Vec2", [(0, {"x": 0.0, "y": size(k0)["y"]}), (d, size(k0))])
+        keyed("position", "Vec2", [(0, {"x": left, "y": pos(k0)["y"]}), (d, pos(k0))])
+    return {"effect": "graphic_shape", "enabled": True, "params": params}
+
+
 def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
     """A FilmCraft text layer from a TextEvent: rest box centre as position, opacity / position keyed from the path."""
     rest = t.keys[0].box
@@ -473,17 +523,26 @@ def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
     return {"effect": "graphic_text", "enabled": True, "params": params}
 
 
+def ec_drawn(field: str, id_: str) -> bool:
+    """EffectCraft can draw it: the measure has not found that it does not (null = not measured)."""
+    row = capability().get((field, id_))
+    return row is None or row["renders"] is not False
+
+
 def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None = None,
-               fill: Path | None = None) -> tuple[dict, list[dict]]:
+               fill: Path | None = None, effectcraft: Path | None = None) -> tuple[dict, list[dict]]:
     """The .fcproj dict and the loss report. slots_only switches every track but the slots off (a clean render of the
     slots alone). fill is one moving clip used under every slot instead of the colour canvases (training data: speed and
-    camera are invisible on a flat colour); it is an input only, FilmCraft still draws the output. A report row is
+    camera are invisible on a flat colour); it is an input only, FilmCraft still draws the output. effectcraft is a folder
+    for the clips EffectCraft renders (text animation presets, generated looks); without it those parts are report rows.
+    A report row is
     {kind, id, value, start, end, reason}; id and kind are what rendered_label reads."""
     src = t.narrative.get("source", {})
     w, h = int(src.get("width") or 1080), int(src.get("height") or 1920)
     b = Builder(t.key, w, h)
     n = t.n_frames
     report: list[dict] = []
+    ec_on = effectcraft is not None and ec.available()
 
     def lose(kind: str, id_: str, value: str, start: int, end: int, reason: str) -> None:
         report.append({"kind": kind, "id": id_, "value": value, "start": start, "end": end, "reason": reason})
@@ -633,9 +692,23 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
     for e in t.effects:
         ty = e.type.value
         win = effect_window(t, e)
+        if ty in ec.GENERATORS and win:
+            clip = ec.generator_clip(ty, win[1] - win[0], w, h, effectcraft) if ec_on and ec_drawn("effect", ty) else None
+            if clip:
+                info = probe(clip) or b.video_info(clip.name, "Movie", tk(win[1] - win[0]), w, h)
+                m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
+                c = b.clip(m, f"{e.id} {ty}", win[0], win[1])
+                c["effects"][1]["params"].update(blend=P("Choice", ec.SCREEN), opacity=P("Float", round(min(1.0, max(0.0, e.strength)) * 100, 2)))
+                b.track(f"Fx {e.id}", [c], enabled=not slots_only)
+                for k in e.params:  # the look has no parameters to set
+                    lose("effect_param", f"{e.id}:{k}", k, win[0], win[1], LOSS_NO_EFFECT_PARAM)
+                continue
         if not drawn("effect", ty) or win is None:
             b.marker(e.start, e.end, f"fx {ty}: {(e.type.raw or {}).get('name', '')}", json.dumps(e.type.raw, default=str))
-            lose("effect", e.id, ty, e.start, e.end, why("effect", ty) if win else LOSS_EFFECT_WINDOW)
+            reason = LOSS_EFFECT_WINDOW if not win else why("effect", ty)
+            if win and ty.startswith("ec."):
+                reason = (LOSS_FILTER if ty not in ec.GENERATORS else LOSS_NO_EC if not ec_on else LOSS_EC_FAILED if ec_drawn("effect", ty) else LOSS_NOT_RENDERING)
+            lose("effect", e.id, ty, e.start, e.end, reason)
             continue
         if win != (e.start, e.end):
             lose("effect_window", e.id, ty, win[0], win[1], LOSS_EFFECT_CLAMPED)
@@ -653,16 +726,47 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             b.marker(x.start, x.end, f"{x.id} no box", x.text.value)
             lose("text", x.id, x.text.value, x.start, x.end, "no box keys")
             continue
-        g = b.graphic()
-        b.track(f"Text {x.id}", [b.clip(g, x.text.value[:40], x.start, x.end, [text_effect(x, w, h)])], enabled=not slots_only)
+        sides = [(side, a_.value) for side, a_ in (("in", x.anim_in), ("out", x.anim_out)) if a_.value != "none"]
+        keyed_fades = all((sd, v) in KEYED_FADES for sd, v in sides)  # text_effect keys these itself
+        clip, why_not = None, ""
+        if sides and not keyed_fades:
+            bad = [(sd, v) for sd, v in sides if v not in ec.presets() or ec.presets()[v]["direction"] != sd]
+            if not ec_on:
+                why_not = LOSS_NO_EC
+            elif len(x.keys) > 1:
+                why_not = LOSS_PRESET_PATH
+            elif bad:
+                why_not = LOSS_PRESET_SIDE
+            elif not all(ec_drawn("text_preset", v) for _, v in sides):
+                why_not = LOSS_NOT_RENDERING
+            else:
+                text, paragraph = text_layout(x, w, h)
+                clip = ec.text_clip(x, w, h, not paragraph, text, effectcraft)
+                why_not = "" if clip else LOSS_EC_FAILED
+        if clip:
+            info = probe(clip) or b.video_info(clip.name, "Movie", tk(x.end - x.start), w, h)
+            info["video"]["has_alpha"] = True
+            m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
+            b.track(f"Text {x.id}", [b.clip(m, x.text.value[:40], x.start, x.end)], enabled=not slots_only)
+            for side, v in sides:
+                given = x.anim_in_frames if side == "in" else x.anim_out_frames
+                if given != ec.shown_frames(v, x.end - x.start):
+                    lose("text_preset_timing", f"{x.id}:{side}", v, x.start, x.end, LOSS_PRESET_TIMING)
+        else:
+            g = b.graphic()
+            b.track(f"Text {x.id}", [b.clip(g, x.text.value[:40], x.start, x.end, [text_effect(x, w, h)])], enabled=not slots_only)
+            for side, v in sides:
+                if (side, v) not in KEYED_FADES:  # a fade is keyed natively whatever the other side is
+                    lose("text_preset", f"{x.id}:{side}", v, x.start, x.end, why_not or why("text_preset", v))
         b.marker(x.start, x.end, f"{x.id} in:{x.anim_in.value} out:{x.anim_out.value}", f"{x.text.value} | font {x.style.font}")
-        for side, a in (("in", x.anim_in), ("out", x.anim_out)):
-            if a.value != "none" and not drawn("text_preset", a.value):
-                lose("text_preset", f"{x.id}:{side}", a.value, x.start, x.end, why("text_preset", a.value))
     for o in t.overlays:
-        if not drawn("overlay", o.kind.value):
-            b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
-            lose("overlay", o.id, o.kind.value, o.start, o.end, why("overlay", o.kind.value))
+        k = o.kind.value
+        if drawn("overlay", k) and o.keys and o.end > o.start:
+            g = b.graphic()
+            b.track(f"Overlay {o.id}", [b.clip(g, f"{o.id} {k}", o.start, o.end, [overlay_shape(o, w, h)])], enabled=not slots_only)
+            continue
+        b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
+        lose("overlay", o.id, k, o.start, o.end, LOSS_NO_OVERLAY_KEYS if drawn("overlay", k) else why("overlay", k))
     for tr in t.transitions:
         ty = tr.type.value
         if ty == "cut":
@@ -735,6 +839,8 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
             if ("text_preset", f"{x.id}:{side}") in lost:
                 setattr(x, f"anim_{side}", ir.F[ir.TextAnim](value="none"))
                 setattr(x, f"anim_{side}_frames", 0)
+            elif ("text_preset_timing", f"{x.id}:{side}") in lost:
+                setattr(x, f"anim_{side}_frames", ec.shown_frames(getattr(x, f"anim_{side}").value, x.end - x.start))
     for s in out.slots:
         if ("tiles", s.id) in lost:
             s.layout, s.layout_boxes, s.tiles = ir.F[ir.Layout](value="single"), [], []

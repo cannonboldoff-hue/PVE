@@ -35,9 +35,10 @@ Sorted by priority (P0 first). Each item follows the same fields. The detector, 
 ### CORE-1 — Converter draws every part of the template (C1b to C1f)
 - **Priority:** P0
 - **Category:** Rendering
-- **Description:** Grow `tools/filmcraft_bridge.py` into `app/convert.py` and replace markers with native FilmCraft fields, one part per session, each with a per-id render test (`pytest -m render`). Order: C1b loss report, rendered label, seeded colour per asset, slots-only switch (done); C1c transitions (done); C1d effects, speed, reverse, freeze, camera, shake (done); C1e collage boxes (done); C1f text presets, `ec.*` effects, overlays.
+- **Description:** Grow `tools/filmcraft_bridge.py` into `app/convert.py` and replace markers with native FilmCraft fields, one part per session, each with a per-id render test (`pytest -m render`). Order: C1b loss report, rendered label, seeded colour per asset, slots-only switch (done); C1c transitions (done); C1d effects, speed, reverse, freeze, camera, shake (done); C1e collage boxes (done); C1f text presets, `ec.*` generators, overlays (done).
 - **Why required:** the same converter feeds training data (D1), the product (B) and the round-trip check. Today transitions and effects are markers, so a rendered video disagrees with its template.
 - **Dependencies:** C1a is done (`docs/capability.json`: 76 transitions, 39 FilmCraft effects and 4 motion fields draw natively).
 - **Complexity:** L.
 - **Success criteria:** `docs/capability.json` has no `renders: false` for a field the converter writes; the loss report lists only parts still marked not drawn.
+- **Status 2026-11-22:** done through C1f. Left by decision: 6 `ec.*` filters, sticker / emoji / logo. Left as gaps: camera inside a collage box (needs a crop), `blur_fill`, shot-to-collage transitions, a cover crop for real footage in boxes, readers that produce collage slots.
 - **Found via:** `docs/artifacts/pve-pipelines.html`, goal set 2026-11-22.

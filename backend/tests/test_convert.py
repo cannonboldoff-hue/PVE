@@ -175,7 +175,7 @@ def test_a_transition_that_cannot_be_drawn_exactly_is_reported():
 
 def test_capability_decides_whether_a_writer_counts(monkeypatch):
     assert convert.drawn("transition", "cross_dissolve")  # a writer, and measured to render
-    assert not convert.drawn("overlay", "shape")  # no writer yet
+    assert not convert.drawn("overlay", "sticker")  # no licensed source for it
     monkeypatch.setattr(convert, "capability", lambda: {("transition", "cross_dissolve"): {"renders": False}})
     assert not convert.drawn("transition", "cross_dissolve") and convert.why("transition", "cross_dissolve") == convert.LOSS_NOT_RENDERING
     p, report = convert.to_project(template(transitions=[ir.Transition(after_slot="s01", type="cross_dissolve", start=39, end=51)]))
@@ -393,3 +393,99 @@ def test_motion_inside_a_box():
     label = convert.rendered_label(t, report)
     assert label.slots[0].speed == [(0.0, 1.0)] and label.slots[0].tiles[1].camera == "static" and not label.slots[0].tiles[1].camera_path
     assert label.slots[0].tiles[0].reverse  # drawn, so kept
+
+
+def shape_params(p: dict, name: str) -> dict:
+    track = next(x for x in sequence(p)["video_tracks"] if x["name"] == name)
+    return track["items"][0]["effects"][-1]["params"]
+
+
+def test_overlays_are_shape_layers_on_their_box_path():
+    k = lambda f, x, w: ir.Key(frame=f, box=ir.Box(x=x, y=0.4, w=w, h=0.1))  # noqa: E731
+    t = template(overlays=[
+        ir.Overlay(id="o01", kind="shape", start=10, end=40, keys=[k(10, 0.1, 0.8)]),
+        ir.Overlay(id="o02", kind="frame", start=0, end=50, keys=[k(0, 0.0, 1.0)]),
+        ir.Overlay(id="o03", kind="progress_bar", start=20, end=80, keys=[k(20, 0.1, 0.8)]),
+        ir.Overlay(id="o04", kind="shape", start=0, end=60, keys=[k(0, 0.0, 0.5), k(60, 0.5, 0.5)]),
+        ir.Overlay(id="o05", kind="sticker", start=0, end=30, keys=[k(0, 0.0, 0.5)]),
+        ir.Overlay(id="o06", kind="shape", start=0, end=30)])
+    p, report = convert.to_project(t)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
+        ("overlay", "o05", convert.LOSS_NO_WRITER), ("overlay", "o06", convert.LOSS_NO_OVERLAY_KEYS)]
+    w, h = 1080, 1920
+    a = shape_params(p, "Overlay o01")
+    assert (a["size"], a["position"], a["fill"], a["stroke"]) == (
+        convert.P("Vec2", {"x": 0.8 * w, "y": 0.1 * h}), convert.P("Vec2", {"x": 0.5 * w, "y": 0.45 * h}), convert.P("Bool", True), convert.P("Bool", False))
+    b = shape_params(p, "Overlay o02")
+    assert (b["fill"], b["stroke"]) == (convert.P("Bool", False), convert.P("Bool", True)) and b["stroke_width"]["value"]["Float"] >= 2
+    c = shape_params(p, "Overlay o03")  # one key: the bar grows from nothing to its box over 60 frames
+    assert [(f["time"], f["value"]["Vec2"]["x"]) for f in c["size"]["keyframes"]] == [(0, 0.0), (convert.tk(60), 0.8 * w)]
+    assert [f["value"]["Vec2"]["x"] for f in c["position"]["keyframes"]] == [0.1 * w, 0.5 * w]  # the left edge stays put
+    d = shape_params(p, "Overlay o04")  # two keys: it moves
+    assert [f["value"]["Vec2"]["x"] for f in d["position"]["keyframes"]] == [0.25 * w, 0.75 * w]
+    label = convert.rendered_label(t, report)
+    assert [o.id for o in label.overlays] == ["o01", "o02", "o03", "o04"]
+
+
+def with_text(**kw) -> ir.Template:
+    return template(texts=[ir.TextEvent(id="t01", start=10, end=70, text="HELLO", keys=[KEY], **kw)])
+
+
+def fake_clip(tmp_path, monkeypatch):
+    clip = tmp_path / "ec_clip.mov"
+    clip.write_bytes(b"x")
+    monkeypatch.setattr(convert.ec, "available", lambda: True)
+    monkeypatch.setattr(convert.ec, "text_clip", lambda *a, **k: clip)
+    monkeypatch.setattr(convert.ec, "generator_clip", lambda *a, **k: clip)
+    return clip
+
+
+def test_text_presets_without_effectcraft_are_reported():
+    p, report = convert.to_project(with_text(anim_in="typewriter", anim_out="fadeOut"))
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("text_preset", "t01:in", convert.LOSS_NO_EC)]  # the fade is keyed natively
+    label = convert.rendered_label(with_text(anim_in="typewriter", anim_out="fadeOut"), report)
+    assert label.texts[0].anim_in.value == "none" and label.texts[0].anim_out.value == "fadeOut"
+
+
+def test_a_text_preset_is_an_effectcraft_clip_in_place_of_the_text_layer(tmp_path, monkeypatch):
+    clip = fake_clip(tmp_path, monkeypatch)
+    t = with_text(anim_in="typewriter", anim_out="wipeOutToRight", anim_in_frames=6, anim_out_frames=30)
+    p, report = convert.to_project(t, effectcraft=tmp_path)
+    track = next(x for x in sequence(p)["video_tracks"] if x["name"] == "Text t01")
+    c = track["items"][0]
+    assert (c["start"], c["duration"]) == (convert.tk(10), convert.tk(60))
+    m = p["items"][str(c["item"])]["kind"]["Media"]
+    assert m["media"] == {"File": {"path": str(clip.resolve())}} and m["info"]["video"]["has_alpha"]
+    assert not any("graphic_text" in e["effect"] for e in c["effects"])
+    # the typewriter runs its own 60 frames, not the template's 6; the wipe runs its own 30, as asked
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("text_preset_timing", "t01:in", convert.LOSS_PRESET_TIMING)]
+    label = convert.rendered_label(t, report)
+    assert (label.texts[0].anim_in_frames, label.texts[0].anim_out_frames) == (60, 30)
+
+
+def test_text_presets_that_cannot_go_through_effectcraft(tmp_path, monkeypatch):
+    fake_clip(tmp_path, monkeypatch)
+    moving = ir.TextEvent(id="t01", start=10, end=70, text="HELLO", keys=[KEY, ir.Key(frame=40, box=BOX)], anim_in="typewriter")
+    why = lambda t: [r["reason"] for r in convert.to_project(t, effectcraft=tmp_path)[1]]  # noqa: E731
+    assert why(template(texts=[moving])) == [convert.LOSS_PRESET_PATH]
+    assert why(with_text(anim_in="fadeOut")) == [convert.LOSS_PRESET_SIDE]  # an out preset on the in side
+    monkeypatch.setattr(convert, "capability", lambda: {("text_preset", "typewriter"): {"renders": False}})
+    assert why(with_text(anim_in="typewriter")) == [convert.LOSS_NOT_RENDERING]
+    monkeypatch.setattr(convert.ec, "text_clip", lambda *a, **k: None)
+    monkeypatch.setattr(convert, "capability", lambda: {})
+    assert why(with_text(anim_in="typewriter")) == [convert.LOSS_EC_FAILED]
+    p = convert.to_project(with_text(anim_in="typewriter"), effectcraft=tmp_path)[0]  # the text is still drawn, without the preset
+    assert any("graphic_text" in e["effect"] for x in sequence(p)["video_tracks"] if x["name"] == "Text t01" for e in x["items"][0]["effects"])
+
+
+def test_generated_looks_are_screened_over_the_shots_and_filters_are_reported(tmp_path, monkeypatch):
+    fake_clip(tmp_path, monkeypatch)
+    t = template(effects=[ir.Effect(id="e01", type="ec.generate.lensflare", start=10, end=40, strength=0.5, params={"foo": 1}),
+                          ir.Effect(id="e02", type="ec.stylize.glow", start=10, end=40)])
+    p, report = convert.to_project(t, effectcraft=tmp_path)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
+        ("effect_param", "e01:foo", convert.LOSS_NO_EFFECT_PARAM), ("effect", "e02", convert.LOSS_FILTER)]
+    c = next(x for x in sequence(p)["video_tracks"] if x["name"] == "Fx e01")["items"][0]
+    assert (c["start"], c["duration"]) == (convert.tk(10), convert.tk(30))
+    assert c["effects"][1]["params"]["blend"] == convert.P("Choice", 8) and c["effects"][1]["params"]["opacity"] == convert.P("Float", 50.0)
+    assert [r["reason"] for r in convert.to_project(t)[1]][-2:] == [convert.LOSS_NO_EC, convert.LOSS_FILTER]  # without EffectCraft

@@ -1,6 +1,6 @@
 """Measure which vocabulary ids a headless `filmcraft-cli export` really draws, through the converter.
 
-    .venv\\Scripts\\python -m tools.render_check [-j 3] [transition|param|effect|motion|all]
+    .venv\\Scripts\\python -m tools.render_check [-j 3] [transition|param|effect|motion|ec|all]
 
 Each case is a tiny template (270x480, 60 frames) turned into a project by app/convert.py, exported, decoded with
 FFmpeg and compared with the same template without the field. Writes docs/capability.json, one row per id:
@@ -18,6 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import convert as fb  # noqa: E402
+from app import ec  # noqa: E402
 from app import ir  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,9 @@ CAPABILITY = ROOT / "docs" / "capability.json"
 W, H, N = 270, 480, 60  # small and short: a case renders in seconds
 CUT, HALF = 30, 9  # the cut frame and half of the transition window (window = 21..39)
 EFFECT = (10, 40)  # frames an effect covers in its cases
+GEN_LIGHT = 5.0  # mean 0..255 over a generated look on black: below it the look draws nothing
 CHANGED = 2.0  # mean abs pixel diff (0..255) above which a frame counts as drawn differently; h264 noise is below 1
+THIN = 0.5  # the same for thin or soft changes (an outline, a fade that has not quite ended); frames outside still differ by 0.0
 SAME = 1.0  # outside the window a case must stay within this of the hard-cut baseline
 TIMEOUT = 300  # seconds per export
 
@@ -88,10 +91,10 @@ def fill_clip(work: Path) -> Path:
     return f
 
 
-def judge(d: np.ndarray, lo: int, hi: int, outside: bool) -> tuple[bool, str]:
+def judge(d: np.ndarray, lo: int, hi: int, outside: bool, changed: float = CHANGED) -> tuple[bool, str]:
     inside = float(d[lo:hi].max()) if len(d) >= hi else 0.0
     out = float(np.delete(d, range(lo, hi)).max()) if outside and len(d) > hi else 0.0
-    ok = inside > CHANGED and out < SAME
+    ok = inside > changed and out < SAME
     return ok, f"inside max {inside:.1f}, outside max {out:.1f}"
 
 
@@ -241,8 +244,53 @@ def case_layer_rotation(work: Path) -> dict:
     return row | {"writes": True, "renders": ok, "note": note}
 
 
-def not_measured(field: str, ids) -> list[dict]:
-    return [{"field": field, "id": i, "writes": False, "renders": None, "note": "not measured"} for i in ids]
+def decode_rgba(mov: Path) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mov), "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, timeout=TIMEOUT).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 4)
+
+
+def text_event(anim_in: str = "none", anim_out: str = "none") -> ir.TextEvent:
+    return ir.TextEvent(id="t01", start=0, end=N, text="HELLO", keys=[ir.Key(frame=0, box=ir.Box(x=0.1, y=0.4, w=0.8, h=0.2))],
+                        style=ir.TextStyle(size=0.1), anim_in=anim_in, anim_out=anim_out)
+
+
+def case_text_preset(id_: str, work: Path, plain: np.ndarray) -> dict:
+    """An EffectCraft text animation must change the text inside its own frames and leave it as the plain text elsewhere."""
+    row = {"field": "text_preset", "id": id_, "writes": False, "renders": None, "note": ""}
+    inward = ec.presets()[id_]["direction"] == "in"
+    ev = text_event(id_, "none") if inward else text_event("none", id_)
+    clip = ec.text_clip(ev, W, H, True, "HELLO", work)
+    if clip is None:
+        return row | {"note": "EffectCraft could not render it"}
+    n = ec.shown_frames(id_, N)
+    ok, note = judge(diff(decode_rgba(clip), plain), *((0, n) if inward else (N - n, N)), outside=True, changed=THIN)
+    return row | {"writes": True, "renders": ok, "note": note}
+
+
+def case_ec_generator(id_: str, work: Path) -> dict:
+    row = {"field": "effect", "id": id_, "writes": False, "renders": None, "note": ""}
+    clip = ec.generator_clip(id_, 30, W, H, work)
+    if clip is None:
+        return row | {"note": "EffectCraft could not render it"}
+    light = float(decode_rgba(clip)[..., :3].mean(axis=(1, 2, 3)).max())
+    return row | {"writes": True, "renders": light > GEN_LIGHT, "note": f"mean light {light:.1f} on black"}
+
+
+def case_overlay(kind: str, work: Path, base: np.ndarray) -> dict:
+    """A shape, frame or progress bar must show inside its frames only."""
+    row = {"field": "overlay", "id": kind, "writes": False, "renders": None, "note": ""}
+    t = template()
+    t.overlays = [ir.Overlay(id="o01", kind=kind, start=EFFECT[0], end=EFFECT[1], keys=[ir.Key(frame=EFFECT[0], box=ir.Box(x=0.1, y=0.4, w=0.8, h=0.1))])]
+    try:
+        frames = render(project(t), work)
+    except Exception as e:
+        return row | {"note": f"{type(e).__name__}: {e}"}
+    ok, note = judge(diff(frames, base), *EFFECT, outside=True, changed=THIN)
+    return row | {"writes": True, "renders": ok, "note": note}
+
+
+def not_measured(field: str, ids, note: str = "not measured") -> list[dict]:
+    return [{"field": field, "id": i, "writes": False, "renders": None, "note": note} for i in ids]
 
 
 def real(vocab) -> list[str]:
@@ -274,26 +322,48 @@ def measure(which: str, jobs: int) -> list[dict]:
             fc = [i for i in real(ir.EffectType) if not i.startswith("ec.")]
             rows += list(ex.map(lambda i: case_effect(i, root / f"e_{i}", base, fill), fc))
             rows += list(ex.map(lambda i: case_strength(i, root / f"z_{i}", base, fill), list(fb.EFFECT_PRIMARY)))
-            rows += not_measured("effect", [i for i in real(ir.EffectType) if i.startswith("ec.")])
         if which in ("motion", "all"):
             rows += list(ex.map(lambda f: case_motion(f, root / f"m_{f}", base, fill), MOTION))
             rows.append(case_layer_rotation(root / "lr"))
             rows.append(case_tiles(root / "tiles"))
-    if which == "all":
-        rows += not_measured("text_preset", [i for i in real(ir.TextAnim) if i != "none"])
-        rows += not_measured("overlay", real(ir.OverlayKind))
+    if which in ("ec", "all"):
+        rows += measure_ec(root, jobs)
+    return rows
+
+
+NO_OVERLAY = ("sticker", "emoji", "logo")  # no licensed picture to draw them with
+FILTERS = [i for i in real(ir.EffectType) if i.startswith("ec.") and i not in ec.GENERATORS]
+
+
+def measure_ec(root: Path, jobs: int) -> list[dict]:
+    """Text presets, generated looks and overlays. Overlays need no EffectCraft; the rest is not measured without it."""
+    rows = []
+    with ThreadPoolExecutor(jobs) as ex:
+        base = render(project(template()), root / "base_o")
+        rows += list(ex.map(lambda k: case_overlay(k, root / f"o_{k}", base), [k for k in real(ir.OverlayKind) if k not in NO_OVERLAY]))
+        rows += not_measured("overlay", NO_OVERLAY, "no licensed source for the picture")
+        names = [i for i in real(ir.TextAnim) if i != "none"]
+        if ec.available():
+            plain = decode_rgba(ec.text_clip(text_event(), W, H, True, "HELLO", root / "ec"))
+            rows += list(ex.map(lambda i: case_text_preset(i, root / "ec", plain), names))
+            rows += list(ex.map(lambda i: case_ec_generator(i, root / "ec"), ec.GENERATORS))
+        else:
+            rows += not_measured("text_preset", names, "EffectCraft not available")
+            rows += not_measured("effect", ec.GENERATORS, "EffectCraft not available")
+    rows += not_measured("effect", FILTERS, "a filter: needs the shot under it")
     return rows
 
 
 def main() -> None:
     args = sys.argv[1:]
     jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
-    which = next((a for a in args if a in ("transition", "param", "effect", "motion", "all")), "all")
+    which = next((a for a in args if a in ("transition", "param", "effect", "motion", "ec", "all")), "all")
     rows = run(which, jobs)
     old = json.loads(CAPABILITY.read_text(encoding="utf-8")) if CAPABILITY.exists() and which != "all" else []
     mine = {"transition": {"transition"}, "param": {"transition_param"}, "effect": {"effect", "effect_strength"},
-            "motion": set(MOTION) | {"layer", "tiles"}}.get(which, set())
-    keep = [r for r in old if r["field"] not in mine]
+            "motion": set(MOTION) | {"layer", "tiles"}, "ec": {"text_preset", "overlay", "effect"}}.get(which, set())
+    ours = lambda r: r["field"] in mine and (which not in ("effect", "ec") or r["field"] != "effect" or r["id"].startswith("ec.") == (which == "ec"))  # noqa: E731
+    keep = [r for r in old if not ours(r)]
     CAPABILITY.write_text(json.dumps(keep + rows, indent=1) + "\n", encoding="utf-8")
     for fld in sorted({r["field"] for r in rows}):
         sub = [r for r in rows if r["field"] == fld]

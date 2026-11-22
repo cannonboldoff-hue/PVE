@@ -8,7 +8,7 @@ import subprocess
 import numpy as np
 import pytest
 
-from app import ir
+from app import convert, ec, ir
 from tools import render_check as rc
 
 pytestmark = pytest.mark.render
@@ -91,3 +91,34 @@ def test_collage_boxes_show_their_colour_on_their_rectangle(tmp_path):
     t = rc.collage_template()
     bad = rc.collage_failures(rc.render(rc.project(t), tmp_path), t)
     assert not bad, bad
+
+
+needs_ec = pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
+
+
+@needs_ec
+def test_an_effectcraft_text_preset_composites_over_the_slots(tmp_path):
+    t = rc.template()
+    base = rc.render(convert.to_project(t)[0], tmp_path / "base")
+    t.texts = [ir.TextEvent(id="t01", start=10, end=50, text="HELLO", keys=[ir.Key(frame=10, box=ir.Box(x=0.1, y=0.4, w=0.8, h=0.2))],
+                            style=ir.TextStyle(size=0.1), anim_in="typewriter")]
+    p, report = convert.to_project(t, effectcraft=tmp_path / "ec")
+    assert [r["kind"] for r in report] == ["text_preset_timing"]  # the typewriter runs its own length
+    got = rc.render(p, tmp_path / "got")
+    d = rc.diff(got, base)
+    assert d[:10].max() < rc.SAME  # nothing before the text starts
+    assert d[12] < d[48] and d[48] > rc.THIN  # the typewriter reveals: more text at the end than near the start
+    assert np.abs(got[48][5, 5].astype(int) - base[48][5, 5].astype(int)).max() < 8  # alpha: the slot colour shows around the text
+
+
+@needs_ec
+def test_a_generated_look_is_screened_over_the_slots(tmp_path):
+    t = rc.template()
+    base = rc.render(convert.to_project(t)[0], tmp_path / "base")
+    t.effects = [ir.Effect(id="e01", type="ec.generate.lensflare", start=10, end=40)]
+    p, report = convert.to_project(t, effectcraft=tmp_path / "ec")
+    assert report == []
+    got = rc.render(p, tmp_path / "got")
+    ok, note = rc.judge(rc.diff(got, base), 10, 40, outside=True)
+    assert ok, note
+    assert got[20].mean() > base[20].mean() + 2  # screened: it only adds light
