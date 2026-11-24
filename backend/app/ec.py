@@ -2,6 +2,7 @@
 
     text_clip(event, w, h, out_dir)    a text event with its EffectCraft animation presets (anim_in / anim_out)
     generator_clip(effect, frames, w, h, out_dir)   a generated look (lens flare, light sweep, grain) on black
+    filter_clip(effect, src, frames, w, h, out_dir) a filter (glow, kaleidoscope, ...) applied to a clip of the shot
 
 A clip is a ProRes 4444 file with alpha that FilmCraft places on a track above the slots (measured: the alpha composites,
 the corner keeps the slot colour). Clips are cached by a hash of what made them, so a run only renders what changed.
@@ -22,8 +23,211 @@ PRESETS = ROOT / "effectcraft" / "crates" / "engine" / "presets"
 FPS = ir.FPS
 RETRIES = 5  # EffectCraft's render fails at random; a render that fails five times in a row is a real failure
 TIMEOUT = 180  # seconds per EffectCraft call
-GENERATORS = ("ec.generate.lensflare", "ec.generate.cclightsweep", "ec.noise.addgrain")  # light on black: they work as overlays
+GENERATORS = (  # light on black: they work as overlays
+    "ec.generate.lensflare", "ec.generate.cclightsweep", "ec.noise.addgrain",
+    # C4g, from a render of each over a black solid (2026-11-24, mean light above GEN_LIGHT) and kept to true sources of light or pattern:
+    # the others that were bright on black (strobe, find edges, emboss, equalize, colorama, plastic, page turn) are filters
+    "ec.generate.checkerboard", "ec.generate.gradientramp", "ec.generate.fourcolor", "ec.generate.cellpattern", "ec.generate.fill",
+    "ec.generate.circle", "ec.generate.advancedlightning", "ec.generate.grid", "ec.generate.fractal", "ec.generate.radiowaves",
+    "ec.noise.turbulent", "ec.noise.fractal",
+    "ec.sim.caustics", "ec.sim.shatter", "ec.sim.waveworld", "ec.sim.ccsnowfall", "ec.sim.cchair", "ec.sim.ccrainfall",
+)
 SCREEN = 8  # FilmCraft's blend mode index for Screen (effect.rs BLEND_MODES): light on black adds to what is below
+# Filters change the shot under them, so they run on a clip of that shot (filter_clip). The settings are the ones that
+# showed a clear change on a 270x480 test clip (2026-11-22; mean pixel change 9 to 126 of 255). Motion tile and film burn
+# draw nothing at their defaults. shortcut: glow radius is in pixels and was only tried at 270 wide, so a full-size frame
+# gets a tighter glow; calibrate against a real glow frame when one is at hand.
+FILTER_PARAMS: dict[str, dict[str, float]] = {
+    "ec.stylize.glow": {"threshold": 20.0, "radius": 30.0, "intensity": 3.0},
+    "ec.stylize.cckaleida": {},
+    "ec.stylize.motiontile": {"tileWidth": 50.0, "tileHeight": 50.0, "outputWidth": 200.0, "outputHeight": 200.0},
+    "ec.stylize.ccburnfilm": {"burn": 60.0},
+    "ec.vr.digitalglitch": {},
+    "ec.time.echo": {"numberOfEchoes": 5.0, "echoTime": -0.1},
+    # C5c: filters that drew at their defaults in the raw measure (tools/engine_check.py, 2026-11-24); key, OCIO and utility filters are left out
+    "ec.blur.cameralens": {},
+    "ec.blur.camerashakedeblur": {},
+    "ec.blur.compound": {},
+    "ec.blur.cccross": {},
+    "ec.blur.ccradialfast": {},
+    "ec.blur.radial": {},
+    "ec.blur.smart": {},
+    "ec.blur.ccradial": {},
+    "ec.color.blackwhite": {},
+    "ec.color.broadcast": {},
+    "ec.color.changetocolor": {},
+    "ec.color.colorlink": {},
+    "ec.color.colorstabilizer": {},
+    "ec.color.colorama": {},
+    "ec.color.equalize": {},
+    "ec.color.cctoner": {},
+    "ec.color.photofilter": {},
+    "ec.color.tint": {},
+    "ec.color.tritone": {},
+    "ec.distort.ccsmear": {},
+    "ec.distort.displacementmap": {},
+    "ec.distort.ccflomotion": {},
+    "ec.distort.ccsplit2": {},
+    "ec.distort.cclens": {},
+    "ec.distort.magnify": {},
+    "ec.distort.mirror": {},
+    "ec.distort.ccblobbylize": {},
+    "ec.distort.ccpageturn": {},
+    "ec.distort.ripple": {},
+    "ec.distort.cctiler": {},
+    "ec.distort.ccsplit": {},
+    "ec.distort.turbulentdisplace": {},
+    "ec.distort.wavewarp": {},
+    "ec.generate.ellipse": {},
+    "ec.generate.eyedropperfill": {},
+    "ec.generate.cclightrays": {},
+    "ec.generate.cclightburst": {},
+    "ec.generate.scribble": {},
+    "ec.generate.ccthreads": {},
+    "ec.noise.curlnoise": {},
+    "ec.perspective.3dglasses": {},
+    "ec.perspective.beveledges": {},
+    "ec.perspective.cccylinder": {},
+    "ec.perspective.ccenvironment": {},
+    "ec.perspective.ccsphere": {},
+    "ec.perspective.ccspotlight": {},
+    "ec.sim.ccballaction": {},
+    "ec.sim.ccbubbles": {},
+    "ec.sim.foam": {},
+    "ec.sim.ccmrmercury": {},
+    "ec.sim.ccparticlesystems2": {},
+    "ec.sim.ccparticleworld": {},
+    "ec.sim.particleplayground": {},
+    "ec.sim.ccpixelpolly": {},
+    "ec.sim.ccdrizzle": {},
+    "ec.stylize.ccblockload": {},
+    "ec.stylize.brushstrokes": {},
+    "ec.stylize.cartoon": {},
+    "ec.stylize.ccthreshold": {},
+    "ec.stylize.coloremboss": {},
+    "ec.stylize.emboss": {},
+    "ec.stylize.findedges": {},
+    "ec.stylize.cchextile": {},
+    "ec.stylize.mosaic": {},
+    "ec.stylize.ccmrsmoothie": {},
+    "ec.stylize.ccplastic": {},
+    "ec.stylize.ccthresholdrgb": {},
+    "ec.stylize.strobe": {},
+    "ec.stylize.threshold": {},
+    "ec.stylize.ccvignette": {},
+    "ec.time.pixelmotionblur": {},
+    "ec.time.posterizetime": {},
+    "ec.time.ccwidetime": {},
+    "ec.time.timedifference": {},
+    "ec.time.timedisplacement": {},
+    "ec.time.timewarp": {},
+    # C5d: filters that draw only with a setting changed, found by tools/ec_probe.py (2026-11-24); the setting is the measured default
+    "ec.blur.bilateral": {"colorize": False},
+    "ec.blur.ccvector": {"type": 1},
+    "ec.blur.channel": {"redBlurriness": 50.0},
+    "ec.blur.directional": {"length": 50.0},
+    "ec.blur.fastbox": {"radius": 50.0},
+    "ec.blur.gaussian": {"blurriness": 50.0},
+    "ec.blur.unsharp": {"amount": 200.0},
+    "ec.color.brightnesscontrast": {"brightness": 50.0},
+    "ec.color.cccolorneutralizer": {"darks": 50.0},
+    "ec.color.cccoloroffset": {"redPhase": 50.0},
+    "ec.color.cckernel": {"k1": 50.0},
+    "ec.color.changecolor": {"hueTransform": 50.0},
+    "ec.color.channelmixer": {"rr": 400.0},
+    "ec.color.colorbalance": {"shadowRed": 50.0},
+    "ec.color.colorbalancehls": {"hue": 50.0},
+    "ec.color.exposure": {"master/exposure": 50.0},
+    "ec.color.gammapedestalgain": {"redGamma": 4.0},
+    "ec.color.huesaturation": {"hue": 50.0},
+    "ec.color.leavecolor": {"amount": 50.0},
+    "ec.color.levels": {"inBlack": 50.0},
+    "ec.color.levelsic": {"rgb/rgbInBlack": 50.0},
+    "ec.color.lumetri": {"basicCorrection/whiteBalance/temperature": 50.0},
+    "ec.color.psarbitrarymap": {"phase": 50.0},
+    "ec.color.shadowhighlight": {"moreOptions/shadowTonalWidth": 200.0},
+    "ec.color.videolimiter": {"clipLevel": 0},
+    "ec.distort.bulge": {"hradius": 200.0},
+    "ec.distort.ccbender": {"amount": 50.0},
+    "ec.distort.ccbendit": {"bend": 50.0},
+    "ec.distort.ccgriddler": {"horizontalScale": 400.0},
+    "ec.distort.ccpowerpin": {"expandTop": 50.0},
+    "ec.distort.ccripplepulse": {"pulseLevel": 50.0},
+    "ec.distort.ccslant": {"slant": 50.0},
+    "ec.distort.opticscompensation": {"fieldOfView": 50.0},
+    "ec.distort.polar": {"interpolation": 50.0},
+    "ec.distort.transform": {"scaleHeight": 400.0},
+    "ec.distort.twirl": {"angle": 50.0},
+    "ec.distort.upscale": {"scale": 400.0},
+    "ec.distort.warp": {"bend": 50.0},
+    "ec.generate.ccgluegun": {"strokeWidth": 100.0},
+    "ec.noise.median": {"radius": 50.0},
+    "ec.noise.noise": {"amount": 50.0},
+    "ec.noise.noisehls": {"hue": 50.0},
+    "ec.noise.removegrain": {"noiseReductionSettings/passes": 4.0},
+    "ec.paint.paint": {"on_transparent": True},
+    "ec.perspective.dropshadow": {"shadowOnly": True},
+    "ec.perspective.radialshadow": {"shadowOnly": True},
+    "ec.sim.carddance": {"xPosition/xPosOffset": 50.0},
+    "ec.sim.ccscatterize": {"scatter": 50.0},
+    "ec.stylize.ccglass": {"lightIntensity": 400.0},
+    "ec.stylize.scatter": {"amount": 50.0},
+}
+FILTERS = tuple(FILTER_PARAMS)
+CAPABILITY = ROOT / "docs" / "capability.json"
+
+
+@lru_cache(maxsize=1)
+def catalogue() -> dict[str, dict[str, dict]]:
+    """EffectCraft's settings per effect, {effect id: {setting path: {id, type, default, options?}}}, from the `via: spec` rows of
+    docs/capability.json with engine "ec" (tools/ec_inventory.py). There is no range: EffectCraft lists none."""
+    try:
+        rows = json.loads(CAPABILITY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out: dict[str, dict[str, dict]] = {}
+    for r in rows:
+        if r.get("via") == "spec" and r.get("engine") == "ec":
+            out.setdefault(r["id"][: -len(r["spec"]["id"]) - 1], {})[r["spec"]["id"]] = r["spec"]
+    return out
+
+
+def prop_value(info: dict, v, w: int, h: int):
+    """A template value as EffectCraft's `prop.set` takes it for the setting `info`, or None when it does not fit: a number as is, a
+    bool, an enum as its option's index (a name or the index), a colour "#RRGGBB" as [r, g, b, 1], a point [x, y] as shares of the
+    frame in pixels."""
+    kind = info.get("type")
+    if kind == "float" and isinstance(v, (int, float)) and not isinstance(v, bool):
+        return float(v)
+    if kind == "bool" and isinstance(v, bool):
+        return v
+    if kind == "choice":
+        opts = info.get("options", [])
+        if isinstance(v, str) and v in opts:
+            return opts.index(v)
+        if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < len(opts):
+            return v
+    if kind == "color" and isinstance(v, str) and len(v) == 7 and v[0] == "#":
+        try:
+            return [int(v[i:i + 2], 16) / 255 for i in (1, 3, 5)] + [1.0]
+        except ValueError:
+            return None
+    if kind == "point2" and isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v):
+        return [float(v[0]) * w, float(v[1]) * h]
+    return None
+
+
+def valid(effect: str, params: dict, w: int, h: int) -> tuple[dict, list[str]]:
+    """The settings of `params` that the effect has, as {path: prop.set value}, and the keys that were dropped (not a setting of this
+    effect, or a value that does not fit it)."""
+    cat, out, dropped = catalogue().get(effect, {}), {}, []
+    for k, v in params.items():
+        val = prop_value(cat[k], v, w, h) if k in cat else None
+        if val is None:
+            dropped.append(k)
+        else:
+            out[k] = val
+    return out, dropped
 
 
 def cli() -> Path | None:
@@ -99,8 +303,9 @@ def _run(ops: list[tuple[str, dict]], out: Path) -> bool:
     return False
 
 
-def _name(ops: list[tuple[str, dict]], frames: int) -> str:
-    return "ec_" + hashlib.sha256(json.dumps([ops, frames], sort_keys=True).encode("utf-8")).hexdigest()[:16] + ".mov"
+def _name(ops: list[tuple[str, dict]], frames: int, salt: str = "") -> str:
+    """The cache name: a hash of what made the clip. salt covers an input file the ops only name by path."""
+    return "ec_" + hashlib.sha256(json.dumps([ops, frames, salt], sort_keys=True).encode("utf-8")).hexdigest()[:16] + ".mov"
 
 
 def text_ops(ev: ir.TextEvent, w: int, h: int, frames: int, text: str, point: bool, presets_: tuple[str, str]) -> list[tuple[str, dict]]:
@@ -124,6 +329,8 @@ def text_ops(ev: ir.TextEvent, w: int, h: int, frames: int, text: str, point: bo
         if side == "out":
             ops.append(("time.set", {"time": max(0, frames - native_frames(pid)) / FPS}))
         ops.append(("layer.applyTextPreset", {"preset": pid}) if presets()[pid]["kind"] == "animator" else ("anim.applyBuiltinPreset", {"preset": pid}))
+    if ev.behavior != "none":  # a loop over the whole event: it sets expressions on position, rotation, scale or opacity
+        ops.append(("anim.applyBuiltinPreset", {"preset": ev.behavior}))
     return ops
 
 
@@ -135,9 +342,64 @@ def text_clip(ev: ir.TextEvent, w: int, h: int, point: bool, text: str, out_dir:
     return out if _run(ops, out) else None
 
 
-def generator_clip(effect: str, frames: int, w: int, h: int, out_dir: Path) -> Path | None:
-    """A generated look (see GENERATORS) over black for `frames` frames; FilmCraft screens it over the shots."""
+def generator_clip(effect: str, frames: int, w: int, h: int, out_dir: Path, params: dict | None = None) -> Path | None:
+    """A generated look (see GENERATORS) over black for `frames` frames; FilmCraft screens it over the shots. `params` are template
+    settings of the effect (see valid)."""
     ops = [("comp.new", {"name": "Main", "width": w, "height": h, "frameRate": FPS, "duration": frames / FPS}),
            ("layer.newSolid", {"color": "#000000"}), ("effect.apply", {"effect": effect})]
+    ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in valid(effect, params or {}, w, h)[0].items()]
     out = out_dir / _name(ops, frames)
+    return out if _run(ops, out) else None
+
+
+def filter_clip(effect: str, src: Path, frames: int, w: int, h: int, out_dir: Path, params: dict | None = None) -> Path | None:
+    """`src` (the slots-only render of the filter's window, `frames` long) with a filter from FILTER_PARAMS applied, flattened
+    over black, as a clip of the same length; None when EffectCraft could not make it. FilmCraft places it over the slots."""
+    if effect not in FILTER_PARAMS or not src.exists():
+        return None
+    ops = [("comp.new", {"name": "Main", "width": w, "height": h, "frameRate": FPS, "duration": frames / FPS}),
+           ("file.import", {"paths": [str(src.resolve())], "addToComp": True}), ("effect.apply", {"effect": effect})]
+    ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v})
+            for k, v in {**FILTER_PARAMS[effect], **valid(effect, params or {}, w, h)[0]}.items()]  # the template's settings win over the measured ones
+    # Over black: film burn makes the shot transparent, and over the unfiltered slots that would show the shot again.
+    ops += [("layer.newSolid", {"color": "#000000"}), ("layer.arrange", {"to": "back"})]
+    st = src.stat()
+    out = out_dir / _name(ops, frames, f"{st.st_size}:{st.st_mtime_ns}")
+    return out if _run(ops, out) else None
+
+
+ROTO_BG_INSET = 12  # px from the frame edge for the background strokes
+ROTO_FG_RADIUS = 0.06  # foreground stroke radius as a share of the box's smaller side
+
+
+def roto_strokes(box: ir.Box, w: int, h: int) -> tuple[list[list[float]], list[list[float]]]:
+    """Foreground points inside the box (a cross through its middle) and background points on the frame's edge outside it, in pixels.
+    Background is empty when the box leaves no room for two edge points: Roto Brush then has nothing to tell the subject from."""
+    bx, by, bw, bh = box.x * w, box.y * h, box.w * w, box.h * h
+    cx, cy = bx + bw / 2, by + bh / 2
+    fg = [[cx, cy - 0.15 * bh], [cx, cy + 0.15 * bh], [cx - 0.15 * bw, cy], [cx + 0.15 * bw, cy]]
+    m = ROTO_BG_INSET
+    ring = [[m, m], [w / 2, m], [w - m, m], [m, h / 2], [w - m, h / 2], [m, h - m], [w / 2, h - m], [w - m, h - m]]
+    pad_x, pad_y = 0.06 * w, 0.06 * h
+    bg = [p for p in ring if not (bx - pad_x <= p[0] <= bx + bw + pad_x and by - pad_y <= p[1] <= by + bh + pad_y)]
+    return fg, bg if len(bg) >= 2 else []
+
+
+def roto_clip(src: Path, box: ir.Box, frames: int, w: int, h: int, out_dir: Path, engine: str = "classical") -> Path | None:
+    """`src` (the slot's shot, `frames` long) as RGBA with only the subject left: Roto Brush strokes from `box` on the first frame,
+    propagated over every frame. `engine` is a Roto Brush model id (classical needs no weights). None when EffectCraft could not
+    make it or the box leaves no background to tell the subject from. The matte is the layer's alpha."""
+    fg, bg = roto_strokes(box, w, h)
+    if not bg or not src.exists():
+        return None
+    r = max(4.0, min(box.w * w, box.h * h) * ROTO_FG_RADIUS)
+    ops = [("comp.new", {"name": "Main", "width": w, "height": h, "frameRate": FPS, "duration": frames / FPS}),
+           ("file.import", {"paths": [str(src.resolve())], "addToComp": True}),
+           ("roto.model.select", {"id": engine, "wait": True}),
+           ("roto.stroke", {"layer": "#1", "kind": "fg", "points": fg, "radius": r, "frame": 0}),
+           ("roto.stroke", {"layer": "#1", "kind": "bg", "points": bg, "radius": 12, "frame": 0}),
+           ("roto.span", {"layer": "#1", "start": 0, "end": frames - 1}),
+           ("roto.propagate", {"layer": "#1", "direction": "forward", "wait": True})]  # wait: without it the tracker runs in the background
+    st = src.stat()
+    out = out_dir / _name(ops, frames, f"{st.st_size}:{st.st_mtime_ns}")
     return out if _run(ops, out) else None

@@ -68,6 +68,57 @@ EffectType = Literal[
     "posterize_time", "ec.time.echo",
     # motion
     "camera_shake", "wiggle", "spin", "rotate_3d", "horizontal_flip", "vertical_flip",
+    # C4b: colour grade and correction. "lumetri" is FilmCraft's Color Grading; its params (exposure, look, ...) are in
+    # the `via: spec` rows of docs/capability.json and docs/model-prompt.md
+    "lumetri", "levels", "proc_amp", "gamma_correction", "asc_cdl", "channel_mix", "color_replace", "extract",
+    # C4b: sharpen, softer blur, generated and lit looks, shape
+    "sharpen", "unsharp_mask", "compound_blur", "color_emboss", "four_color_gradient", "gradient", "lens_flare",
+    "lighting_effects", "rounded_crop", "basic_3d",
+    # C4f: keying. An instruction for the user's shot, not a look: the colour to take out of it (params key_color / color, tolerance)
+    "ultra_key", "color_key",
+    # C4g: EffectCraft generators and particles, light or pattern drawn on black and screened over the shots (app/ec.py GENERATORS)
+    "ec.generate.checkerboard", "ec.generate.gradientramp", "ec.generate.fourcolor", "ec.generate.cellpattern", "ec.generate.fill",
+    "ec.generate.circle", "ec.generate.advancedlightning", "ec.generate.grid", "ec.generate.fractal", "ec.generate.radiowaves",
+    "ec.noise.turbulent", "ec.noise.fractal",
+    "ec.sim.caustics", "ec.sim.shatter", "ec.sim.waveworld", "ec.sim.ccsnowfall", "ec.sim.cchair", "ec.sim.ccrainfall",
+    # C5c: EffectCraft filters (they change the shot under them: drawn at export by app/export.py)
+    # blur
+    "ec.blur.cameralens", "ec.blur.camerashakedeblur", "ec.blur.compound", "ec.blur.cccross", "ec.blur.ccradialfast", "ec.blur.radial", "ec.blur.smart", "ec.blur.ccradial",
+    # color
+    "ec.color.blackwhite", "ec.color.broadcast", "ec.color.changetocolor", "ec.color.colorlink", "ec.color.colorstabilizer", "ec.color.colorama", "ec.color.equalize", "ec.color.cctoner", "ec.color.photofilter", "ec.color.tint", "ec.color.tritone",
+    # distort
+    "ec.distort.ccsmear", "ec.distort.displacementmap", "ec.distort.ccflomotion", "ec.distort.ccsplit2", "ec.distort.cclens", "ec.distort.magnify", "ec.distort.mirror", "ec.distort.ccblobbylize", "ec.distort.ccpageturn", "ec.distort.ripple", "ec.distort.cctiler", "ec.distort.ccsplit", "ec.distort.turbulentdisplace", "ec.distort.wavewarp",
+    # generate
+    "ec.generate.ellipse", "ec.generate.eyedropperfill", "ec.generate.cclightrays", "ec.generate.cclightburst", "ec.generate.scribble", "ec.generate.ccthreads",
+    # noise
+    "ec.noise.curlnoise",
+    # perspective
+    "ec.perspective.3dglasses", "ec.perspective.beveledges", "ec.perspective.cccylinder", "ec.perspective.ccenvironment", "ec.perspective.ccsphere", "ec.perspective.ccspotlight",
+    # sim
+    "ec.sim.ccballaction", "ec.sim.ccbubbles", "ec.sim.foam", "ec.sim.ccmrmercury", "ec.sim.ccparticlesystems2", "ec.sim.ccparticleworld", "ec.sim.particleplayground", "ec.sim.ccpixelpolly", "ec.sim.ccdrizzle",
+    # stylize
+    "ec.stylize.ccblockload", "ec.stylize.brushstrokes", "ec.stylize.cartoon", "ec.stylize.ccthreshold", "ec.stylize.coloremboss", "ec.stylize.emboss", "ec.stylize.findedges", "ec.stylize.cchextile", "ec.stylize.mosaic", "ec.stylize.ccmrsmoothie", "ec.stylize.ccplastic", "ec.stylize.ccthresholdrgb", "ec.stylize.strobe", "ec.stylize.threshold", "ec.stylize.ccvignette",
+    # time
+    "ec.time.pixelmotionblur", "ec.time.posterizetime", "ec.time.ccwidetime", "ec.time.timedifference", "ec.time.timedisplacement", "ec.time.timewarp",
+    # C5d: EffectCraft filters that draw with one setting changed (it is their default here)
+    # blur
+    "ec.blur.bilateral", "ec.blur.ccvector", "ec.blur.channel", "ec.blur.directional", "ec.blur.fastbox", "ec.blur.gaussian", "ec.blur.unsharp",
+    # color
+    "ec.color.brightnesscontrast", "ec.color.cccolorneutralizer", "ec.color.cccoloroffset", "ec.color.cckernel", "ec.color.changecolor", "ec.color.channelmixer", "ec.color.colorbalance", "ec.color.colorbalancehls", "ec.color.exposure", "ec.color.gammapedestalgain", "ec.color.huesaturation", "ec.color.leavecolor", "ec.color.levels", "ec.color.levelsic", "ec.color.lumetri", "ec.color.psarbitrarymap", "ec.color.shadowhighlight", "ec.color.videolimiter",
+    # distort
+    "ec.distort.bulge", "ec.distort.ccbender", "ec.distort.ccbendit", "ec.distort.ccgriddler", "ec.distort.ccpowerpin", "ec.distort.ccripplepulse", "ec.distort.ccslant", "ec.distort.opticscompensation", "ec.distort.polar", "ec.distort.transform", "ec.distort.twirl", "ec.distort.upscale", "ec.distort.warp",
+    # generate
+    "ec.generate.ccgluegun",
+    # noise
+    "ec.noise.median", "ec.noise.noise", "ec.noise.noisehls", "ec.noise.removegrain",
+    # paint
+    "ec.paint.paint",
+    # perspective
+    "ec.perspective.dropshadow", "ec.perspective.radialshadow",
+    # sim
+    "ec.sim.carddance", "ec.sim.ccscatterize",
+    # stylize
+    "ec.stylize.ccglass", "ec.stylize.scatter",
     "other",
 ]
 CameraMove = Literal["static", "zoom_in", "zoom_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "handheld",
@@ -92,6 +143,16 @@ ShotSize = Literal["extreme_close", "close", "medium", "wide", "extreme_wide", "
 Binding = Literal["keep", "swap", "drop"]
 Media = Literal["video", "photo", "other"]
 LayerKind = Literal["shape_mask", "cutout", "moving_layer", "other"]
+# C4c. FilmCraft's 27 blend modes in its own order (the list position is the engine's index; tests check it against the parameter
+# catalogue), and its 7 mask modes. A blend needs something below to blend with, so it is a field of overlays and layers, not slots.
+BlendMode = Literal[
+    "normal", "dissolve", "darken", "multiply", "color_burn", "linear_burn", "darker_color", "lighten", "screen", "color_dodge",
+    "linear_dodge", "lighter_color", "overlay", "soft_light", "hard_light", "vivid_light", "linear_light", "pin_light", "hard_mix",
+    "difference", "exclusion", "subtract", "divide", "hue", "saturation", "color", "luminosity",
+]
+MaskMode = Literal["add", "subtract", "intersect", "lighten", "darken", "difference", "none"]
+# C4e. FilmCraft's keyframe interpolations: how a key moves on to the next one.
+Interp = Literal["linear", "hold", "bezier", "auto_bezier", "continuous_bezier", "ease_in", "ease_out"]
 
 
 class F(BaseModel, Generic[T]):
@@ -128,6 +189,12 @@ class Box(BaseModel):  # normalised 0..1, origin top-left
     w: float
     h: float
 
+    @model_validator(mode="before")
+    @classmethod
+    def _from_list(cls, d: Any) -> Any:
+        """Accept [x, y, w, h], the form docs/model-prompt.md tells the model to write."""
+        return dict(zip("xywh", d)) if isinstance(d, (list, tuple)) and len(d) == 4 else d
+
 
 class Key(BaseModel):  # one keyframe of a moving thing
     frame: int
@@ -135,15 +202,18 @@ class Key(BaseModel):  # one keyframe of a moving thing
     scale: float = 1.0
     rotation: float = 0.0
     opacity: float = 1.0
+    ease: Interp = "linear"  # how it moves on to the next key; drawn for text and overlay keys, not for a slot's camera path
 
     @model_validator(mode="before")
     @classmethod
     def _from_list(cls, d: Any) -> Any:
-        """Accept the compact form [frame, x, y, w, h, scale?, rotation?, opacity?]."""
+        """Accept the compact form [frame, x, y, w, h, scale?, rotation?, opacity?, ease?]."""
         if not isinstance(d, (list, tuple)):
             return d
-        return dict(zip(("frame", "scale", "rotation", "opacity"), (d[0], *d[5:8])),
-                    box=dict(zip("xywh", d[1:5])))
+        out = dict(zip(("frame", "scale", "rotation", "opacity"), (d[0], *d[5:8])), box=dict(zip("xywh", d[1:5])))
+        if len(d) > 8:
+            out["ease"] = d[8]
+        return out
 
 
 class ShakeWindow(BaseModel):
@@ -167,11 +237,31 @@ class Tile(BaseModel):
     role: str = ""  # what the box shows ("main content", "satisfying loop"), from the video AI
 
 
+class Mask(BaseModel):
+    """A shape that cuts the thing it is on: inside it shows, or outside when inverted. All sizes are shares of the frame
+    (feather and expansion of its width; a negative expansion shrinks), so the same mask fits any frame size."""
+    shape: Literal["ellipse", "rect", "polygon"] = "ellipse"
+    box: Box | None = None  # ellipse and rect: where it is
+    points: list[tuple[float, float]] = Field(default_factory=list)  # polygon: corners, [x, y] each
+    mode: MaskMode = "add"
+    feather: float = 0.0
+    expansion: float = 0.0
+    opacity: float = 1.0
+    inverted: bool = False
+
+
 class Word(BaseModel):
     """One word of a text event: when it first shows or lights up (absolute frame), and its colour then."""
     i: int
     start: int
     fill: str | None = None
+
+
+class Cutout(BaseModel):
+    """The subject of this shot cut out of it (EffectCraft Roto Brush, drawn at export from the user's own shot) and put above the texts,
+    so words sit behind the subject. The model names the subject and where it is in the shot's first frame; it never writes a mask."""
+    subject: F[str] = Field(default_factory=lambda: F[str](value=""))  # "the dancer", a few words
+    box: Box  # where the subject is in the slot's first frame, shares of the frame
 
 
 class Slot(BaseModel):
@@ -194,7 +284,11 @@ class Slot(BaseModel):
     tiles: list[Tile] = Field(default_factory=list)  # per box of a multi-box layout; empty for single
     speed: list[tuple[float, float]] = Field(default_factory=lambda: [(0.0, 1.0)])  # (position 0..1, factor)
     reverse: bool = False
+    slow_motion: Literal["sampling", "blend", "flow"] = "sampling"  # C5d: how slowed footage fills the frames between: repeat (sampling), cross-fade (blend) or optical flow
+    fit: Literal["native", "fit"] = "native"  # C6a: a source of another size than the frame: drawn at its own size (native) or scaled to fit the frame (fit)
+    cutout: Cutout | None = None  # C6b
     freeze: list[tuple[int, int]] = Field(default_factory=list)  # frame ranges inside the slot that hold one frame
+    masks: list[Mask] = Field(default_factory=list)  # shapes the shot shows through; drawn on a single-shot slot, not on collage boxes
 
     @property
     def frames(self) -> int:
@@ -216,6 +310,7 @@ class Effect(BaseModel):
     end: int
     strength: float = 1.0
     params: dict = Field(default_factory=dict)
+    masks: list[Mask] = Field(default_factory=list)  # C6a: the effect shows only through these shapes
 
 
 class TextStyle(BaseModel):
@@ -228,7 +323,31 @@ class TextStyle(BaseModel):
     shadow: bool = False
     box: str | None = None  # background box colour, None when there is none
     align: Literal["left", "center", "right"] = "center"
-    bold: bool = True
+    bold: bool = True  # not drawn: the bundled font has one weight in use
+    # C4d. outline_w, box and shadow above are drawn too. 0 or empty on the fields below means "FilmCraft's own default".
+    gradient: list[str] = Field(default_factory=list)  # two colours, first to second along gradient_angle; empty is a solid fill
+    gradient_angle: float = 0.0  # degrees
+    shadow_color: str | None = None
+    shadow_distance: float = 0.0  # fraction of frame height
+    shadow_blur: float = 0.0  # fraction of frame height
+    caps: Literal["normal", "all", "small"] = "normal"
+    tracking: float = 0.0  # letter spacing in FilmCraft's unit, thousandths of the glyph height
+    leading: float = 0.0  # extra line spacing, fraction of frame height
+    underline: bool = False
+    # C5d: the rest of the text layer's settings that draw (a second outline, the box's opacity, size and corner, the shadow's opacity,
+    # a baseline shift, slanted and vertical text). Shares are of the frame height.
+    outline2: str | None = None  # a second, outer outline colour
+    outline2_w: float = 0.0
+    box_opacity: float = 1.0  # of the background box
+    box_size: float = 0.0  # padding around the text, 0 is FilmCraft's own
+    box_radius: float = 0.0  # corner radius of the box
+    shadow_opacity: float = 1.0
+    baseline_shift: float = 0.0  # up is positive
+    italic: bool = False
+    vertical: bool = False  # letters stacked top to bottom
+
+
+TextBehavior = Literal["none", "wiggleSoft", "shake", "floatUpDown", "sway", "orbit", "figureEight", "bouncingBall", "driftRight", "driftDiagonal", "pendulum", "wobble", "spinSlow", "spinFast", "pulse", "heartbeat", "breathe", "rubberBand", "jitterScale", "blink", "strobe"]  # EffectCraft's 22 looping motions (behaviors.json): they move or fade the text over its whole event
 
 
 class TextEvent(BaseModel):
@@ -246,6 +365,22 @@ class TextEvent(BaseModel):
     words: list[Word] = Field(default_factory=list)  # per-word reveal / highlight timing, when seen
     highlight: str | None = None  # colour a lit word turns
     perspective: dict | None = None  # {rx, ry} degrees of 3D tilt
+    behavior: TextBehavior = "none"  # C6d: a looping motion over the whole event
+
+
+class ShapeStyle(BaseModel):
+    """How a shape overlay looks (FilmCraft's graphic shape layer). Empty means the default: a white rectangle. Shares are of the frame height."""
+    form: Literal["rect", "ellipse", "polygon"] = "rect"
+    sides: int = 5  # polygon only
+    fill: str = "#FFFFFF"
+    gradient: list[str] = Field(default_factory=list)  # two colours, first to second along gradient_angle; empty is a solid fill
+    gradient_angle: float = 0.0
+    stroke: str | None = None  # outline colour
+    stroke_w: float = 0.0
+    shadow: bool = False
+    shadow_color: str | None = None
+    shadow_distance: float = 0.0
+    shadow_blur: float = 0.0
 
 
 class Overlay(BaseModel):
@@ -256,6 +391,9 @@ class Overlay(BaseModel):
     keys: list[Key] = Field(default_factory=list)
     description: F[str] = Field(default_factory=lambda: F[str](value=""))  # "red arrow sticker"
     binding: Binding = "swap"
+    blend: BlendMode = "normal"
+    masks: list[Mask] = Field(default_factory=list)
+    style: ShapeStyle | None = None  # only for kind "shape"
 
 
 class Layer(BaseModel):
@@ -268,6 +406,36 @@ class Layer(BaseModel):
     shape: str = ""  # circle, heart, person outline ...
     above_text: bool = False  # drawn over the text layer (a cutout in front of the words)
     bg: str | None = None  # shape mask: the flat colour around the shape
+    blend: BlendMode = "normal"
+    masks: list[Mask] = Field(default_factory=list)
+
+
+class Caption(BaseModel):
+    start: int
+    end: int
+    text: str  # lines split with 
+
+
+
+class CaptionStyle(BaseModel):
+    """FilmCraft's caption track style, set once per track (the style of every caption on it). Sizes are shares of the frame height."""
+    font: str = "Inter"
+    size: float = 0.05  # glyph height; FilmCraft's own default is 54 px of 1080
+    fill: str = "#FFFFFF"
+    box: str | None = None  # background box colour; None (the default) draws none, so the compact form can leave it out
+    box_opacity: float = 0.75
+    outline: str | None = None
+    outline_w: float = 0.0
+    align: Literal["left", "center", "right"] = "center"
+    anchor: Literal["top", "middle", "bottom"] = "bottom"
+    margin: float = 0.08  # from the anchored frame edge
+
+
+class CaptionTrack(BaseModel):
+    """Subtitle lines burned into the picture at export (FilmCraft caption track): the words read from the frames, timed like texts."""
+    id: str
+    captions: list[Caption] = Field(default_factory=list)
+    style: CaptionStyle = Field(default_factory=CaptionStyle)
 
 
 class Template(BaseModel):
@@ -281,6 +449,7 @@ class Template(BaseModel):
     texts: list[TextEvent] = Field(default_factory=list)
     overlays: list[Overlay] = Field(default_factory=list)
     layers: list[Layer] = Field(default_factory=list)
+    captions: list[CaptionTrack] = Field(default_factory=list)  # C6a
     narrative: dict = Field(default_factory=dict)  # hook, arc, payoff, cta as free text
     unsupported: list[str] = Field(default_factory=list)  # lines a reader could not represent, one reason each
     low_conf: list[str] = Field(default_factory=list)  # field paths that need a user confirm
@@ -318,7 +487,7 @@ def _off(ks: list[dict], i: int, j: int, m: int) -> float:
 def _simplify(ks: list[dict]) -> list[dict]:
     """Douglas-Peucker over time: keep the first and last key, and any key a straight line would miss."""
     ks = [k for n, k in enumerate(ks) if n == 0 or k != ks[n - 1]]
-    keep = {0, len(ks) - 1}
+    keep = {0, len(ks) - 1} | {n for n, k in enumerate(ks) if "ease" in k}  # a key with an easing says how the move leaves it: never dropped
     todo = [(0, len(ks) - 1)]
     while todo:
         i, j = todo.pop()
@@ -330,12 +499,13 @@ def _simplify(ks: list[dict]) -> list[dict]:
 
 
 def _pack(k: dict) -> list:
-    """[frame, x, y, w, h] plus scale, rotation, opacity up to the last one that is not the default."""
+    """[frame, x, y, w, h] plus scale, rotation, opacity up to the last one that is not the default; an easing goes last, after all three."""
     v = _vec(k)
     tail = v[4:]
-    while tail and tail[-1] == _KEY_DEFAULT[len(tail) - 1]:
+    ease = k.get("ease")
+    while tail and not ease and tail[-1] == _KEY_DEFAULT[len(tail) - 1]:
         tail.pop()
-    return [k["frame"], *v[:4], *tail]
+    return [k["frame"], *v[:4], *tail, *([ease] if ease else [])]
 
 
 _FREE = {"params", "raw", "narrative", "shake", "perspective"}  # free-form dicts: never read as an F
@@ -367,8 +537,19 @@ def _squeeze(o: Any, free: bool = False) -> Any:
     return o
 
 
+def _boxes(o: Any) -> Any:
+    """A box {"x", "y", "w", "h"} as [x, y, w, h], the form docs/model-prompt.md teaches (a key already holds its box flat)."""
+    if isinstance(o, list):
+        return [_boxes(x) for x in o]
+    if not isinstance(o, dict):
+        return o
+    if set(o) == {"x", "y", "w", "h"}:
+        return [o["x"], o["y"], o["w"], o["h"]]
+    return {k: x if k in _FREE else _boxes(x) for k, x in o.items()}
+
+
 def compact(t: Template) -> dict:
-    d = _squeeze(t.model_dump(mode="json", exclude_defaults=True))
+    d = _boxes(_squeeze(t.model_dump(mode="json", exclude_defaults=True)))
     # the app that made an unknown effect is one constant per file: say it once at the top
     raws = [e["type"]["raw"] for e in d.get("effects", [])
             if isinstance(e["type"], dict) and isinstance(e["type"].get("raw"), dict)]

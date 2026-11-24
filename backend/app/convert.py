@@ -10,8 +10,8 @@ same for every app reader. Sequence layout (bottom first):
   V2..   layers with a flat colour (solids) as colour mattes
   then   one graphic clip per text event (FilmCraft text layer, position and opacity keyed from the box path)
   top    preview.mp4, switched off: turn it on to compare with the original
-A part is drawn only when the converter has a writer for it (WRITERS) and docs/capability.json has not measured it as
-not rendering. Every other part stays a sequence marker, so nothing is hidden, and a row in the report. Written as the
+A part is drawn only when the converter has a writer for it (WRITERS) and the converter rows of docs/capability.json (`via`
+"converter"; the "raw" rows are what the engines draw that nothing here writes yet) have not measured it as not rendering. Every other part stays a sequence marker, so nothing is hidden, and a row in the report. Written as the
 schema-1 project shape (FilmCraft migrates it on open; filmcraft/docs/project-files.md)."""
 import colorsys
 import hashlib
@@ -31,11 +31,28 @@ ALIGN = {"left": 0, "center": 1, "right": 2}  # filmcraft_project::graphic::ALIG
 SAT, VAL = 0.65, 0.9  # asset colours: saturated enough to be far from a neighbour, not so bright they hide a white text
 GOLDEN = 0.6180339887498949  # hue step between assets: neighbours are 0.38 of the wheel apart, no repeat for a long run
 TRANSITIONS = [i for i in get_args(ir.TransitionType) if i not in ("cut", "other")]
+# The mask parts the converter writes, as capability.json rows (field "mask"): a shape, a mode, and the four settings.
+TEXT_STYLE_CASES = ["outline", "box", "gradient", "gradient_angle", "shadow", "shadow_color", "shadow_distance", "shadow_blur", "caps_all", "caps_small",
+                    "tracking", "leading", "underline", "outline2", "box_opacity", "box_size", "box_radius", "shadow_opacity", "baseline_shift", "italic",
+                    "vertical"]  # the text style parts the converter writes, as capability.json rows (field "text_style")
+SHAPE_STYLE_CASES = ["form=ellipse", "form=polygon", "sides", "fill", "gradient", "gradient_angle", "stroke", "shadow", "shadow_color", "shadow_distance"]
+CAPTION_CASES = ["caption_track", "caption_box", "caption_outline", "caption_anchor", "caption_align"]  # the caption parts the converter writes, as rows (field "caption")
+FONT_CASES = ["JetBrains Mono", "Noto Serif", "Arial", "Impact", "Calibri"]  # fonts that draw other than FilmCraft's fallback (Inter); the first two are bundled, the rest are Windows system fonts
+SLOW_MOTION = {"blend": "frameBlending", "flow": "opticalFlow"}  # ir.Slot.slow_motion -> FilmCraft's time_interpolation (this enum serialises in camelCase)
+MASK_CASES = ["shape=ellipse", "shape=rect", "shape=polygon", *(f"mode={m}" for m in get_args(ir.MaskMode)), "inverted", "feather", "expansion", "opacity",
+              "on_layer", "on_effect"]
 # (field, id) pairs the converter writes natively. Text fades are keyed in text_effect; the rest grow phase by phase.
 EFFECTS = [i for i in get_args(ir.EffectType) if i != "other" and not i.startswith("ec.")]
+# Effect ids added by C4, after the D1 sampler was written. The sampler deals one effect per 170 frames of a 900-frame reel, so it
+# cannot take them all; tools/synth_reels.py leaves these out until D1 widens it. Each C4 step adds its ids here.
+PROMOTED: set[str] = {"lumetri", "levels", "proc_amp", "gamma_correction", "asc_cdl", "channel_mix", "color_replace", "extract", "sharpen",
+                      "unsharp_mask", "compound_blur", "color_emboss", "four_color_gradient", "gradient", "lens_flare", "lighting_effects",
+                      "rounded_crop", "basic_3d", "ultra_key", "color_key", *ec.GENERATORS[3:]}  # the EffectCraft generators after the first three
 WRITERS: set[tuple[str, str]] = ({("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
                                  | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")} | {("tiles", "layout_boxes")}
-                                 | {("overlay", k) for k in ("shape", "frame", "progress_bar")})
+                                 | {("overlay", k) for k in ("shape", "frame", "progress_bar")}
+                                 | {("blend", m) for m in get_args(ir.BlendMode) if m != "normal"} | {("mask", k) for k in MASK_CASES}
+                                 | {("text_style", k) for k in TEXT_STYLE_CASES} | {("shape_style", k) for k in SHAPE_STYLE_CASES} | {("slow_motion", k) for k in SLOW_MOTION} | {("caption", k) for k in CAPTION_CASES} | {("fit", "fit")} | {("font", f) for f in FONT_CASES} | {("lut", "cube")} | {("cutout", "roto")} | {("text_behavior", b_) for b_ in get_args(ir.TextBehavior) if b_ != "none"} | {("key_ease", k) for k in get_args(ir.Interp)})
 # Transition parameters (filmcraft/crates/project/src/vtransition.rs): the choice lists and who has which parameter.
 DIR_OPTS = ["From North", "From East", "From South", "From West"]
 AXIS_OPTS = ["Horizontal", "Vertical"]
@@ -57,10 +74,13 @@ LOSS_NO_EFFECT_PARAM = "this effect has no such parameter, or the value is not u
 LOSS_BAD_SPEED = "speed factors must be positive and positions 0..1"
 LOSS_BAD_FREEZE = "freeze range outside the slot"
 LOSS_LABEL_ONLY = "a camera label with no path or shake to draw"
-LOSS_TILE_CAMERA = "camera inside a collage box needs a crop: not drawn yet"
+LOSS_TILE_ROTATION = "a camera rotation inside a collage box: a source crop cannot follow a rotated view"
 LOSS_SLOT_LEVEL = "motion set on a collage slot, not on its tiles"
-LOSS_MIXED = "a transition between a single shot and a collage is not drawn"
-LOSS_BLUR_FILL = "the blurred background of blur_fill is not drawn"
+LOSS_MIXED = "a single shot between two collages whose top boxes differ: only the first of its transitions is drawn"
+# blur_fill background: the gaussian_blur radius when the reader gives none. shortcut: VN's own radius (60) is passed through
+# as-is although its unit is unknown; compare a render with a real blur_fill frame to calibrate it.
+BLUR_FILL = 40.0
+FULL = ir.Box(x=0, y=0, w=1, h=1)
 LOSS_BOXES_SINGLE = "boxes on a single layout"
 LOSS_NO_BOXES = "a collage layout with no boxes"
 KEYED_FADES = {("in", "fadeIn"), ("out", "fadeOut")}  # the text animations text_effect draws itself
@@ -70,7 +90,7 @@ LOSS_PRESET_PATH = "a text animation preset on text that also moves along a path
 LOSS_PRESET_SIDE = "the preset is not an in (or out) animation"
 LOSS_PRESET_TIMING = "the preset runs for its own length, not the template's frame count"
 LOSS_NO_OVERLAY_KEYS = "an overlay with no box keys"
-LOSS_FILTER = "a filter: it needs the shot under it, which an overlay clip cannot read"
+LOSS_FILTER = "a filter: it needs the shot under it, so it is drawn when the project is exported (app/export.py), not in the editable project"
 LOSS_BAD_BOX = "a box is empty or outside the frame"
 LOSS_BAD_TILES = "the tiles do not match the boxes one to one"
 # What `strength` (0..1) moves, per effect: (param id, value at strength 0, value at strength 1). Strength 1 is the value
@@ -94,7 +114,8 @@ EFFECT_PRIMARY: dict[str, list[tuple[str, float, float]]] = {
 }
 # Effects that need the clip's own time (hold frames, spin over the clip): an adjustment layer composites one instant and
 # draws nothing for them, so they go on the slot clips, which are cut at the effect's edges.
-CLIP_EFFECTS = {"posterize_time", "spin"}
+CLIP_EFFECTS = {"posterize_time", "spin", "ultra_key", "color_key"}  # the keys read the shot's own pixels: an adjustment layer would key the composite
+INTRINSIC = 3  # every clip starts with motion, opacity and time_remap (Builder.motion); other effects follow them
 EFFECT_COLOUR = {"strobe": "color", "vignette": "color", "color_pass": "color", "edge_glow": "color", "glint": "color",
                  "volumetric_rays": "color", "light_leaks": "c1"}  # the parameter a template's "color" sets
 LOSS_NO_WRITER = "no writer: marker only"
@@ -119,12 +140,14 @@ def rgba(hexc: str | None, a: float = 1.0) -> list[float]:
 
 @lru_cache(maxsize=1)
 def capability() -> dict[tuple[str, str], dict]:
-    """docs/capability.json by (field, id); empty when the table is missing (then nothing counts as measured)."""
+    """The converter rows of docs/capability.json by (field, id); empty when the table is missing (then nothing counts as
+    measured). A raw row (measured on an edited project, not through this converter) is left out: it says nothing about a writer.
+    A row with no `via` (an older file) is a converter row."""
     try:
         rows = json.loads(CAPABILITY.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
-    return {(r["field"], r["id"]): r for r in rows}
+    return {(r["field"], r["id"]): r for r in rows if r.get("via", "converter") == "converter"}
 
 
 def drawn(field: str, id_: str) -> bool:
@@ -297,9 +320,142 @@ def camera_keys(t: ir.Template, s: ir.Slot, w: int, h: int, a: int, b: int) -> d
     return ks
 
 
+def grow(c: dict, before: int, after: int) -> None:
+    """Lengthen a clip by `before` frames at its start and `after` frames at its end, playing the same source: the start moves
+    back and the source position with it. A clip that plays backwards or holds a frame is left as it is (it would start or
+    stop one frame later than the transition, which is what it did before)."""
+    if c.get("reverse") or "frame_hold" in c:
+        return
+    back = round(tk(before) * c["speed"])
+    if before > 0 and c["source_in"] >= back:
+        c["start"], c["duration"], c["source_in"] = c["start"] - tk(before), c["duration"] + tk(before), c["source_in"] - back
+    if after > 0:
+        c["duration"] += tk(after)
+
+
+def crop_effect(left: float, top: float, right: float, bottom: float, keyed: dict[str, list[tuple[int, float]]] | None = None) -> dict:
+    """FilmCraft's `crop` effect: percent of the source cut from each edge. `keyed` gives {edge: [(frame from the clip start,
+    percent)]} for the edges that move. It runs on the source before the clip's motion places it (measured, docs/capability.json:
+    crop / order), and what it cuts away is transparent (crop / lower_track)."""
+    p = {k: P("Float", round(v, 4)) for k, v in (("left", left), ("top", top), ("right", right), ("bottom", bottom))}
+    p |= {"zoom": P("Bool", False), "feather": P("Float", 0.0)}
+    for edge, ks in (keyed or {}).items():
+        p[edge] = {"value": {"Float": round(ks[0][1], 4)}, "keyframes": [{"time": tk(f), "value": {"Float": round(v, 4)}, "interp": "Linear"} for f, v in ks]}
+    return {"effect": "crop", "enabled": True, "params": p}
+
+
+def box_view(sw: float, sh: float, box: ir.Box, w: int, h: int, zoom: float = 1.0, cx: float = 0.5, cy: float = 0.5,
+             shake: tuple[float, float] = (0.0, 0.0)) -> dict:
+    """A source of sw x sh pixels placed on a collage box of a w x h frame so that it covers the box. The shot is scaled
+    evenly until it fills the box (never squeezed) and the part that sticks out is cropped. At rest the visible window is
+    the box size divided by that scale, centred on the source. A camera then zooms the window (`zoom` >= 1) about (cx, cy),
+    shares of the resting window, and the window is kept inside the source. `shake` is a shift of the picture in frame
+    pixels: it moves the window past the source edge when it has to, so the box edges stay put and an edge of the box may
+    show a gap. Returns {scale: percent, x, y: the motion position in frame pixels, crop: (left, top, right, bottom)
+    percent of the source}. Motion scales about the source centre, so the position puts the window's centre on the box
+    centre."""
+    bw, bh = box.w * w, box.h * h
+    s0 = max(bw / sw, bh / sh)
+    s = s0 * max(zoom, 1.0)
+    rest_w, rest_h, ww, wh = bw / s0, bh / s0, bw / s, bh / s
+    left = min(max((sw - rest_w) / 2 + cx * rest_w - ww / 2, 0.0), max(sw - ww, 0.0)) - shake[0] / s
+    top = min(max((sh - rest_h) / 2 + cy * rest_h - wh / 2, 0.0), max(sh - wh, 0.0)) - shake[1] / s
+    crop = tuple(max(0.0, v) for v in (left / sw * 100, top / sh * 100, (sw - left - ww) / sw * 100, (sh - top - wh) / sh * 100))
+    return {"scale": s * 100, "crop": crop,
+            "x": (box.x + box.w / 2) * w - (left + ww / 2 - sw / 2) * s, "y": (box.y + box.h / 2) * h - (top + wh / 2 - sh / 2) * s}
+
+
+CROP_EDGES = ("left", "top", "right", "bottom")
+
+
+def keyed(kind: str, ks: list[tuple[int, object]]) -> dict:
+    """A FilmCraft parameter animated with linear keys: [(frame from the clip start, value)]."""
+    return {"value": {kind: ks[0][1]}, "keyframes": [{"time": tk(f), "value": {kind: v}, "interp": "Linear"} for f, v in ks]}
+
+
+def box_keys(t: ir.Template, s: ir.Slot, sw: float, sh: float, box: ir.Box, w: int, h: int, a: int, b: int) -> dict[str, list[tuple[int, object]]]:
+    """Keys for the piece of a tile covering absolute frames [a, b): {param: [(frame from the piece start, value)]} for
+    scale, position and the four crop edges, from the tile's camera path and shake. The window's size is not linear in the
+    zoom, so every frame is keyed when the view moves; a still tile keys its two ends. Rotation is not drawn (a source crop
+    cannot follow a rotated view)."""
+    moving = len({(k.box.x, k.box.y, k.box.w, k.box.h) for k in s.camera_path}) > 1 or any(shake_at(s, f) for f in range(a, b))
+    frames = range(a, b) if moving else sorted({a, b - 1} | {k.frame for k in s.camera_path if a <= k.frame < b})
+    out: dict[str, list[tuple[int, object]]] = {k: [] for k in ("scale", "position", *CROP_EDGES)}
+    for f in frames:
+        z, cx, cy, _ = view_at(s, f)
+        v = box_view(sw, sh, box, w, h, z, cx, cy, shake_offset(t.key, s, f, w))
+        out["scale"].append((f - a, round(v["scale"], 4)))
+        out["position"].append((f - a, {"x": v["x"], "y": v["y"]}))
+        for edge, pct in zip(CROP_EDGES, v["crop"]):
+            out[edge].append((f - a, pct))
+    return out
+
+
+# A parameter group that is off until its switch is on: writing any parameter whose id starts with one of these turns the switch on
+# (a template that says hsl_hue_shift means it to show). The Color Grading groups other than HSL are on by default.
+LUT_PARAMS = ("input_lut", "look_lut")  # Color Grading's two LUT settings (text parameters)
+EFFECT_SWITCHES: dict[str, dict[str, tuple[str, ...]]] = {"lumetri": {"hsl_on": ("hsl_",)}}
+
+
+@lru_cache(maxsize=1)
+def effect_catalogue() -> dict[str, dict[str, dict]]:
+    """FilmCraft's own settings per video effect, {effect id: {setting id: {type, min, max, default, options}}}, from the `via: spec`
+    rows of docs/capability.json (written by tools/engine_inventory.py --write-params; row id "<effect>.<setting>", the setting in
+    `spec`). Empty when the table is missing: then only the settings with their own handling (strength, amount, colour) are written."""
+    try:
+        rows = json.loads(CAPABILITY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out: dict[str, dict[str, dict]] = {}
+    for r in rows:
+        if r.get("via") == "spec" and r.get("engine", "fc") == "fc":  # the ec rows are ec.catalogue()'s
+            out.setdefault(r["id"].split(".", 1)[0], {})[r["spec"]["id"]] = r["spec"]
+    return out
+
+
+def share(v, lo: float = 0.0, hi: float = 1.0) -> float | None:
+    """A number clamped to lo..hi, or None for anything that is not one."""
+    return max(lo, min(hi, float(v))) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def coerce(info: dict, value, w: int = 0, h: int = 0) -> dict | None:
+    """A template value as the FilmCraft parameter `info` describes it, or None when it does not fit: a number is clamped to the
+    parameter's range, a choice is an option name or its index, a colour is "#RRGGBB", a point is [x, y] as shares of the frame
+    (w and h are the frame in pixels; no frame, no point), a wheel is [x, y] in -1..1, a curve is [[x, y], ...] in 0..1.
+    Text (a LUT path) has no template form, so it is None."""
+    kind = info.get("type")
+    if kind == "point" and w and h and isinstance(value, (list, tuple)) and len(value) == 2:
+        x, y = share(value[0], -1.0, 2.0), share(value[1], -1.0, 2.0)  # a little outside the frame is allowed (a centre, a start point)
+        return P("Vec2", {"x": x * w, "y": y * h}) if x is not None and y is not None else None
+    if kind == "wheel" and isinstance(value, (list, tuple)) and len(value) == 2:
+        x, y = share(value[0], -1.0, 1.0), share(value[1], -1.0, 1.0)
+        return P("Vec2", {"x": x, "y": y}) if x is not None and y is not None else None
+    if kind == "curve" and isinstance(value, (list, tuple)) and value and all(isinstance(q, (list, tuple)) and len(q) == 2 for q in value):
+        pts = [(share(q[0]), share(q[1])) for q in value]
+        return P("Curve", [[x, y] for x, y in sorted(pts)]) if all(x is not None and y is not None for x, y in pts) else None
+    if kind in ("float", "angle") and isinstance(value, (int, float)) and not isinstance(value, bool):
+        lo, hi = info.get("min"), info.get("max")
+        v = float(value)
+        v = max(lo, v) if lo is not None else v
+        return P("Float", min(hi, v) if hi is not None else v)
+    if kind == "bool" and isinstance(value, bool):
+        return P("Bool", value)
+    if kind == "choice":
+        opts = info.get("options", [])
+        if isinstance(value, str) and value in opts:
+            return P("Choice", opts.index(value))
+        if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < len(opts):
+            return P("Choice", value)
+    if kind == "color" and is_hex(value):
+        return P("Color", rgba(value))
+    return None
+
+
 def effect_params(e: ir.Effect, w: int, h: int) -> tuple[dict, list[str]]:
     """FilmCraft params of an effect: strength moves the primary parameters between their two ends, "amount" replaces the
-    strength-1 end of the first one, "color" sets the colour parameter. Anything else the template gives is dropped."""
+    strength-1 end of the first one, "color" sets the colour parameter, and any other key that is one of the effect's own
+    parameters (effect_catalogue) is written as given, coerced to its type and range, over what strength set. Anything
+    else the template gives is dropped."""
     ty, s = e.type.value, min(1.0, max(0.0, e.strength))
     prim = EFFECT_PRIMARY.get(ty, [])
     params: dict = {}
@@ -316,8 +472,13 @@ def effect_params(e: ir.Effect, w: int, h: int) -> tuple[dict, list[str]]:
             continue
         if k == "color" and ty in EFFECT_COLOUR and is_hex(v):
             params[EFFECT_COLOUR[ty]] = P("Color", rgba(v))
+        elif (val := coerce(effect_catalogue().get(ty, {}).get(k, {}), v, w, h)) is not None:
+            params[k] = val
         else:
             dropped.append(k)
+    for switch, prefixes in EFFECT_SWITCHES.get(ty, {}).items():
+        if switch not in params and any(k.startswith(prefixes) for k in params):
+            params[switch] = P("Bool", True)
     return params, dropped
 
 
@@ -372,6 +533,8 @@ class Builder:
         self.items: dict[str, dict] = {}
         self.bin_children: list = []
         self.video_tracks: list[dict] = []
+        self.caption_tracks: list[dict] = []
+        self.luts: list[dict] = []
         self.markers: list[dict] = []
         self.name = name
 
@@ -426,6 +589,37 @@ class Builder:
                                   "transitions": [], "locked": False, "sync_lock": True, "enabled": enabled, "muted": False,
                                   "solo": False, "channels": "Stereo", "volume_db": 0.0, "pan": 0.0})
 
+    def lut(self, path) -> str | None:
+        """Embed a .cube or .3dl file (at most 8 MiB, as FilmCraft takes it) as a project LUT and return its id, or None when it is no such file."""
+        p = Path(path) if isinstance(path, str) else None
+        if p is None or p.suffix.lower() not in (".cube", ".3dl") or not p.is_file() or p.stat().st_size > 8 << 20:
+            return None
+        for x in self.luts:
+            if x["source_path"] == str(p):
+                return x["id"]
+        self.luts.append({"id": f"lut{len(self.luts) + 1}", "name": p.stem, "source_path": str(p), "format": p.suffix.lower()[1:],
+                          "text": p.read_text(encoding="utf-8", errors="replace")})
+        return self.luts[-1]["id"]
+
+    def caption_track(self, tr: ir.CaptionTrack, n: int) -> list[str]:
+        """A FilmCraft caption track from the template's. Captions are sorted and made not to overlap (FilmCraft rejects overlaps) and are
+        clamped to the reel; returns what was dropped, one reason each."""
+        s, dropped, caps, at = tr.style, [], [], 0
+        for c in sorted(tr.captions, key=lambda c: c.start):
+            a, z = max(c.start, at, 0), min(c.end, n)
+            if not c.text.strip() or z <= a:
+                dropped.append(c.text[:30] or "(empty)")
+                continue
+            caps.append({"id": self.id(), "start": tk(a), "duration": tk(z) - tk(a), "text": c.text})
+            at = z
+        style = {"font": s.font, "size": round(s.size * 1080, 2), "color": [round(v * 255) for v in rgba(s.fill)[:3]] + [255],
+                 "background": bool(s.box), "background_color": [round(v * 255) for v in rgba(s.box)[:3]] + [round(s.box_opacity * 255)],
+                 "align": s.align.capitalize(), "anchor": s.anchor.capitalize(), "margin": s.margin,
+                 "outline": round(s.outline_w * 1080, 2) if s.outline else 0.0, "outline_color": [round(v * 255) for v in rgba(s.outline)[:3]] + [255]}
+        self.caption_tracks.append({"id": self.id(), "name": tr.id, "format": "Subtitle", "language": "en", "style": style, "enabled": True,
+                                    "locked": False, "sync_lock": True, "captions": caps, "vtt_blocks": []})
+        return dropped
+
     def marker(self, frame: int, end: int, name: str, comment: str) -> None:
         self.markers.append({"id": 800000 + len(self.markers), "start": tk(frame), "duration": max(0, tk(end) - tk(frame)),
                              "name": name[:60], "comment": comment[:2000], "kind": "Comment", "color": "Green"})
@@ -436,14 +630,61 @@ class Builder:
             "settings": {"width": self.w, "height": self.h, "frame_rate": {"num": FPS, "den": 1}, "par": [1, 1], "sample_rate": 48000,
                          "drop_frame": False, "preset": f"{self.w}x{self.h} {FPS}p", "audio_master": "Stereo", "preview_codec": "ProRes 422",
                          "max_bit_depth": False, "max_render_quality": False, "working_space": "Rec. 709"},
-            "video_tracks": self.video_tracks, "audio_tracks": [], "markers": sorted(self.markers, key=lambda m: m["start"]),
+            "video_tracks": self.video_tracks, "audio_tracks": [], "caption_tracks": self.caption_tracks, "markers": sorted(self.markers, key=lambda m: m["start"]),
             "mark_in": None, "mark_out": None, "work_area": None, "start_timecode": 0}}}
         return {"name": self.name, "settings": {"renderer": "FilmCraft GPU Acceleration (wgpu)", "video_display": "Timecode",
                                                 "audio_display_samples": True, "default_still_duration": 1270080000000,
                                                 "default_transition_duration_frames": 24, "default_audio_transition_duration": TICKS},
                 "root": {"id": 0, "name": self.name, "children": [{"Bin": {"id": 1, "name": "Placeholders and media", "children": self.bin_children}},
                                                                   {"Item": seq}]},
-                "items": self.items, "next_id": self.id() + 1, "version": 1}
+                "items": self.items, "luts": self.luts, "next_id": self.id() + 1, "version": 1}
+
+
+KAPPA = 0.5522847498307934  # tangent length of a cubic Bezier quarter circle, as filmcraft_project::mask::KAPPA
+MASK_MODES = {m: m.capitalize() for m in get_args(ir.MaskMode)}  # FilmCraft's own spelling: "add" -> "Add"
+BLEND_INDEX = {m: i for i, m in enumerate(get_args(ir.BlendMode))}  # the list position is FilmCraft's Choice index (tests check it)
+LOSS_CUTOUT_NO_CLIP = "a cutout: it needs the user's shot, so it is drawn when the project is exported (app/export.py), not in the editable project"
+LOSS_CUTOUT_FAILED = "a cutout that Roto Brush could not make (EffectCraft missing, no background to tell the subject from, or a failed run)"
+LOSS_CAPTION = "a caption with no words or no frames inside the reel"
+LOSS_BAD_MASK = "a mask with no box (ellipse, rect) or fewer than three points (polygon)"
+LOSS_MASK_COLLAGE = "a mask on a collage slot: only a single-shot slot is masked"
+
+
+def mask_path(m: ir.Mask, w: int, h: int) -> dict | None:
+    """A FilmCraft mask path (filmcraft_project::mask::MaskPath) in clip pixels, or None when the mask has no usable shape."""
+    if m.shape == "polygon":
+        if len(m.points) < 3:
+            return None
+        return {"vertices": [{"p": {"x": x * w, "y": y * h}} for x, y in m.points], "closed": True}
+    if m.box is None or m.box.w <= 0 or m.box.h <= 0:
+        return None
+    x0, y0, x1, y1 = m.box.x * w, m.box.y * h, (m.box.x + m.box.w) * w, (m.box.y + m.box.h) * h
+    if m.shape == "rect":
+        return {"vertices": [{"p": {"x": x, "y": y}} for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], "closed": True}
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2  # top, right, bottom, left, each with mirrored tangents
+    return {"vertices": [{"p": {"x": px, "y": py}, "t_in": {"x": -tx, "y": -ty}, "t_out": {"x": tx, "y": ty}}
+                         for (px, py), (tx, ty) in (((cx, cy - ry), (rx * KAPPA, 0.0)), ((cx + rx, cy), (0.0, ry * KAPPA)),
+                                                    ((cx, cy + ry), (-rx * KAPPA, 0.0)), ((cx - rx, cy), (0.0, -ry * KAPPA)))], "closed": True}
+
+
+def mask_effect(m: ir.Mask, w: int, h: int) -> dict | None:
+    path = mask_path(m, w, h)
+    if path is None:
+        return None
+    return {"name": "mask", "path": {"value": {"Path": path}}, "feather": P("Float", m.feather * w), "opacity": P("Float", round(m.opacity * 100, 2)),
+            "expansion": P("Float", m.expansion * w), "inverted": m.inverted, "mode": MASK_MODES[m.mode], "track_method": "Position"}
+
+
+def finish(c: dict, blend: str, masks: list[ir.Mask], w: int, h: int) -> list[ir.Mask]:
+    """Put a blend mode and masks on a clip's Opacity effect (its second effect, see Builder.motion); returns the masks that
+    have no usable shape."""
+    fx = c["effects"][1]
+    if blend != "normal":
+        fx["params"]["blend"] = P("Choice", BLEND_INDEX[blend])
+    made = [(m, mask_effect(m, w, h)) for m in masks]
+    if any(e for _, e in made):
+        fx["masks"] = [e for _, e in made if e]
+    return [m for m, e in made if e is None]
 
 
 def text_layout(t: ir.TextEvent, w: int, h: int) -> tuple[str, bool]:
@@ -471,20 +712,101 @@ def overlay_shape(o: ir.Overlay, w: int, h: int) -> dict:
               "stroke_width": P("Float", max(2.0, 0.004 * h) if kind == "frame" else 0.0), "stroke_type": P("Choice", 2),
               "position": P("Vec2", pos(k0)), "opacity": P("Float", round(k0.opacity * 100, 2)), "rotation": P("Float", k0.rotation)}
 
-    def keyed(name: str, kind_: str, frames_values: list[tuple[int, object]]) -> None:
-        params[name]["keyframes"] = [{"time": tk(f), "value": {kind_: v}, "interp": "Linear"} for f, v in frames_values]
+    def keyed(name: str, kind_: str, frames_values: list[tuple[int, object]], eases: list[str] | None = None) -> None:
+        params[name]["keyframes"] = [{"time": tk(f), "value": {kind_: v}, "interp": eases[i] if eases else "Linear"} for i, (f, v) in enumerate(frames_values)]
     d = o.end - o.start
     if len(ks) > 1:
         rel = [(k.frame - o.start, k) for k in ks]
-        keyed("size", "Vec2", [(f, size(k)) for f, k in rel])
-        keyed("position", "Vec2", [(f, pos(k)) for f, k in rel])
-        keyed("opacity", "Float", [(f, round(k.opacity * 100, 2)) for f, k in rel])
-        keyed("rotation", "Float", [(f, k.rotation) for f, k in rel])
+        eases = [INTERP[k.ease] for _, k in rel]  # the segment leaving each key
+        keyed("size", "Vec2", [(f, size(k)) for f, k in rel], eases)
+        keyed("position", "Vec2", [(f, pos(k)) for f, k in rel], eases)
+        keyed("opacity", "Float", [(f, round(k.opacity * 100, 2)) for f, k in rel], eases)
+        keyed("rotation", "Float", [(f, k.rotation) for f, k in rel], eases)
     elif kind == "progress_bar" and d > 0:
         full, left = size(k0)["x"], k0.box.x * w
         keyed("size", "Vec2", [(0, {"x": 0.0, "y": size(k0)["y"]}), (d, size(k0))])
         keyed("position", "Vec2", [(0, {"x": left, "y": pos(k0)["y"]}), (d, pos(k0))])
+    if o.style and kind == "shape":
+        params |= shape_style_params(o.style, h)
     return {"effect": "graphic_shape", "enabled": True, "params": params}
+
+
+SHAPE_FORM = {"rect": 0, "ellipse": 1, "polygon": 2}  # filmcraft_project::graphic shape options: the sides setting needs Polygon
+
+
+def shape_style_params(s: ir.ShapeStyle, h: int) -> dict:
+    """The graphic shape parameters a shape style asks for: form and sides, fill or gradient, stroke and shadow."""
+    p: dict = {"shape": P("Choice", SHAPE_FORM[s.form]), "fill_color": P("Color", rgba(s.fill))}
+    if s.form == "polygon":
+        p["sides"] = P("Float", float(max(3, s.sides)))
+    if len(s.gradient) == 2:
+        p |= {"fill_kind": P("Choice", 1), "gradient_start": P("Color", rgba(s.gradient[0])), "gradient_end": P("Color", rgba(s.gradient[1])),
+              "gradient_angle": P("Float", s.gradient_angle)}
+    if s.stroke and s.stroke_w > 0:
+        p |= {"stroke": P("Bool", True), "stroke_color": P("Color", rgba(s.stroke)), "stroke_width": P("Float", s.stroke_w * h)}
+    if s.shadow:
+        p["shadow"] = P("Bool", True)
+        if s.shadow_color:
+            p["shadow_color"] = P("Color", rgba(s.shadow_color))
+        if s.shadow_distance > 0:
+            p["shadow_distance"] = P("Float", s.shadow_distance * h)
+        if s.shadow_blur > 0:
+            p["shadow_blur"] = P("Float", s.shadow_blur * h)
+    return p
+
+
+INTERP = {"linear": "Linear", "hold": "Hold", "bezier": "Bezier", "auto_bezier": "AutoBezier", "continuous_bezier": "ContinuousBezier",
+          "ease_in": "EaseIn", "ease_out": "EaseOut"}  # ir.Interp -> filmcraft_project::keyframe::Interpolation: the segment leaving the key
+LOSS_EASE_CAMERA = "an easing on a camera path: the path is sampled frame by frame and drawn linearly between samples"
+CAPS = {"normal": 0, "all": 1, "small": 2}  # filmcraft_project::graphic caps options
+LOSS_STYLE_PRESET = "a text style beyond fill, font and size, on text drawn by an EffectCraft animation preset"
+# What a lost text_style row sends back to default in the rendered label (the fields style_params writes beyond fill, font, size, align)
+STYLE_RESET = {"outline_w": 0.0, "box": None, "gradient": [], "gradient_angle": 0.0, "shadow_color": None, "shadow_distance": 0.0,
+               "shadow_blur": 0.0, "caps": "normal", "tracking": 0.0, "leading": 0.0, "underline": False, "outline2_w": 0.0, "box_opacity": 1.0,
+               "box_size": 0.0, "box_radius": 0.0, "shadow_opacity": 1.0, "baseline_shift": 0.0, "italic": False, "vertical": False}
+
+
+def style_params(s: ir.TextStyle, h: int) -> dict:
+    """The FilmCraft text-layer parameters a text style asks for beyond fill, font, size and align: stroke, background box,
+    gradient, shadow details, caps, tracking, leading and underline. Sizes are shares of the frame height, written in pixels."""
+    p: dict = {}
+    if s.outline and s.outline_w > 0:
+        p |= {"stroke": P("Bool", True), "stroke_color": P("Color", rgba(s.outline)), "stroke_width": P("Float", s.outline_w * h)}
+    if s.box:
+        p |= {"background": P("Bool", True), "background_color": P("Color", rgba(s.box)), "background_opacity": P("Float", round(s.box_opacity * 100, 2))}
+        if s.box_size > 0:
+            p["background_size"] = P("Float", s.box_size * h)
+        if s.box_radius > 0:
+            p["background_radius"] = P("Float", s.box_radius * h)
+    if s.outline2 and s.outline2_w > 0:
+        p |= {"stroke2": P("Bool", True), "stroke2_color": P("Color", rgba(s.outline2)), "stroke2_width": P("Float", s.outline2_w * h)}
+    if s.baseline_shift:
+        p["baseline_shift"] = P("Float", s.baseline_shift * h)
+    if s.italic:
+        p["faux_italic"] = P("Bool", True)
+    if s.vertical:
+        p["vertical"] = P("Bool", True)
+    if len(s.gradient) == 2:
+        p |= {"fill_kind": P("Choice", 1), "gradient_start": P("Color", rgba(s.gradient[0])), "gradient_end": P("Color", rgba(s.gradient[1])),
+              "gradient_angle": P("Float", s.gradient_angle)}
+    if s.shadow:
+        if s.shadow_color:
+            p["shadow_color"] = P("Color", rgba(s.shadow_color))
+        if s.shadow_distance > 0:
+            p["shadow_distance"] = P("Float", s.shadow_distance * h)
+        if s.shadow_blur > 0:
+            p["shadow_blur"] = P("Float", s.shadow_blur * h)
+        if s.shadow_opacity != 1.0:
+            p["shadow_opacity"] = P("Float", round(s.shadow_opacity * 100, 2))
+    if s.caps != "normal":
+        p["caps"] = P("Choice", CAPS[s.caps])
+    if s.tracking:
+        p["tracking"] = P("Float", s.tracking)
+    if s.leading:
+        p["leading"] = P("Float", s.leading * h)
+    if s.underline:
+        p["underline"] = P("Bool", True)
+    return p
 
 
 def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
@@ -505,12 +827,12 @@ def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
               "box_width": P("Float", rest.w * w * 1.06 if paragraph else 0.0),
               "align": P("Choice", ALIGN.get(t.style.align, 1)), "fill_color": P("Color", rgba(t.style.fill)),
               "shadow": P("Bool", t.style.shadow), "anchor": P("Vec2", {"x": 0.0, "y": 0.0}),
-              "position": P("Vec2", origin(rest))}
+              "position": P("Vec2", origin(rest))} | style_params(t.style, h)
     path = t.keys[1:] if len(t.keys) > 1 else []
     if path:  # keyframe times are relative to the clip start (source_in 0, speed 1)
         params["position"]["keyframes"] = [{"time": tk(k.frame - t.start), "value": {"Vec2": origin(k.box)},
-                                            "interp": "Linear"} for k in path if t.start <= k.frame <= t.end]
-        params["opacity"] = {"value": {"Float": 100.0}, "keyframes": [{"time": tk(k.frame - t.start), "value": {"Float": round(k.opacity * 100, 2)}, "interp": "Linear"}
+                                            "interp": INTERP[k.ease]} for k in path if t.start <= k.frame <= t.end]
+        params["opacity"] = {"value": {"Float": 100.0}, "keyframes": [{"time": tk(k.frame - t.start), "value": {"Float": round(k.opacity * 100, 2)}, "interp": INTERP[k.ease]}
                                                                      for k in path if t.start <= k.frame <= t.end]}
     elif "fadeIn" == t.anim_in.value or "fadeOut" == t.anim_out.value:  # no path: key the named fades
         d, ks = t.end - t.start, []
@@ -530,12 +852,14 @@ def ec_drawn(field: str, id_: str) -> bool:
 
 
 def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None = None,
-               fill: Path | None = None, effectcraft: Path | None = None) -> tuple[dict, list[dict]]:
+               fill: Path | list[Path] | None = None, effectcraft: Path | None = None, filters: dict[str, Path] | None = None) -> tuple[dict, list[dict]]:
     """The .fcproj dict and the loss report. slots_only switches every track but the slots off (a clean render of the
-    slots alone). fill is one moving clip used under every slot instead of the colour canvases (training data: speed and
+    slots alone). fill is one moving clip (or a list, asset n takes clip n modulo the list) used under every slot instead of the colour canvases (training data: speed and
     camera are invisible on a flat colour); it is an input only, FilmCraft still draws the output. effectcraft is a folder
     for the clips EffectCraft renders (text animation presets, generated looks); without it those parts are report rows.
-    A report row is
+    filters maps an effect id to the clip app/export.py made for that ec.* filter (the slots over its window with the filter
+    applied); None means no export was tried, so the filters stay report rows that say they are drawn at export, and a
+    filter missing from a dict was tried and failed. A report row is
     {kind, id, value, start, end, reason}; id and kind are what rendered_label reads."""
     src = t.narrative.get("source", {})
     w, h = int(src.get("width") or 1080), int(src.get("height") or 1920)
@@ -550,33 +874,67 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
     slot_at = {x.id: i for i, x in enumerate(t.slots)}
     # a slot is drawn as a collage when its boxes are usable; otherwise as one shot
     collage = [any(f == "tiles" for f, _ in slot_fields(x)) and tiles_problem(x) is None and drawn("tiles", "layout_boxes") for x in t.slots]
+    # A transition joins two clips on one track. Between a single shot and a collage the shot is hosted on the collage's top
+    # box track, so that track holds both clips and the boxes below show through the transparent part of the collage side.
+    host: dict[int, int] = {}  # single slot -> the box track its clips sit on
+    lifted: set[str] = set()  # after_slot of the transitions drawn that way
+    for tr in t.transitions:
+        win = window(t, tr)
+        if tr.type.value != "cut" and win and drawn("transition", tr.type.value) and tr.after_slot in slot_at:
+            i = slot_at[tr.after_slot]
+            if collage[i] != collage[i + 1]:
+                single, coll = (i + 1, i) if collage[i] else (i, i + 1)
+                top = max(x.box for x in tiles_of(t.slots[coll]))
+                if host.setdefault(single, top) == top:  # a shot between two collages with other top boxes keeps only its first
+                    lifted.add(tr.after_slot)
     # a slot whose shot comes in through a transition needs frames before its cut, and its outgoing shot frames after its end
     handle, tail = [0] * len(t.slots), [0] * len(t.slots)
     for tr in t.transitions:
         win = window(t, tr)
         if tr.type.value != "cut" and win and drawn("transition", tr.type.value) and tr.after_slot in slot_at:
             i = slot_at[tr.after_slot]
-            if collage[i] == collage[i + 1]:
+            if collage[i] == collage[i + 1] or tr.after_slot in lifted:
                 handle[i + 1] = max(handle[i + 1], t.slots[i].end - win[0])
                 tail[i] = max(tail[i], win[1] - t.slots[i].end)
+    for s in t.slots:  # a camera path is sampled frame by frame, so an easing on its keys is not drawn
+        if any(k.ease != "linear" for k in s.camera_path):
+            lose("key_ease", s.id, "camera_path", s.start, s.end, LOSS_EASE_CAMERA)
+        for tile in s.tiles:
+            if any(k.ease != "linear" for k in tile.camera_path):
+                lose("key_ease", f"{s.id}:{tile.box}", "camera_path", s.start, s.end, LOSS_EASE_CAMERA)
+    for s in t.slots:  # a mask that cannot be drawn is a report row, once per mask
+        for i, m in enumerate(s.masks):
+            if collage[slot_at[s.id]]:
+                lose("mask", f"{s.id}:{i}", m.shape, s.start, s.end, LOSS_MASK_COLLAGE)
+            elif mask_effect(m, w, h) is None:
+                lose("mask", f"{s.id}:{i}", m.shape, s.start, s.end, LOSS_BAD_MASK)
     # effects that can be placed: their window and params (the loop below reports the others)
     placed: dict[str, tuple[tuple[int, int], dict, list[str]]] = {}
     for e in t.effects:
         win = effect_window(t, e)
         if drawn("effect", e.type.value) and win:
-            placed[e.id] = (win, *effect_params(e, w, h))
+            prm, lost = effect_params(e, w, h)
+            for k in LUT_PARAMS:  # a LUT is a file the user names: embed its text in the project, refer to it as lib:<id>
+                if k in lost and (lid := b.lut(e.params.get(k))):
+                    prm[k], lost = P("Text", f"lib:{lid}"), [x for x in lost if x != k]
+            placed[e.id] = (win, prm, lost)
     # V1: slot clips, one seeded colour per asset; a slot with speed changes or freezes is several clips
-    fill_item = None
-    if fill and (info := probe(fill)):
-        fill_item = b.media_item(fill.name, {"File": {"path": str(fill.resolve())}}, info)
+    fill_items: list[int] = []
     need: dict[int, float] = {}  # source frames each canvas must last, so none runs out before its clips do
+    size: dict[int, tuple[int, int]] = {}  # source pixels of each canvas: a collage box covers itself from this
+    for f in [fill] if isinstance(fill, Path) else fill or []:
+        if info := probe(f):
+            item = b.media_item(f.name, {"File": {"path": str(f.resolve())}}, info)
+            size[item] = (info["video"]["width"], info["video"]["height"])
+            fill_items.append(item)
     ids = assets(t)
 
     def canvas(name: str, asset: int) -> int:
-        if fill_item:
-            return fill_item
+        if fill_items:
+            return fill_items[asset % len(fill_items)]
         item = b.matte(name, [*asset_colour(t.key, asset), 1.0], tk(n))
         need[item] = 0
+        size[item] = (w, h)
         return item
 
     def place(item: int, sl: ir.Slot, base: float, use: set[str], name: str, media: str, geom: ir.Box | None, hi: int) -> tuple[list[dict], float]:
@@ -588,17 +946,38 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         for pc in pieces:
             c = b.clip(item, f"{name} ({media})", sl.start + pc["a"], sl.start + pc["b"])
             c["speed"], c["source_in"] = pc["speed"], tk(pc["src"])
+            if geom is None and getattr(sl, "fit", "native") == "fit":
+                c["scale_to_frame"] = True  # FilmCraft letterbox-fits a source of another size into the frame; at the frame's size it changes nothing
+            if pc["speed"] < 1.0 and getattr(sl, "slow_motion", "sampling") in SLOW_MOTION:
+                c["time_interpolation"] = SLOW_MOTION[sl.slow_motion]
+            if sl.masks and geom is None:  # a collage box is not masked (reported below)
+                finish(c, "normal", sl.masks, w, h)
             if pc["reverse"]:
                 c["reverse"] = True
             if pc["hold"] is not None:
                 c["frame_hold"] = tk(pc["hold"])
             for e, win, params in on_clip:
                 if win[0] <= sl.start + pc["a"] and sl.start + pc["b"] <= win[1]:
-                    c["effects"].append({"effect": e.type.value, "enabled": True, "params": params})
-            if geom:  # the canvas squeezed onto its box: position at the box centre, width and height from the box
+                    fx_c = {"effect": e.type.value, "enabled": True, "params": params}
+                    if made := [m for m in (mask_effect(m, w, h) for m in e.masks) if m]:
+                        fx_c["masks"] = made
+                    c["effects"].append(fx_c)
+            if geom:  # the canvas covers its box: even scale, the overhang cropped, the window centred on the box
+                sw, sh = size[item]
                 prm = c["effects"][0]["params"]
-                prm["position"] = P("Vec2", {"x": (geom.x + geom.w / 2) * w, "y": (geom.y + geom.h / 2) * h})
-                prm["uniform_scale"], prm["scale"], prm["scale_width"] = P("Bool", False), P("Float", geom.h * 100), P("Float", geom.w * 100)
+                prm["anchor"] = P("Vec2", {"x": sw / 2, "y": sh / 2})  # in source pixels: the scale turns about the source centre
+                if "camera" in use:  # the window zooms, pans and shakes: scale, position and the crop edges are keyed
+                    keys = box_keys(t, sl, sw, sh, geom, w, h, sl.start + pc["a"], sl.start + pc["b"])
+                    prm["scale"], prm["position"] = keyed("Float", keys["scale"]), keyed("Vec2", keys["position"])
+                    moving = {e: keys[e] for e in CROP_EDGES if len({v for _, v in keys[e]}) > 1}
+                    crop = crop_effect(*(keys[e][0][1] for e in CROP_EDGES), keyed=moving)
+                    still = not moving and all(keys[e][0][1] <= 1e-6 for e in CROP_EDGES)
+                else:
+                    v = box_view(sw, sh, geom, w, h)
+                    prm["position"], prm["scale"] = P("Vec2", {"x": v["x"], "y": v["y"]}), P("Float", round(v["scale"], 4))
+                    crop, still = crop_effect(*v["crop"]), all(x <= 1e-6 for x in v["crop"])
+                if not still:
+                    c["effects"].insert(INTRINSIC, crop)  # before the clip effects: crop runs first
             elif "camera" in use:
                 for name_, keys in camera_keys(t, sl, w, h, sl.start + pc["a"], sl.start + pc["b"]).items():
                     c["effects"][0]["params"][name_] = {"value": keys[0]["value"], "keyframes": keys}
@@ -632,20 +1011,21 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             use = use_of(s, s.id)
             item = canvas(f"{s.id} placeholder", ids[i][0])
             cl, _ = place(item, s, handle[i], use, s.id, s.media.value, None, tail[i])
-            slot_clips.append(cl)
+            if i in host:  # a transition with a collage: this shot sits on that collage's top box track
+                slot_clips.append([])
+                tile_clips[i, host[i]] = cl
+            else:
+                slot_clips.append(cl)
             continue
         slot_clips.append([])
-        if s.layout.value == "blur_fill":
-            lose("layout", s.id, "blur_fill", s.start, s.end, LOSS_BLUR_FILL)
         for f, fid in slot_fields(s):  # motion belongs on the tiles of a collage
             if f != "tiles":
                 lose(f, s.id, fid, s.start, s.end, LOSS_SLOT_LEVEL)
         for tile in tiles_of(s):
             j, ts = tile.box, tile_slot(s, tile)
-            for f, fid in slot_fields(ts):
-                if f in ("camera", "camera_label"):
-                    lose(f, ts.id, fid, s.start, s.end, LOSS_TILE_CAMERA)
-            use = use_of(ts, ts.id, skip=("camera", "camera_label"))
+            use = use_of(ts, ts.id)
+            if "camera" in use and any(k.rotation for k in ts.camera_path):
+                lose("camera_rotation", ts.id, "rotation", s.start, s.end, LOSS_TILE_ROTATION)
             if tile.continues and j in carried and carried[j][2] == i - 1:
                 item, base = carried[j][0], carried[j][1]  # the same clip plays on, no cut in this box
             else:
@@ -653,6 +1033,12 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             cl, end = place(item, ts, base, use, f"{s.id} box {j}", s.media.value, s.layout_boxes[j], tail[i])
             if item in need:
                 need[item] = max(need[item], end + tail[i] + 1)
+            if s.layout.value == "blur_fill" and not slot_clips[i]:  # the first box's shot again, filling and blurred, on V1 below it
+                blur = s.layout.raw.get("blur") if isinstance(s.layout.raw, dict) else None
+                radius = float(blur) if isinstance(blur, (int, float)) and not isinstance(blur, bool) and blur > 0 else BLUR_FILL
+                slot_clips[i], _ = place(item, ts, base, use - {"camera"}, f"{s.id} blur", s.media.value, FULL, tail[i])
+                for c in slot_clips[i]:
+                    c["effects"].append({"effect": "gaussian_blur", "enabled": True, "params": {"blurriness": P("Float", radius)}})
             carried[j] = (item, end, i)
             tile_clips[i, j] = cl
     b.track("Slots", [c for cl in slot_clips for c in cl])
@@ -673,6 +1059,8 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             m = b.matte(f"{L.id} {name}", rgba(L.bg), tk(n))
             c = b.clip(m, L.id, L.start, L.end)
             c["effects"][1]["params"]["opacity"] = P("Float", round(k.opacity * 100, 2))
+            for m in finish(c, L.blend, L.masks, w, h):
+                lose("mask", f"{L.id}:{L.masks.index(m)}", m.shape, L.start, L.end, LOSS_BAD_MASK)
             b.track(f"Layer {L.id}", [c], enabled=not slots_only)
         elif how == "rect":  # a smaller shape: a rectangle on its measured bounding box (rotation kept out)
             g = b.graphic()
@@ -683,31 +1071,53 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
                 "stroke_width": P("Float", float(raw.get("stroke_px") or 0)), "stroke_type": P("Choice", 2),
                 "position": P("Vec2", {"x": (k.box.x + k.box.w / 2) * w, "y": (k.box.y + k.box.h / 2) * h}),
                 "opacity": P("Float", round(k.opacity * 100, 2)), "rotation": P("Float", k.rotation)}}
-            b.track(f"Layer {L.id}", [b.clip(g, f"{L.id} {name}", L.start, L.end, [shape])], enabled=not slots_only)
+            lc = b.clip(g, f"{L.id} {name}", L.start, L.end, [shape])
+            for m in finish(lc, L.blend, L.masks, w, h):
+                lose("mask", f"{L.id}:{L.masks.index(m)}", m.shape, L.start, L.end, LOSS_BAD_MASK)
+            b.track(f"Layer {L.id}", [lc], enabled=not slots_only)
         else:
             b.marker(L.start, L.end, f"layer {L.id}", json.dumps(L.kind.raw, default=str))
             lose("layer", L.id, L.kind.value, L.start, L.end, LOSS_NO_WRITER)
+    # filters baked at export: the slots with the filter applied, directly above them and under every FilmCraft effect
+    baked: set[str] = set()
+    for e in t.effects:
+        ty, win = e.type.value, effect_window(t, e)
+        clip = (filters or {}).get(e.id) if ty in ec.FILTERS and win and ec_drawn("effect", ty) else None
+        if not clip:
+            continue
+        info = probe(clip) or b.video_info(clip.name, "Movie", tk(win[1] - win[0]), w, h)
+        m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
+        c = b.clip(m, f"{e.id} {ty}", win[0], win[1])
+        c["effects"][1]["params"].update(opacity=P("Float", round(min(1.0, max(0.0, e.strength)) * 100, 2)))  # strength 0 shows the unfiltered slots
+        b.track(f"Fx {e.id}", [c], enabled=not slots_only)
+        baked.add(e.id)
+        if win != (e.start, e.end):
+            lose("effect_window", e.id, ty, win[0], win[1], LOSS_EFFECT_CLAMPED)
+        for k in ec.valid(ty, e.params, w, h)[1]:  # a setting the filter has is written by app/export.py; the rest is lost
+            lose("effect_param", f"{e.id}:{k}", k, win[0], win[1], LOSS_NO_EFFECT_PARAM)
     # effects: an adjustment layer clip over the effect's frames, below the texts so the words stay clean
     adj = None
     for e in t.effects:
         ty = e.type.value
         win = effect_window(t, e)
+        if e.id in baked:
+            continue
         if ty in ec.GENERATORS and win:
-            clip = ec.generator_clip(ty, win[1] - win[0], w, h, effectcraft) if ec_on and ec_drawn("effect", ty) else None
+            clip = ec.generator_clip(ty, win[1] - win[0], w, h, effectcraft, e.params) if ec_on and ec_drawn("effect", ty) else None
             if clip:
                 info = probe(clip) or b.video_info(clip.name, "Movie", tk(win[1] - win[0]), w, h)
                 m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
                 c = b.clip(m, f"{e.id} {ty}", win[0], win[1])
                 c["effects"][1]["params"].update(blend=P("Choice", ec.SCREEN), opacity=P("Float", round(min(1.0, max(0.0, e.strength)) * 100, 2)))
                 b.track(f"Fx {e.id}", [c], enabled=not slots_only)
-                for k in e.params:  # the look has no parameters to set
+                for k in ec.valid(ty, e.params, w, h)[1]:
                     lose("effect_param", f"{e.id}:{k}", k, win[0], win[1], LOSS_NO_EFFECT_PARAM)
                 continue
         if not drawn("effect", ty) or win is None:
             b.marker(e.start, e.end, f"fx {ty}: {(e.type.raw or {}).get('name', '')}", json.dumps(e.type.raw, default=str))
             reason = LOSS_EFFECT_WINDOW if not win else why("effect", ty)
             if win and ty.startswith("ec."):
-                reason = (LOSS_FILTER if ty not in ec.GENERATORS else LOSS_NO_EC if not ec_on else LOSS_EC_FAILED if ec_drawn("effect", ty) else LOSS_NOT_RENDERING)
+                reason = (LOSS_FILTER if ty in ec.FILTERS and filters is None else LOSS_NO_EC if not ec_on else LOSS_EC_FAILED if ec_drawn("effect", ty) else LOSS_NOT_RENDERING)
             lose("effect", e.id, ty, e.start, e.end, reason)
             continue
         if win != (e.start, e.end):
@@ -719,6 +1129,12 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             continue  # already on the slot clips
         adj = adj or b.adjustment(tk(n))
         fx = {"effect": ty, "enabled": True, "params": params}
+        made = [(m, mask_effect(m, w, h)) for m in e.masks]
+        if any(x for _, x in made):
+            fx["masks"] = [x for _, x in made if x]
+        for m, x in made:
+            if x is None:
+                lose("mask", f"{e.id}:{e.masks.index(m)}", m.shape, win[0], win[1], LOSS_BAD_MASK)
         b.track(f"Fx {e.id}", [b.clip(adj, f"{e.id} {ty}", win[0], win[1], [fx])], enabled=not slots_only)
     # texts, one track each (FilmCraft track items may not overlap)
     for x in t.texts:
@@ -729,7 +1145,7 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         sides = [(side, a_.value) for side, a_ in (("in", x.anim_in), ("out", x.anim_out)) if a_.value != "none"]
         keyed_fades = all((sd, v) in KEYED_FADES for sd, v in sides)  # text_effect keys these itself
         clip, why_not = None, ""
-        if sides and not keyed_fades:
+        if (sides and not keyed_fades) or x.behavior != "none":
             bad = [(sd, v) for sd, v in sides if v not in ec.presets() or ec.presets()[v]["direction"] != sd]
             if not ec_on:
                 why_not = LOSS_NO_EC
@@ -737,7 +1153,7 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
                 why_not = LOSS_PRESET_PATH
             elif bad:
                 why_not = LOSS_PRESET_SIDE
-            elif not all(ec_drawn("text_preset", v) for _, v in sides):
+            elif not all(ec_drawn("text_preset", v) for _, v in sides) or (x.behavior != "none" and not ec_drawn("text_behavior", x.behavior)):
                 why_not = LOSS_NOT_RENDERING
             else:
                 text, paragraph = text_layout(x, w, h)
@@ -748,6 +1164,8 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             info["video"]["has_alpha"] = True
             m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
             b.track(f"Text {x.id}", [b.clip(m, x.text.value[:40], x.start, x.end)], enabled=not slots_only)
+            if style_params(x.style, h):  # the preset's EffectCraft text takes fill, font, size and align only
+                lose("text_style", x.id, "preset", x.start, x.end, LOSS_STYLE_PRESET)
             for side, v in sides:
                 given = x.anim_in_frames if side == "in" else x.anim_out_frames
                 if given != ec.shown_frames(v, x.end - x.start):
@@ -763,7 +1181,10 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         k = o.kind.value
         if drawn("overlay", k) and o.keys and o.end > o.start:
             g = b.graphic()
-            b.track(f"Overlay {o.id}", [b.clip(g, f"{o.id} {k}", o.start, o.end, [overlay_shape(o, w, h)])], enabled=not slots_only)
+            oc = b.clip(g, f"{o.id} {k}", o.start, o.end, [overlay_shape(o, w, h)])
+            for m in finish(oc, o.blend, o.masks, w, h):
+                lose("mask", f"{o.id}:{o.masks.index(m)}", m.shape, o.start, o.end, LOSS_BAD_MASK)
+            b.track(f"Overlay {o.id}", [oc], enabled=not slots_only)
             continue
         b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
         lose("overlay", o.id, k, o.start, o.end, LOSS_NO_OVERLAY_KEYS if drawn("overlay", k) else why("overlay", k))
@@ -772,7 +1193,7 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         if ty == "cut":
             continue
         w_ = window(t, tr)
-        mixed = w_ is not None and collage[slot_at[tr.after_slot]] != collage[slot_at[tr.after_slot] + 1]
+        mixed = w_ is not None and collage[slot_at[tr.after_slot]] != collage[slot_at[tr.after_slot] + 1] and tr.after_slot not in lifted
         if not drawn("transition", ty) or w_ is None or mixed:
             b.marker(tr.start, tr.end, f"transition {ty}", json.dumps(tr.params))
             lose("transition", tr.after_slot, ty, tr.start, tr.end, LOSS_MIXED if mixed else (why("transition", ty) if w_ else LOSS_NO_ROOM))
@@ -785,15 +1206,41 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             lose("transition_param", f"{tr.after_slot}:{k}", k, start, end, LOSS_NO_PARAM)
         i = slot_at[tr.after_slot]
         pairs = []  # (track, outgoing clip, incoming clip)
-        if collage[i]:
-            carry = {x.box: x.continues for x in tiles_of(t.slots[i + 1])}
+        if collage[i] or collage[i + 1]:
+            carry = {x.box: x.continues for x in tiles_of(t.slots[i + 1])} if collage[i + 1] and collage[i] else {}
             pairs = [(box_track[j], tile_clips[i, j][-1], tile_clips[i + 1, j][0]) for j in box_track
                      if (i, j) in tile_clips and (i + 1, j) in tile_clips and not carry.get(j)]  # no cut where a box continues
+            if slot_clips[i] and slot_clips[i + 1]:  # the blurred backgrounds of two blur_fill slots
+                pairs.append((b.video_tracks[0], slot_clips[i][-1], slot_clips[i + 1][0]))
+            if tr.after_slot in lifted:  # the boxes below the top one show through, so they run across the cut with the transition
+                single = i if not collage[i] else i + 1
+                for j in box_track:
+                    if j == host[single]:
+                        continue
+                    if collage[i + 1] and (i + 1, j) in tile_clips:
+                        grow(tile_clips[i + 1, j][0], t.slots[i].end - start, 0)  # the boxes appear as the shot leaves
+                    elif collage[i] and (i, j) in tile_clips:
+                        grow(tile_clips[i, j][-1], 0, end - t.slots[i].end)  # the boxes stay as the shot arrives
         else:
             pairs = [(b.video_tracks[0], slot_clips[i][-1], slot_clips[i + 1][0])]
         for track, out_clip, in_clip in pairs:
             track["transitions"].append({"id": b.id(), "effect": effect, "start": tk(start), "duration": tk(end) - tk(start),
                                          "from": out_clip["id"], "to": in_clip["id"], "align": "CenterAtCut", "reverse": False})
+    for s in t.slots:  # a cutout is a Roto Brush clip over the texts (words sit behind the subject); app/export.py makes it from the user's shot
+        if not s.cutout:
+            continue
+        clip = (filters or {}).get(f"cutout:{s.id}")
+        if clip and not slots_only:
+            info = probe(clip) or b.video_info(clip.name, "Movie", tk(s.end - s.start), w, h)
+            m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
+            b.track(f"Cutout {s.id}", [b.clip(m, f"{s.id} cutout", s.start, s.end)])
+        elif not slots_only:
+            lose("cutout", s.id, s.cutout.subject.value, s.start, s.end, LOSS_CUTOUT_NO_CLIP if filters is None else LOSS_CUTOUT_FAILED)
+    for tr in t.captions:  # burned in at export (app/export.py adds burnCaptions); a slots-only render carries none, so a baked shot has no caption
+        if slots_only:
+            break
+        for what in b.caption_track(tr, n):
+            lose("caption", tr.id, what, 0, n, LOSS_CAPTION)
     for u in t.unsupported:
         b.marker(0, 0, "unsupported", u)
         lose("unsupported", "", u, 0, 0, "the reader could not represent it")
@@ -833,8 +1280,12 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
         e.params = {k: v for k, v in e.params.items() if ("effect_param", f"{e.id}:{k}") not in lost}
     out.overlays = [o for o in out.overlays if ("overlay", o.id) not in lost]
     out.layers = [L for L in out.layers if ("layer", L.id) not in lost]
+    for holder in (*out.slots, *out.overlays, *out.layers):  # a mask the report lists was not drawn: the picture has no such cut
+        holder.masks = [m for i, m in enumerate(holder.masks) if ("mask", f"{holder.id}:{i}") not in lost]
     out.texts = [x for x in out.texts if ("text", x.id) not in lost]
     for x in out.texts:
+        if ("text_style", x.id) in lost:
+            x.style = x.style.model_copy(update=STYLE_RESET)
         for side in ("in", "out"):
             if ("text_preset", f"{x.id}:{side}") in lost:
                 setattr(x, f"anim_{side}", ir.F[ir.TextAnim](value="none"))
@@ -854,10 +1305,12 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
             s.camera, s.camera_path, s.shake, s.shake_windows = ir.F[ir.CameraMove](value="static"), [], None, []
         if ("camera_label", s.id) in lost:
             s.camera = ir.F[ir.CameraMove](value="static")
-        if ("layout", s.id) in lost:
-            s.layout = ir.F[ir.Layout](value="other")
+        if ("key_ease", s.id) in lost:  # drawn linearly: the label's keys say so
+            s.camera_path = [k.model_copy(update={"ease": "linear"}) for k in s.camera_path]
         for tile in s.tiles:
             key = f"{s.id}:{tile.box}"
+            if ("key_ease", key) in lost:
+                tile.camera_path = [k.model_copy(update={"ease": "linear"}) for k in tile.camera_path]
             if ("speed", key) in lost:
                 tile.speed = [(0.0, 1.0)]
             if ("reverse", key) in lost:
@@ -866,6 +1319,8 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
                 tile.freeze = []
             if ("camera", key) in lost:
                 tile.camera, tile.camera_path, tile.shake_windows = "static", [], []
+            if ("camera_rotation", key) in lost:
+                tile.camera_path = [k.model_copy(update={"rotation": 0.0}) for k in tile.camera_path]
             if ("camera_label", key) in lost:
                 tile.camera = "static"
     return out
