@@ -29,8 +29,8 @@ PVE turns a reference Reel into an editable FilmCraft / EffectCraft project: a f
 - The output keeps the reference reel's audio unchanged. Never analyse audio: no beat detection, speech-to-text or stem separation. Do not re-argue the copyright advice in `reports/`.
 - Timing is frame-exact at 30 fps. All IR times are integer frames; convert with `ir.f2s` only at the edges.
 - Template fidelity only. The user supplies the shots; do not plan footage-matching improvements.
-- No segmentation models (no MediaPipe, no BiRefNet). A cutout is a shot instruction.
-- Talking-head reels are out of scope.
+- Cutouts (lifted 2026-11-24): a cutout may be drawn from the user's own shot with EffectCraft's Roto Brush (SAM2) when the template asks for one. MediaPipe and BiRefNet stay out. The model still emits a template, never a mask.
+- Talking-head reels are in scope (lifted 2026-11-24). Captions come from the words the model reads on screen. Speech-to-text on the reference audio is still not allowed.
 - Output rendering is FilmCraft / EffectCraft only (`filmcraft-cli export`). FFmpeg decodes and normalises the reference and never renders output. The old detectors, video-AI prompting and FFmpeg / HyperFrames renderer were removed on 2026-11-18; do not rebuild them.
 - The model's vocabulary for transitions, effects and text animations is FilmCraft / EffectCraft's own ids (`docs/model-prompt.md`).
 - The model JSON is the compact `ir.Template`, not a CapCut draft. Do not add a second template schema.
@@ -62,6 +62,7 @@ PVE turns a reference Reel into an editable FilmCraft / EffectCraft project: a f
 - Do one milestone at a time, in the order of `docs/Implementation-Plan.md`. Run the test suite before and after.
 - Do not commit or push unless asked. Do not touch `filmcraft/`, `effectcraft/` or `tools-bin/` (upstream clones and binaries, gitignored).
 - Say what was not run or not verified. Never state a threshold or cost as measured if it is an estimate.
+- Whenever you create or update an artifact, keep a copy of its source file in `docs/artifacts/`.
 - Memory notes for this project are in `C:\Users\kiran\.claude\projects\C--Users-kiran-Desktop-PVE\memory\`; the architecture page is https://claude.ai/artifact/TAGSMnSadw1oRCTHZBRm7y.
 
 5. **Subagent model is one tier below the main agent.** When spawning any subagent (Agent tool), always pass `model` explicitly: main agent on Opus → `model: "sonnet"`; main agent on Sonnet → `model: "haiku"`. Never let a subagent inherit the main agent's model.

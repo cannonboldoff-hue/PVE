@@ -32,7 +32,7 @@ Sorted by priority (P0 first). Each item follows the same fields. The detector, 
 
 ---
 
-### CORE-1 — Converter draws every part of the template (C1b to C1f)
+### CORE-1 — Converter draws every part of the template (C1b to C1k)
 - **Priority:** P0
 - **Category:** Rendering
 - **Description:** Grow `tools/filmcraft_bridge.py` into `app/convert.py` and replace markers with native FilmCraft fields, one part per session, each with a per-id render test (`pytest -m render`). Order: C1b loss report, rendered label, seeded colour per asset, slots-only switch (done); C1c transitions (done); C1d effects, speed, reverse, freeze, camera, shake (done); C1e collage boxes (done); C1f text presets, `ec.*` generators, overlays (done).
@@ -40,5 +40,22 @@ Sorted by priority (P0 first). Each item follows the same fields. The detector, 
 - **Dependencies:** C1a is done (`docs/capability.json`: 76 transitions, 39 FilmCraft effects and 4 motion fields draw natively).
 - **Complexity:** L.
 - **Success criteria:** `docs/capability.json` has no `renders: false` for a field the converter writes; the loss report lists only parts still marked not drawn.
-- **Status 2026-11-22:** done through C1f. Left by decision: 6 `ec.*` filters, sticker / emoji / logo. Left as gaps: camera inside a collage box (needs a crop), `blur_fill`, shot-to-collage transitions, a cover crop for real footage in boxes, readers that produce collage slots.
+- **Status 2026-11-22:** done through C1k. Left by decision: 6 `ec.*` filters, sticker / emoji / logo, rotation inside a collage box, collage reading for Premiere and After Effects. The five collage gaps are closed (C1g to C1k): cover crop for boxes, camera and shake inside a box, `blur_fill`, shot-to-collage transitions, VN collage slots. Not measured: a user's shot of another shape after replace-media in FilmCraft, the look of `blur_fill` against VN's own blur.
+- **Status 2026-11-22 (C2):** the 6 `ec.*` filters are drawn at export by `app/export.py` (FilmCraft slots-only window, EffectCraft filter, final export). Left by decision now: sticker / emoji / logo, rotation inside a collage box, collage reading for Premiere and After Effects. Open for T4: export from a user's own edited `.fcproj`.
 - **Found via:** `docs/artifacts/pve-pipelines.html`, goal set 2026-11-22.
+
+---
+
+### CORE-2 — Promote measured engine capabilities into the vocabulary (C4)
+- **Priority:** P1
+- **Category:** Rendering
+- **Description:** C3 measured what FilmCraft and EffectCraft draw beyond the model's vocabulary (the `via: raw` rows of `docs/capability.json`: 78 of 78 in-scope transitions, 70 of 77 effects, 206 of 230 structural cases, 113 of 233 EffectCraft effects at defaults). Rank the in-scope ids that draw by how often the readers meet them in templates that are not gold reels, then add them in batches: an optional `ir.py` field, a `convert.py` writer, a `docs/capability.json` row and the `docs/model-prompt.md` vocabulary. Structural features need new IR fields (blend on overlays and layers, masks, a grade on effects, text style additions, caption tracks).
+- **Why required:** the model can only name what the converter can draw, and real reels use colour grades, blend modes, masks and styled text that the vocabulary lacks.
+- **Dependencies:** C3 (done), a corpus of non-gold templates from the readers. Do not rank on gold reels.
+- **Complexity:** L.
+- **Success criteria:** every promoted id has a writer, a `renders: true` row and a per-id render test; the loss report shrinks for templates that use it.
+- **Status 2026-11-24 (C4):** done except the EffectCraft filters: a template can ask for colour grade and 17 more FilmCraft effects (params in FilmCraft's units), blend modes, masks, text style, keyframe easing, keying and 18 EffectCraft generators and particles. 390 converter rows, 532 raw rows. See `docs/Implementation-Plan.md` C4.
+- **Status 2026-11-24 (C5):** the prompt settings are generated from the table (`tools/prompt_gen.py`), the D1 sampler deals the C4 ids, 127 EffectCraft filters are promoted (the measure baseline was the problem, now fixed), points, wheels and curves have a template form, text and shape styling, slow motion and EffectCraft settings (2,464 as spec rows) are in. See `docs/Implementation-Plan.md` C5.
+- **Status 2026-11-25 (C6):** captions, `fit`, masks on effects, fonts, LUT files, cutouts (Roto Brush), text behaviours and the talking-head guidance are in; see `docs/Implementation-Plan.md` C6. SYSTEM is 9,606 tokens. Open: classical Roto Brush on real footage, a real reel from the sampler with captions and cutouts, a talking-head D1 family and gold reel, the full `pytest -m render` after C6.
+- **Open:** (1) SYSTEM prompt is 9,199 tokens (Qwen3-VL tokenizer): decide at T0 whether that fits the chunk (EffectCraft settings, 6.2k more, are left out of the prompt); (2) captions with `burnCaptions`, `scale_to_frame`, masks on effects; (3) effects that draw nothing at defaults or with 6 probes stay raw; (4) a real reel render from the widened D1 sampler was not run.
+- **Found via:** user question 2026-11-23, why colour grading, keyframes, masks and styled text were not in the capability table.

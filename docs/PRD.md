@@ -20,7 +20,7 @@ Short-form editors copy the look of a trending Reel by hand: cut timing, speed r
 | Template author (secondary) | Turn a finished edit into a reusable template and see exactly what was and was not captured. |
 | The developer (internal) | Measure model accuracy against hand-labelled reels and track it over time. |
 
-Talking-head reels are out of scope. Target styles: fast cuts and speed ramps, kinetic or lyric text, zoom and shake with advanced transitions, split screen and multi-layer, b-roll with small text.
+Talking-head reels are in scope since 2026-11-24 (captions are read from the frames, not from speech). Target styles: fast cuts and speed ramps, kinetic or lyric text, zoom and shake with advanced transitions, split screen and multi-layer, b-roll with small text.
 
 ## 4. Goals and non-goals
 
@@ -36,7 +36,7 @@ Talking-head reels are out of scope. Target styles: fast cuts and speed ramps, k
 
 - No audio work. The output keeps the reference's audio unchanged. No song swap, beat detection, speech-to-text or stem separation. The research reports advise against carrying the reference audio (copyright); the user was told once and is firm.
 - No footage matching. "Template fidelity only"; the user supplies the shots.
-- No segmentation models (no MediaPipe cutouts, no BiRefNet). A cutout is a shot instruction; the user supplies alpha footage.
+- No MediaPipe or BiRefNet. Since 2026-11-24 a cutout may be drawn from the user's shot with EffectCraft's Roto Brush (SAM2); otherwise it stays a shot instruction.
 - No hand-built detectors, no video-AI prompting (Pegasus, Gemini) and no FFmpeg / HyperFrames renderer: removed 2026-11-18. FFmpeg only decodes and normalises the reference.
 - LUT grading, green screen, object-tracked text.
 - Face identity matching, generative fill, multi-user accounts, cloud hosting (v1).
