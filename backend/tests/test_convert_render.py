@@ -93,6 +93,94 @@ def test_collage_boxes_show_their_colour_on_their_rectangle(tmp_path):
     assert not bad, bad
 
 
+def ffmpeg_frame(src, vf: str) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-vf", vf, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    return np.frombuffer(raw, np.uint8).astype(np.int16)
+
+
+def test_a_box_covers_itself_with_a_shot_of_another_shape_instead_of_squeezing_it(tmp_path):
+    """A 400 x 250 shot in the left box (half the frame wide, all of it tall): even scale, crop the sides, no stretch."""
+    src = tmp_path / "wide.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=400x250:rate=30", "-t", "2", "-pix_fmt", "yuv420p", str(src)], check=True)
+    t = rc.collage_template()
+    got = rc.render(rc.project(t, src), tmp_path / "r")[29][:, : rc.W // 2].astype(np.int16)  # frame 29, the left box
+    cover = ffmpeg_frame(src, "select=eq(n\\,29),crop=70:250:165:0,scale=%d:%d:flags=bilinear" % (rc.W // 2, rc.H)).reshape(got.shape)
+    squeeze = ffmpeg_frame(src, "select=eq(n\\,29),scale=%d:%d:flags=bilinear" % (rc.W // 2, rc.H)).reshape(got.shape)
+    covered, squeezed = float(np.abs(got - cover).mean()), float(np.abs(got - squeeze).mean())
+    assert covered < 12 and covered < squeezed / 2, (covered, squeezed)
+
+
+def test_a_camera_zoom_inside_a_box_shows_the_cropped_source(fill):
+    f, src, work = fill
+    t = rc.collage_template()
+    full, tight = ir.Box(x=0, y=0, w=1, h=1), ir.Box(x=0.25, y=0.25, w=0.5, h=0.5)
+    t.slots[0].tiles = [ir.Tile(box=0, camera="zoom_in", camera_path=[ir.Key(frame=0, box=full), ir.Key(frame=29, box=tight)]), ir.Tile(box=1)]
+    t.slots[1].tiles = [ir.Tile(box=0), ir.Tile(box=1)]
+    got = rc.render(rc.project(t, f), work / "boxzoom")
+    half = rc.W // 2  # box 0 is the left half of the frame, all of its height
+    # at frame 29 the window is half the resting one, centred on it: source x 101..169, y 120..360, scaled by 2
+    want = ffmpeg_frame(f, "select=eq(n\\,29),crop=68:240:101:120,scale=%d:%d:flags=bilinear" % (half, rc.H)).reshape(rc.H, half, 3)
+    strip = lambda n: ffmpeg_frame(f, "select=eq(n\\,%d),crop=134:%d:67:0" % (n, rc.H)).reshape(rc.H, 134, 3)  # noqa: E731  the resting window: the middle of the frame (even width for FFmpeg)
+    zoomed = float(np.abs(got[29][:, :half].astype(np.int16) - want).mean())
+    plain = float(np.abs(got[29][:, :134].astype(np.int16) - strip(29)).mean())
+    first = float(np.abs(got[0][:, :134].astype(np.int16) - strip(0)).mean())
+    assert first < 8  # the path starts on the resting view (half a pixel off the FFmpeg crop)
+    assert zoomed < 12 and zoomed < plain / 3, (zoomed, plain)  # and ends on the closer window
+
+
+def sharpness(img: np.ndarray) -> float:
+    """Mean absolute difference between neighbouring pixels: high for testsrc2's lines and text, low once blurred."""
+    g = img.astype(np.int16).mean(axis=2)
+    return float(np.abs(np.diff(g, axis=1)).mean() + np.abs(np.diff(g, axis=0)).mean())
+
+
+def test_blur_fill_draws_a_blurred_background_and_leaves_the_box_sharp(tmp_path):
+    src = tmp_path / "wide.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=400x250:rate=30", "-t", "2", "-pix_fmt", "yuv420p", str(src)], check=True)
+    y, h = round(rc.H * 0.3242), round(rc.H * 0.3516)  # the box fits the 1.6 : 1 shot across the frame width
+    box = ir.Box(x=0, y=y / rc.H, w=1, h=h / rc.H)
+
+    def draw(layout: str) -> np.ndarray:
+        t = rc.template()
+        for s in t.slots:
+            s.layout, s.layout_boxes, s.tiles = ir.F[ir.Layout](value=layout), [box], [ir.Tile(box=0)]
+        return rc.render(rc.project(t, src), tmp_path / layout)[10]
+
+    blurred, plain = draw("blur_fill"), draw("collage")
+    assert np.abs(blurred[y + 4: y + h - 4].astype(int) - plain[y + 4: y + h - 4]).mean() < 1.0  # the box is the same sharp picture
+    above = blurred[: y - 4]
+    assert plain[: y - 4].max() == 0 and above.mean() > 20  # a collage leaves black around the box, blur_fill fills it
+    assert sharpness(above) < sharpness(blurred[y: y + h]) / 3  # and what it fills with is blurred
+
+
+def test_a_shot_dissolves_into_a_collage_and_the_boxes_below_show_through(tmp_path):
+    t = rc.collage_template()
+    t.slots[0].layout, t.slots[0].layout_boxes = ir.F[ir.Layout](value="single"), []
+    cut = rc.render(rc.project(t), tmp_path / "cut")  # no transition: the shot ends at 30, the collage starts
+    t.transitions = [rc.transition("cross_dissolve")]  # window 21 to 39
+    got = rc.render(rc.project(t), tmp_path / "dissolve")
+    ok, note = rc.judge(rc.diff(got, cut), rc.CUT - rc.HALF, rc.CUT + rc.HALF, outside=True)
+    assert ok, note
+    shot, left = (np.array(convert.asset_colour(t.key, a)) * 255 for a in (0, 1))  # the shot and the left box
+    at = lambda f: got[f, rc.H // 2, rc.W // 4].astype(float)  # noqa: E731  a point inside the left box
+    assert np.abs(at(10) - shot).max() < rc.COLOUR_TOL  # before the window only the shot shows: the boxes wait under it
+    assert np.abs(at(38) - left).max() < 2 * rc.COLOUR_TOL  # by the window's end the shot has gone and the left box shows
+    assert np.abs(at(25) - shot).max() > rc.COLOUR_TOL and np.abs(at(25) - left).max() > rc.COLOUR_TOL  # in between it is a mix
+
+
+def test_a_collage_dissolves_into_a_shot_and_the_boxes_below_stay_until_it_has_arrived(tmp_path):
+    t = rc.collage_template()
+    t.slots[1].layout, t.slots[1].layout_boxes = ir.F[ir.Layout](value="single"), []
+    cut = rc.render(rc.project(t), tmp_path / "cut")
+    t.transitions = [rc.transition("cross_dissolve")]
+    got = rc.render(rc.project(t), tmp_path / "dissolve")
+    ok, note = rc.judge(rc.diff(got, cut), rc.CUT - rc.HALF, rc.CUT + rc.HALF, outside=True)
+    assert ok, note
+    left = np.array(convert.asset_colour(t.key, 0)) * 255
+    point = (rc.H // 2, rc.W // 4)
+    assert np.abs(got[32][point].astype(float) - left).max() < np.abs(cut[32][point].astype(float) - left).max()  # the left box still shows after the cut
+
+
 needs_ec = pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
 
 

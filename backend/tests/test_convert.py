@@ -4,6 +4,8 @@ Hand-built templates with exact ground truth. Rendering is in test_render_ids.py
 import colorsys
 import json
 
+import pytest
+
 from app import convert, ir
 
 BOX = ir.Box(x=0.1, y=0.7, w=0.8, h=0.1)
@@ -214,7 +216,8 @@ def test_effects_are_adjustment_layers_over_their_frames():
 
 def test_every_scaled_effect_has_a_primary_parameter_in_range():
     assert set(convert.EFFECT_PRIMARY) <= set(convert.EFFECTS)
-    assert [i for i in convert.EFFECTS if i not in convert.EFFECT_PRIMARY] == [
+    # the C4 effects (convert.PROMOTED) have no strength scale: a template sets their params directly (convert.effect_params)
+    assert [i for i in convert.EFFECTS if i not in convert.EFFECT_PRIMARY and i not in convert.PROMOTED] == [
         "black_white", "color_pass", "mirror", "brush_strokes", "horizontal_flip", "vertical_flip"]
 
 
@@ -317,14 +320,35 @@ def test_a_collage_is_one_track_per_box_with_each_canvas_on_its_box():
     assert [(c["start"], c["duration"]) for c in b0["items"]] == [(convert.tk(45 * k), convert.tk(45)) for k in range(3)]
     assert b0["items"][0]["item"] == b0["items"][1]["item"] != b0["items"][2]["item"]  # asset 0 plays on through slot 2
     assert len({c["item"] for c in b1["items"]}) == 3  # box 1 changes asset at every cut
-    prm = b1["items"][0]["effects"][0]["params"]  # the right box: x .5..1, y .25..75 of a 1080x1920 frame
+    prm = b1["items"][0]["effects"][0]["params"]  # the right box: x .5..1, y .25..75 of a 1080x1920 frame, half the frame each way
     assert prm["position"] == convert.P("Vec2", {"x": 0.75 * 1080, "y": 0.5 * 1920})
-    assert (prm["uniform_scale"], prm["scale"], prm["scale_width"]) == (convert.P("Bool", False), convert.P("Float", 50.0), convert.P("Float", 50.0))
-    prm = b0["items"][0]["effects"][0]["params"]
-    assert (prm["scale"], prm["scale_width"]) == (convert.P("Float", 100.0), convert.P("Float", 50.0))
+    assert (prm["scale"], prm["uniform_scale"]) == (convert.P("Float", 50.0), convert.P("Bool", True))  # an even scale, never a squeeze
+    assert [e["effect"] for e in b1["items"][0]["effects"]] == ["motion", "opacity", "time_remap"]  # the whole canvas fits: nothing to crop
+    prm = b0["items"][0]["effects"][0]["params"]  # the left box is half as wide as the frame and as tall: the canvas is cropped to it
+    assert prm["scale"] == convert.P("Float", 100.0) and prm["position"] == convert.P("Vec2", {"x": 270.0, "y": 960.0})
+    crop = b0["items"][0]["effects"][3]
+    assert crop["effect"] == "crop" and [crop["params"][k] for k in ("left", "top", "right", "bottom")] == [convert.P("Float", v) for v in (25.0, 0.0, 25.0, 0.0)]
     colours = [p["items"][str(c["item"])]["kind"]["Media"]["media"]["Generator"]["ColorMatte"]["color"] for c in b0["items"] + b1["items"]]
     assert colours[0] == colours[1] and len(set(map(tuple, colours))) == 5  # five assets fill six boxes
     assert colours[0] == [*convert.asset_colour("check", 0), 1.0] and colours[3] == [*convert.asset_colour("check", 1), 1.0]
+
+
+def test_box_view_covers_the_box_with_an_even_scale_and_a_crop():
+    frame, box = (1080, 1920), ir.Box(x=0, y=0, w=0.5, h=0.5)  # a 540 x 960 box
+    v = convert.box_view(1600, 1000, box, *frame)  # landscape shot: fill the height, crop the sides
+    assert v["scale"] == pytest.approx(96.0) and v["crop"] == pytest.approx((32.421875, 0, 32.421875, 0))
+    assert (v["x"], v["y"]) == pytest.approx((270.0, 480.0))  # the window's centre is the box's centre
+    v = convert.box_view(1600, 1000, box, *frame, zoom=2.0)  # a camera zoom of 2 halves the window
+    assert v["scale"] == pytest.approx(192.0) and v["crop"] == pytest.approx((41.2109375, 25, 41.2109375, 25))
+    v = convert.box_view(1600, 1000, box, *frame, zoom=2.0, cx=0.0)  # panned to the left edge of the resting window (x 518.75 of 1600)
+    assert v["crop"] == pytest.approx((23.6328125, 25, 58.7890625, 25)) and v["x"] == pytest.approx(810.0)
+    v = convert.box_view(1600, 1000, box, *frame, zoom=4.0, cx=-5.0)  # a pan far past the source is held inside it
+    assert v["crop"][0] == 0.0 and v["crop"][2] == pytest.approx(91.2109375)
+    v = convert.box_view(1600, 1000, box, *frame, shake=(10.0, 0.0))  # the picture is pushed 10 px right: the window slides left by 10 / 0.96
+    assert v["x"] == pytest.approx(280.0) and v["crop"][0] == pytest.approx((518.75 - 10 / 0.96) / 16)
+    v = convert.box_view(1000, 1600, ir.Box(x=0, y=0, w=1, h=0.25), *frame)  # portrait shot into a wide strip: crop top and bottom
+    assert v["scale"] == pytest.approx(108.0) and v["crop"] == pytest.approx((0, 36.1111111, 0, 36.1111111))
+    assert convert.box_view(1080, 1920, ir.Box(x=0, y=0, w=1, h=1), *frame)["crop"] == (0.0, 0.0, 0.0, 0.0)  # a frame-sized shot fills the frame
 
 
 def test_a_continuing_tile_picks_up_the_source_where_it_stopped():
@@ -354,14 +378,89 @@ def test_each_box_gets_its_own_transition_except_where_it_continues():
     assert not sequence(p)["video_tracks"][0]["transitions"]
 
 
-def test_a_transition_between_a_shot_and_a_collage_is_reported():
+def single(s: ir.Slot) -> None:
+    s.layout, s.layout_boxes, s.tiles = ir.F[ir.Layout](value="single"), [], []
+
+
+def test_a_shot_into_a_collage_runs_on_the_top_box_track_and_the_lower_boxes_start_early():
     t = collage(2)
-    t.slots[0].layout, t.slots[0].layout_boxes, t.slots[0].tiles = ir.F[ir.Layout](value="single"), [], []
+    single(t.slots[0])
     t.transitions = [ir.Transition(after_slot="s01", type="cross_dissolve", start=39, end=51)]
     p, report = convert.to_project(t)
-    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("transition", "s01", convert.LOSS_MIXED)]
-    assert not any(x["transitions"] for x in sequence(p)["video_tracks"])
-    assert convert.rendered_label(t, report).transitions[0].type.value == "cut"
+    assert report == []
+    assert [x["name"] for x in sequence(p)["video_tracks"]] == ["Slots", "Box 0", "Box 1"] and slot_clips(p) == []  # V1 is empty
+    b0, b1 = box_tracks(p)
+    shot, tile = b1["items"]  # box 1 is the top box: the shot and its tile share the track
+    assert (shot["start"], tile["start"]) == (0, convert.tk(45)) and shot["item"] != tile["item"]
+    assert [(g["from"], g["to"], g["effect"]["effect"]) for g in b1["transitions"]] == [(shot["id"], tile["id"], "cross_dissolve")]
+    assert b0["transitions"] == []  # box 0 has no transition: it runs under the one on box 1
+    first = b0["items"][0]  # box 0 starts with the window (frame 39) instead of the cut (45), on the frames it would show at the cut
+    assert (first["start"], first["duration"], first["source_in"]) == (convert.tk(39), convert.tk(51), 0)
+    assert (shot["source_in"], tile["source_in"]) == (0, convert.tk(6))  # the transition's own handles are unchanged
+    assert convert.rendered_label(t, report).transitions[0].type.value == "cross_dissolve"
+
+
+def test_a_collage_into_a_shot_keeps_the_lower_boxes_to_the_end_of_the_transition():
+    t = collage(2)
+    single(t.slots[1])
+    t.transitions = [ir.Transition(after_slot="s01", type="push", start=39, end=51, params={"direction": "From East"})]
+    p, report = convert.to_project(t)
+    assert report == []
+    b0, b1 = box_tracks(p)
+    tile, shot = b1["items"]
+    assert [(g["from"], g["to"]) for g in b1["transitions"]] == [(tile["id"], shot["id"])] and shot["start"] == convert.tk(45)
+    assert (b0["items"][0]["start"], b0["items"][0]["duration"]) == (0, convert.tk(51))  # box 0 plays 6 frames past the cut
+    assert (b1["items"][0]["duration"], shot["source_in"]) == (convert.tk(45), convert.tk(6))
+
+
+def test_a_shot_between_two_collages_with_different_top_boxes_keeps_one_transition():
+    t = collage(3)
+    single(t.slots[1])
+    t.slots[2].layout_boxes = [*t.slots[2].layout_boxes, ir.Box(x=0.5, y=0, w=0.5, h=0.25)]  # box 2 is the top box here
+    t.slots[2].tiles = [ir.Tile(box=0), ir.Tile(box=1), ir.Tile(box=2)]
+    t.transitions = [ir.Transition(after_slot="s01", type="cross_dissolve", start=39, end=51),
+                     ir.Transition(after_slot="s02", type="cross_dissolve", start=84, end=96)]
+    p, report = convert.to_project(t)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("transition", "s02", convert.LOSS_MIXED)]
+    assert sum(len(x["transitions"]) for x in sequence(p)["video_tracks"]) == 1  # the first one, on box 1
+    label = convert.rendered_label(t, report)
+    assert [(x.type.value, x.start, x.end) for x in label.transitions] == [("cross_dissolve", 39, 51), ("cut", 90, 90)]
+
+
+def blur_slot(boxes=None, raw=None) -> ir.Template:
+    t = collage(2, tiles=[ir.Tile(box=0)])
+    for s in t.slots:
+        s.layout = ir.F[ir.Layout](value="blur_fill", raw=raw)
+        s.layout_boxes = boxes or [ir.Box(x=0, y=0.32, w=1, h=0.36)]
+        s.tiles = [ir.Tile(box=0)]
+    return t
+
+
+def test_blur_fill_is_the_same_shot_blurred_under_the_sharp_box():
+    t = blur_slot(raw={"blur": 60})
+    p, report = convert.to_project(t)
+    assert report == []
+    v1, (box,) = slot_clips(p), box_tracks(p)
+    assert len(v1) == 2 and len(box["items"]) == 2  # a background clip and a box clip per slot
+    bg, sharp = v1[0], box["items"][0]
+    assert bg["item"] == sharp["item"] and (bg["start"], bg["duration"]) == (sharp["start"], sharp["duration"])  # the same frames
+    blur = bg["effects"][-1]
+    assert blur["effect"] == "gaussian_blur" and blur["params"]["blurriness"] == convert.P("Float", 60.0)  # the reader's radius
+    assert [e["effect"] for e in sharp["effects"]] == ["motion", "opacity", "time_remap", "crop"]  # the box clip is cropped to the box, not blurred
+    assert bg["effects"][0]["params"]["scale"] == convert.P("Float", 100.0)  # filling the frame: scale 1 on a frame-sized canvas
+    assert convert.rendered_label(t, report).slots[0].layout.value == "blur_fill"  # nothing dropped
+    p, _ = convert.to_project(blur_slot())
+    assert slot_clips(p)[0]["effects"][-1]["params"]["blurriness"] == convert.P("Float", convert.BLUR_FILL)  # no radius from the reader
+
+
+def test_two_blur_fill_slots_dissolve_their_backgrounds_with_their_boxes():
+    t = blur_slot()
+    t.transitions = [ir.Transition(after_slot="s01", type="cross_dissolve", start=39, end=51)]
+    p, report = convert.to_project(t)
+    assert report == []
+    v1, (box,) = sequence(p)["video_tracks"][0], box_tracks(p)
+    assert [(g["from"], g["to"]) for g in v1["transitions"]] == [(v1["items"][0]["id"], v1["items"][1]["id"])]
+    assert len(box["transitions"]) == 1
 
 
 def test_unusable_boxes_fall_back_to_a_single_shot_and_the_label_follows():
@@ -370,15 +469,15 @@ def test_unusable_boxes_fall_back_to_a_single_shot_and_the_label_follows():
     t.slots[1].layout_boxes = []
     t.slots[2].tiles = [ir.Tile(box=0), ir.Tile(box=0)]
     t.slots[3].layout = ir.F[ir.Layout](value="single")  # boxes on a single layout
-    t.slots[4].layout = ir.F[ir.Layout](value="blur_fill")  # drawn, but not blurred
+    t.slots[4].layout = ir.F[ir.Layout](value="blur_fill")  # drawn, with its first box's shot blurred on V1
     p, report = convert.to_project(t)
     assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
         ("tiles", "s01", convert.LOSS_BAD_BOX), ("tiles", "s02", convert.LOSS_NO_BOXES), ("tiles", "s03", convert.LOSS_BAD_TILES),
-        ("tiles", "s04", convert.LOSS_BOXES_SINGLE), ("layout", "s05", convert.LOSS_BLUR_FILL)]
-    assert [len(c) for c in [slot_clips(p)]] == [4]  # slots 1 to 4 are single clips on V1
+        ("tiles", "s04", convert.LOSS_BOXES_SINGLE)]
+    assert len(slot_clips(p)) == 5  # slots 1 to 4 are single clips on V1, slot 5 is the blurred background
     label = convert.rendered_label(t, report)
     assert [(x.layout.value, x.layout_boxes, x.tiles) for x in label.slots[:4]] == [("single", [], [])] * 4
-    assert label.slots[4].layout.value == "other" and len(label.slots[4].layout_boxes) == 2  # still two boxes
+    assert label.slots[4].layout.value == "blur_fill" and len(label.slots[4].layout_boxes) == 2  # nothing lost
 
 
 def test_motion_inside_a_box():
@@ -387,12 +486,49 @@ def test_motion_inside_a_box():
                         ir.Tile(box=1, camera="zoom_in", camera_path=[ir.Key(frame=0, box=ir.Box(x=0, y=0, w=0.5, h=0.5))])]
     t.slots[0].speed = [(0.0, 3.0)]  # on the slot of a collage: belongs on the tiles
     p, report = convert.to_project(t)
-    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
-        ("speed", "s01", convert.LOSS_SLOT_LEVEL), ("camera", "s01:1", convert.LOSS_TILE_CAMERA)]
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("speed", "s01", convert.LOSS_SLOT_LEVEL)]  # the camera is drawn now
     assert [(c["reverse"] if "reverse" in c else False, c["speed"]) for c in box_tracks(p)[0]["items"]] == [(False, 1.0), (True, 2.0)]
     label = convert.rendered_label(t, report)
-    assert label.slots[0].speed == [(0.0, 1.0)] and label.slots[0].tiles[1].camera == "static" and not label.slots[0].tiles[1].camera_path
+    assert label.slots[0].speed == [(0.0, 1.0)] and label.slots[0].tiles[1].camera == "zoom_in" and label.slots[0].tiles[1].camera_path
     assert label.slots[0].tiles[0].reverse  # drawn, so kept
+
+
+def test_camera_inside_a_box_keys_scale_position_and_crop():
+    t = collage(1)  # box 1 is the right half-height box of a 1080 x 1920 frame; its canvas is frame-sized
+    full, tight = ir.Box(x=0, y=0, w=1, h=1), ir.Box(x=0.25, y=0.25, w=0.5, h=0.5)
+    t.slots[0].tiles = [ir.Tile(box=0), ir.Tile(box=1, camera="zoom_in", camera_path=[ir.Key(frame=0, box=full), ir.Key(frame=44, box=tight)])]
+    p, report = convert.to_project(t)
+    assert report == []
+    c = box_tracks(p)[1]["items"][0]
+    fx = c["effects"]
+    assert [e["effect"] for e in fx[:4]] == ["motion", "opacity", "time_remap", "crop"]  # crop sits before any clip effect
+    scale = fx[0]["params"]["scale"]["keyframes"]
+    assert len(scale) == 45 and scale[0]["value"] == {"Float": 50.0} and scale[-1]["value"] == {"Float": 100.0}  # zoom 1 to 2 over the slot
+    left = fx[3]["params"]["left"]["keyframes"]
+    assert left[0]["value"] == {"Float": 0.0} and left[-1]["value"] == {"Float": 25.0}  # the window closes in to the centre half
+    assert fx[3]["params"]["top"]["keyframes"][-1]["value"] == {"Float": 25.0}
+    assert fx[0]["params"]["position"]["keyframes"][-1]["value"]["Vec2"] == {"x": 810.0, "y": 960.0}  # the box centre
+    assert "keyframes" not in box_tracks(p)[0]["items"][0]["effects"][0]["params"]["scale"]  # box 0 has no camera: nothing keyed
+
+
+def test_shake_inside_a_box_moves_the_picture_and_leaves_the_scale():
+    t = collage(1)
+    t.slots[0].tiles = [ir.Tile(box=0), ir.Tile(box=1, shake_windows=[ir.ShakeWindow(start=10, end=20, amp=0.02, hz=4)])]
+    p, report = convert.to_project(t)
+    assert report == []
+    prm = box_tracks(p)[1]["items"][0]["effects"][0]["params"]
+    assert len(prm["position"]["keyframes"]) == 45 and {k["value"]["Float"] for k in prm["scale"]["keyframes"]} == {50.0}
+    xs = [k["value"]["Vec2"]["x"] for k in prm["position"]["keyframes"]]
+    assert xs[:10] == [810.0] * 10 and xs[20:] == [810.0] * 25 and max(abs(x - 810.0) for x in xs[10:20]) > 2  # only inside the window
+
+
+def test_a_rotating_camera_inside_a_box_is_reported_and_the_label_drops_the_rotation():
+    t = collage(1)
+    full = ir.Box(x=0, y=0, w=1, h=1)
+    t.slots[0].tiles = [ir.Tile(box=0), ir.Tile(box=1, camera="other", camera_path=[ir.Key(frame=0, box=full), ir.Key(frame=44, box=full, rotation=20)])]
+    p, report = convert.to_project(t)
+    assert [(r["kind"], r["id"], r["reason"]) for r in report] == [("camera_rotation", "s01:1", convert.LOSS_TILE_ROTATION)]
+    assert [k.rotation for k in convert.rendered_label(t, report).slots[0].tiles[1].camera_path] == [0.0, 0.0]
 
 
 def shape_params(p: dict, name: str) -> dict:

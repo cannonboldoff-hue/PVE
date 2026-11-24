@@ -59,11 +59,23 @@ def test_anim_samples_pop_and_slide():
     assert ar.anim_samples(slide, True, 90)[0] == "slide_right"
 
 
+kf = lambda t=0, **kw: {"timeOffsetUs": t, "alpha": 1, "centerX": 0.5, "centerY": 0.5, "scale": 1, **kw}  # noqa: E731
+clip = lambda start, dur, media, **kw: {"startTimeUs": start, "displayDurationUs": dur, "beginUs": 0, "endUs": dur, "mSpeed": 1,  # noqa: E731
+                                        "scaleMode": 1001, "mediaInfo": media, "keyframeContext": {"original": kf()}, **kw}
+
+
+def vn_write(tmp_path, steps: dict, clips: int):
+    (tmp_path / "Data" / "P" / "Steps").mkdir(parents=True)
+    (tmp_path / "Data" / "BriefSteps").mkdir()
+    (tmp_path / "Data" / "P" / "Steps" / "1.json").write_text(json.dumps(steps))
+    (tmp_path / "Data" / "BriefSteps" / "1.json").write_text(json.dumps({"latestPageLocalID": "P", "pages": [{"localID": "P", "step": "/P/Steps/1.json"}]}))
+    (tmp_path / "Data" / "brief.json").write_text(json.dumps({"briefSteps": ["BriefSteps/1.json"]}))
+    (tmp_path / "template.json").write_text(json.dumps({"title": "T", "clips": clips, "video_filename": "p.mp4"}))
+    return tmp_path
+
+
 def vn_folder(tmp_path):
     """A two-clip VN template folder: black card, then a clip that fades in; one layer clip, one title."""
-    kf = lambda t=0, **kw: {"timeOffsetUs": t, "alpha": 1, "centerX": 0.5, "centerY": 0.5, "scale": 1, **kw}  # noqa: E731
-    clip = lambda start, dur, media, **kw: {"startTimeUs": start, "displayDurationUs": dur, "beginUs": 0, "endUs": dur, "mSpeed": 1,  # noqa: E731
-                                            "scaleMode": 1001, "mediaInfo": media, "keyframeContext": {"original": kf()}, **kw}
     video = {"type": 1000, "imageWidth": 1080, "imageHeight": 1920, "videoPath": "vnTargetDirectory:///Asset/a.mov",
              "location": {"latitude": 1.5, "longitude": 2.5}}
     steps = {
@@ -78,13 +90,7 @@ def vn_folder(tmp_path):
                             "animatorParameters": {"inItem": {"type": 0, "interval": 0.6}, "outItem": {"type": 100, "interval": 0.5}},
                             "keyframeContext": {"original": kf(color=-907021313, centerY=0.25)}}],
         "mFlowFrames": [{}]}
-    (tmp_path / "Data" / "P" / "Steps").mkdir(parents=True)
-    (tmp_path / "Data" / "BriefSteps").mkdir()
-    (tmp_path / "Data" / "P" / "Steps" / "1.json").write_text(json.dumps(steps))
-    (tmp_path / "Data" / "BriefSteps" / "1.json").write_text(json.dumps({"latestPageLocalID": "P", "pages": [{"localID": "P", "step": "/P/Steps/1.json"}]}))
-    (tmp_path / "Data" / "brief.json").write_text(json.dumps({"briefSteps": ["BriefSteps/1.json"]}))
-    (tmp_path / "template.json").write_text(json.dumps({"title": "T", "clips": 3, "video_filename": "p.mp4"}))
-    return tmp_path
+    return vn_write(tmp_path, steps, 3)
 
 
 def test_vn_folder_to_template(tmp_path):
@@ -106,3 +112,59 @@ def test_vn_folder_to_template(tmp_path):
     assert abs(x.keys[0].box.y + x.keys[0].box.h / 2 - 0.25) < 1e-6  # VN positions are centres, y down
     assert t.narrative["source"]["swappable"] == t.narrative["source"]["declared_clips"] == 3
     assert any("speedCurve" in u for u in t.unsupported) and any("mFlowFrames" in u for u in t.unsupported)  # unread fields are named
+
+
+PHOTO = {"type": 1002, "imageWidth": 1080, "imageHeight": 1920, "imagePath": "vnTargetDirectory:///Asset/a.png"}
+FRAME = {"type": 1002, "imageWidth": 1080, "imageHeight": 1920, "imagePath": "vnTargetDirectory:///Asset/b.png"}
+
+
+def photo_box(cx, cy, scale=0.5, start=0, dur=2_000_000, z=0, **kw):
+    """A swappable photo above the main track: a 1080 x 1920 photo at `scale` is a half-frame box in a 1080 x 1920 canvas."""
+    ctx = {"original": kf(centerX=cx, centerY=cy, scale=scale)}
+    return {"mZOrder": z, "stickerVideoSlice": clip(start, dur, PHOTO, keyframeContext=ctx, **kw)}
+
+
+def test_vn_photos_over_a_whole_slot_are_its_collage_boxes(tmp_path):
+    steps = {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000,
+             "mVideoSlices": [clip(0, 2_000_000, FRAME, manualLocked=True)],  # a locked frame image under the photos
+             "mStickerItems": [photo_box(0.25, 0.25, z=0), photo_box(0.75, 0.75, z=1, mSpeed=2),
+                               photo_box(0.5, 0.5, start=500_000, dur=1_000_000, z=2)]}  # the third covers only part of the slot
+    t = ir.Template.model_validate(ar.to_template(ar.read(vn_write(tmp_path, steps, 3)), "k").model_dump(mode="json"))
+    s = t.slots[0]
+    assert (s.layout.value, s.start, s.end) == ("pip", 0, 60)
+    assert [(b.x, b.y, b.w, b.h) for b in s.layout_boxes] == [(0, 0, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5)]  # in layer order
+    assert [(x.box, x.speed, x.continues) for x in s.tiles] == [(0, [(0.0, 1.0)], False), (1, [(0.0, 2.0)], False)]
+    assert [(o.start, o.end) for o in t.overlays] == [(15, 45)]  # the part-slot photo stays an overlay
+    assert t.narrative["source"]["swappable"] == 3 == t.narrative["source"]["declared_clips"]  # two boxes and the overlay
+
+
+def test_vn_main_clip_is_box_zero_when_it_is_swappable_too(tmp_path):
+    steps = {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000,
+             "mVideoSlices": [clip(0, 2_000_000, PHOTO, keyframeContext={"original": kf(scale=0.5)}, mSpeed=0.5)],
+             "mStickerItems": [photo_box(0.75, 0.75, z=0)]}
+    s = ar.to_template(ar.read(vn_write(tmp_path, steps, 2)), "k").slots[0]
+    assert [(b.x, b.y, b.w, b.h) for b in s.layout_boxes] == [(0.25, 0.25, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5)]  # centred, then bottom right
+    assert [x.speed for x in s.tiles] == [[(0.0, 0.5)], [(0.0, 1.0)]] and s.speed == [(0.0, 1.0)]  # the main clip's speed moved to its tile
+
+
+def test_vn_blurred_background_round_a_smaller_shot_is_blur_fill(tmp_path):
+    wide = {"type": 1000, "imageWidth": 1920, "imageHeight": 1080, "videoPath": "vnTargetDirectory:///Asset/w.mov"}  # fits 1080 wide: 608 tall
+    blurred = lambda media: clip(0, 2_000_000, media, backgroundModel={"blurRadius": 60, "color": -1, "type": 0})  # noqa: E731
+    t = ar.to_template(ar.read(vn_write(tmp_path, {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000, "mVideoSlices": [blurred(wide)]}, 1)), "k")
+    s = t.slots[0]
+    assert s.layout.value == "blur_fill" and s.layout.raw == {"blur": 60}
+    (b,) = s.layout_boxes
+    assert (b.x, b.w) == (0, 1) and abs(b.h - 607.5 / 1920) < 1e-9 and abs(b.y - (1 - 607.5 / 1920) / 2) < 1e-9  # centred, full width
+    full = {"type": 1000, "imageWidth": 1080, "imageHeight": 1920, "videoPath": "vnTargetDirectory:///Asset/f.mov"}  # fills the frame: nothing to blur
+    t = ar.to_template(ar.read(vn_write(tmp_path / "b", {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000, "mVideoSlices": [blurred(full)]}, 1)), "k")
+    assert t.slots[0].layout.value == "single" and not t.slots[0].layout_boxes
+
+
+def test_a_vn_collage_slot_draws_through_the_converter(tmp_path):
+    from app import convert
+    steps = {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000, "mVideoSlices": [clip(0, 2_000_000, FRAME, manualLocked=True)],
+             "mStickerItems": [photo_box(0.25, 0.25, z=0), photo_box(0.75, 0.75, z=1)]}
+    t = ar.to_template(ar.read(vn_write(tmp_path, steps, 2)), "k")
+    p, report = convert.to_project(t)
+    assert report == []  # the reader's collage is something the converter draws whole
+    assert [x["name"] for x in next(v for v in p["items"].values() if "Sequence" in v["kind"])["kind"]["Sequence"]["video_tracks"]] == ["Slots", "Box 0", "Box 1"]
