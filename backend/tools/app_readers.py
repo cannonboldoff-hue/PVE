@@ -424,9 +424,13 @@ def read_vn(folder: Path) -> dict:
     for i, s in enumerate(d.get("mVideoSlices") or []):  # main track: every clip and colour card is a slot
         m, a = s["mediaInfo"], s["startTimeUs"] / 1e6
         colour = vn_colour(m)
+        fw, fh = vn_fit(s, w, h)
         scene["slots"].append({"start": a, "end": a + s["displayDurationUs"] / 1e6, "swap": not s.get("manualLocked"), "colour": colour,
                                "media": "other" if colour else VN_MEDIA.get(m.get("type"), "other"), "speed": s.get("mSpeed") or 1.0,
-                               "reverse": bool(s.get("isReverse")), "effects": vn_fx(s), "raw": vn_raw(s)})
+                               "reverse": bool(s.get("isReverse")), "effects": vn_fx(s), "raw": vn_raw(s),
+                               # the clip's fitted, cropped rectangle in canvas pixels: a collage box when stickers cover the slot
+                               "fit": vn_samples(s["keyframeContext"], w, h, a, s["displayDurationUs"] / 1e6,
+                                                 lambda k: (fw * k.get("scale", 1.0), fh * k.get("scale", 1.0)))[0]["box"]})
         if not colour:
             note(s, a)
         if s.get("transition") and i:  # sits at this clip's head, centred on the cut (measured on the preview)
@@ -548,6 +552,70 @@ def anim(keys: dict, start: float, end: float, at_start: bool) -> tuple[str, int
     return "none", 0, None
 
 
+FILLS_FRAME = 0.99  # a fitted clip at least this share of the frame in both directions leaves no background to blur
+
+
+def clip_box(b: ir.Box) -> tuple[ir.Box | None, bool]:
+    """A box cut to the frame, and whether it had to be cut (by more than rounding). None when nothing is left."""
+    x0, y0, x1, y1 = max(0.0, b.x), max(0.0, b.y), min(1.0, b.x + b.w), min(1.0, b.y + b.h)
+    if x1 - x0 <= 0 or y1 - y0 <= 0:
+        return None, True
+    cut = max(abs(x0 - b.x), abs(y0 - b.y), abs(x1 - b.x - b.w), abs(y1 - b.y - b.h)) > 1e-6
+    return ir.Box(x=x0, y=y0, w=x1 - x0, h=y1 - y0), cut
+
+
+def vn_collage(scene: dict, slots: list[ir.Slot], at: list[str | None], L: list[dict], n: int, low: list[str], unsupported: list[str]) -> set[int]:
+    """Turn VN main-track slots into collage slots. A swappable photo or video above the main track that plays across a whole
+    slot is one box of it (a sticker that covers only part of a slot stays an overlay). The boxes are the clips' fitted,
+    cropped rectangles in layer order; the main clip's own rectangle is box 0 when it is swappable too. A main clip that is a
+    shot, with a blurred background (VN backgroundModel.blurRadius) and a fitted rectangle smaller than the frame, is a
+    blur_fill slot. A layer that plays across the next slot too continues in the same box. Returns id() of the layers used,
+    so they are not also written as overlays."""
+    w, h = scene["width"], scene["height"]
+    used: set[int] = set()
+    before: list[dict | None] = []  # the layer in each box of the previous slot
+    # only a layer that starts and ends on slot edges is a box: one that spills into a slot it does not cover would lose that part
+    edge = lambda f, side: any(abs(f - getattr(s, side)) <= 1 for s in slots)  # noqa: E731
+    paths = {id(x): sample_keys(x.get("samples"), w, h) for x in L
+             if x["kind"] == "footage" and x.get("swap") and edge(frame(x["start"]), "start") and edge(min(n, frame(x["end"])), "end")}
+    for sc, sid in zip(scene["slots"], at):
+        if sid is None:
+            continue
+        slot = next(s for s in slots if s.id == sid)
+        above = [x for x in L if paths.get(id(x)) and frame(x["start"]) <= slot.start + 1 and min(n, frame(x["end"])) >= slot.end - 1]
+        shot = sc["media"] in ("video", "photo")
+        blur = ((sc["raw"].get("background") or {}).get("blurRadius") or 0) if shot else 0
+        fit = ir.Box(x=sc["fit"][0] / w, y=sc["fit"][1] / h, w=sc["fit"][2] / w, h=sc["fit"][3] / h)
+        boxes: list[ir.Box] = []
+        owners: list[dict | None] = []
+        for rect, x in ([(fit, None)] if shot and sc["swap"] and above else []) + [(paths[id(x)][0].box, x) for x in above]:
+            box, cut = clip_box(rect)  # the main clip as a box, then each sticker's first rectangle
+            if box is None:
+                continue
+            if cut:
+                low.append(f"slots.{sid}.layout_boxes.{len(boxes)}")
+            if x is not None and len(paths[id(x)]) > 1:
+                unsupported.append(f"vn: box {x['name']} at {sc['start']:.2f}s moves; the template keeps its first rectangle")
+            boxes.append(box)
+            owners.append(x)
+        if not above and blur > 0:  # no stickers: is the background visible round the fitted clip?
+            box, _ = clip_box(fit)
+            if box and (box.w < FILLS_FRAME or box.h < FILLS_FRAME):
+                boxes, owners = [box], [None]
+        if not boxes:
+            before = []
+            continue
+        layout = "blur_fill" if not above and blur > 0 else "pip" if len(boxes) <= 2 else "collage"
+        slot.layout = ir.F[ir.Layout](value=layout, raw={"blur": blur} if layout == "blur_fill" else None, source=scene["app"])
+        slot.layout_boxes = boxes
+        slot.tiles = [ir.Tile(box=j, speed=[(0.0, float(x["speed"] if x else sc["speed"]))], reverse=bool(x["reverse"] if x else sc["reverse"]),
+                              continues=x is not None and j < len(before) and before[j] is x) for j, x in enumerate(owners)]
+        slot.speed, slot.reverse = [(0.0, 1.0)], False  # the motion belongs on the tiles
+        used |= {id(x) for x in owners if x is not None}
+        before = owners
+    return used
+
+
 def to_template(scene: dict, key: str) -> ir.Template:
     w, h = scene["width"], scene["height"]
     n = max(1, frame(scene["duration"]))
@@ -557,6 +625,7 @@ def to_template(scene: dict, key: str) -> ir.Template:
     # Premiere footage on the timeline is the user's shots; After Effects footage in a .mogrt is packed assets
     foot = [x for x in L if x["kind"] == "footage" and x["blend"] == "normal" and scene["app"] == "premiere"]
     texts, layers, overlays, effects, transitions = [], [], [], [], []
+    used: set[int] = set()  # layers that became boxes of a collage slot
 
     def add_fx(name: str, a: int, b: int, fxs: list):
         for fx in fxs:
@@ -584,6 +653,7 @@ def to_template(scene: dict, key: str) -> ir.Template:
             add_fx(sid, a, b, s.get("effects", []))
         if slots:
             slots[0].start, slots[-1].end = 0, n  # slots tile 0..n
+            used = vn_collage(scene, slots, at, L, n, low, unsupported)
         joins = {tr["before"]: tr for tr in scene.get("transitions", []) if tr["before"] < len(at)}
         for a, b in zip(slots, slots[1:]):  # one entry per boundary, hard cuts included, so slots tile with no gap
             tr = joins.get(at.index(b.id))
@@ -646,7 +716,7 @@ def to_template(scene: dict, key: str) -> ir.Template:
                                    outline_w=x.get("outline_px", 0) / h, shadow=bool((x.get("raw_style") or {}).get("shadow")), align=x["align"] or "center"),
                 anim_in=ir.F[ir.TextAnim](value=ai, raw={"edge_frames": ai_n, **how}, source=scene["app"], conf=0.5 if x.get("animators") else x.get("anim_conf", 1.0)), anim_in_frames=ai_n,
                 anim_out=ir.F[ir.TextAnim](value=ao, raw={"edge_frames": ao_n, **how}, source=scene["app"], conf=0.5 if x.get("animators") else x.get("anim_conf", 1.0)), anim_out_frames=ao_n))
-        elif x["kind"] == "footage" and (x["blend"] != "normal" or x not in foot):
+        elif x["kind"] == "footage" and id(x) not in used and (x["blend"] != "normal" or x not in foot):
             vn = {"track": x["track"], "colour": x["color"], "speed": x["speed"], "reverse": x["reverse"], **x["raw"]} if "raw" in x else {}
             overlays.append(ir.Overlay(id=f"o{len(overlays) + 1:02d}", start=a, end=b,
                                        # After Effects footage keeps its full-frame key: its stored labels were built that way
@@ -666,7 +736,7 @@ def to_template(scene: dict, key: str) -> ir.Template:
               "src_fps": scene["src_fps"], "duration_s": scene["duration"]}
     if scene["app"] == "vn":  # swappable must equal VN's own clip count (template.json "clips")
         source |= {"music": scene["music"], "tail": scene.get("tail"), "declared_clips": scene["declared_clips"],
-                   "swappable": sum(s.media.binding == "swap" for s in slots) + sum(o.binding == "swap" for o in overlays)}
+                   "swappable": sum(s.media.binding == "swap" for s in slots) + sum(o.binding == "swap" for o in overlays) + len(used)}
     return ir.Template(v=1, key=key, n_frames=n, audio="", slots=slots, transitions=transitions, texts=texts, layers=layers, overlays=overlays,
                        effects=effects, unsupported=unsupported, low_conf=low, narrative={"source": source})
 
