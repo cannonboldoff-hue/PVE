@@ -8,6 +8,7 @@ digital glitch, echo) change the shot under them, so they are drawn here, at exp
 A filter that cannot be made stays a report row and the export goes on. The video has no audio: the reference reel's own
 audio is added where the product exports (T4), never analysed."""
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -18,6 +19,9 @@ TIMEOUT = 600  # seconds per FilmCraft export: a full-size reel renders at about
 
 
 def filmcraft_cli() -> Path | None:
+    env = os.environ.get("FILMCRAFT_CLI")  # a Linux build (Colab) lives outside tools-bin
+    if env and Path(env).is_file():
+        return Path(env)
     found = sorted((ROOT / "tools-bin" / "filmcraft").glob("*/filmcraft-cli.exe"))
     return found[-1] if found else None
 

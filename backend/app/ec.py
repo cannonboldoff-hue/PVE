@@ -12,6 +12,7 @@ these parts instead."""
 import hashlib
 import json
 import math
+import os
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -266,6 +267,9 @@ def valid(effect: str, params: dict, w: int, h: int) -> tuple[dict, list[str]]:
 
 
 def cli() -> Path | None:
+    env = os.environ.get("EFFECTCRAFT_CLI")  # a Linux build (Colab) lives outside tools-bin
+    if env and Path(env).is_file():
+        return Path(env)
     found = sorted((ROOT / "tools-bin" / "effectcraft").glob("*/effectcraft-cli.exe"))
     return found[-1] if found else None
 

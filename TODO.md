@@ -59,3 +59,12 @@ Sorted by priority (P0 first). Each item follows the same fields. The detector, 
 - **Status 2026-11-25 (C6):** captions, `fit`, masks on effects, fonts, LUT files, cutouts (Roto Brush), text behaviours and the talking-head guidance are in; see `docs/Implementation-Plan.md` C6. SYSTEM is 9,606 tokens. Open: classical Roto Brush on real footage, a real reel from the sampler with captions and cutouts, a talking-head D1 family and gold reel, the full `pytest -m render` after C6.
 - **Open:** (1) SYSTEM prompt is 9,199 tokens (Qwen3-VL tokenizer): decide at T0 whether that fits the chunk (EffectCraft settings, 6.2k more, are left out of the prompt); (2) captions with `burnCaptions`, `scale_to_frame`, masks on effects; (3) effects that draw nothing at defaults or with 6 probes stay raw; (4) a real reel render from the widened D1 sampler was not run.
 - **Found via:** user question 2026-11-23, why colour grading, keyframes, masks and styled text were not in the capability table.
+
+---
+
+### D1-SCALE — Run `Syntatic.ipynb` on Colab (10,000 synthetic reels)
+- **Priority:** P1
+- **Category:** Data
+- **Description:** Make `pve_code.zip` (`python -m tools.colab_zip`), upload it to `MyDrive/pve_synth/`, run the notebook cell by cell. Cell 5 (smoke render) is the gate: Linux FilmCraft / EffectCraft headless on Colab is untried.
+- **Dependencies:** Drive with 100 GB free; a Linux build of FilmCraft 0.20.1 and EffectCraft 0.24.1 (the notebook looks for a release, then builds from source); the OpenVid-1M licence risk in `docs/Security.md` 4.2.
+- **Not verified:** the notebook has not been run; the render time per reel is unmeasured.

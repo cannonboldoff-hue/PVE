@@ -6,6 +6,8 @@ the user's own photos and videos (data/data/files/<n>/). The label is the templa
 Writes training/synthetic/reel_NN/{reel.mp4, template.json (ir.compact), record.json}; record.json is
 {reel_id, source: synthetic, frames, gap_notes, label, covers}. Folder n of the media feeds reel n."""
 import json
+import os
+from functools import lru_cache
 import random
 import subprocess
 import sys
@@ -58,28 +60,38 @@ def capability() -> dict[str, list[str]]:
             continue
         if r["field"] not in D1_FIELDS:  # crop rows are FilmCraft's own, under the collage
             continue
-        if r["writes"] and r["renders"] is True:
+        if r["writes"] and r["renders"] is True and not (r["field"] == "transition" and r["id"] in convert.PROMOTED_TRANSITIONS):
             out.setdefault(r["field"], []).append(r["id"])
     return out
 
 
+PHOTO_TAG = "_photo"  # a normalised clip whose stem ends like this was a still (the numbered folders mark theirs by PHOTOS instead)
+
+
+def is_photo(p: Path) -> bool:
+    return p.stem.endswith(PHOTO_TAG) or p.stem.split("_")[-1] in PHOTOS
+
+
+def normalise(f: Path, out: Path, codec: str = "libx264") -> Path:
+    """One photo or video as a 12 s clip at W x H, 30 fps (`codec` h264_nvenc on a GPU box). A photo drifts in slowly so speed and zoom show on it."""
+    if not out.exists():
+        cover = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
+        if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
+            src = ["-loop", "1", "-framerate", "30", "-i", str(f)]
+            vf = f"scale={2 * W}:{2 * H}:force_original_aspect_ratio=increase,crop={2 * W}:{2 * H},zoompan=z='1+0.0006*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps=30,format=yuv420p"
+        else:
+            src = ["-stream_loop", "-1", "-i", str(f)]
+            vf = f"{cover},fps=30,format=yuv420p"
+        tmp = out.with_suffix(".part.mp4")  # a killed run leaves no half-written clip that `exists()` would trust
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *src, "-t", str(SOURCE_SECONDS), "-vf", vf, "-an", "-c:v", codec, str(tmp)], check=True, timeout=300)
+        tmp.replace(out)
+    return out
+
+
 def sources(folder: Path, work: Path) -> list[Path]:
-    """The folder's photos and videos as 12 s clips at W x H, 30 fps. A photo drifts in slowly so speed and zoom show on it."""
+    """The folder's photos and videos as 12 s clips at W x H, 30 fps."""
     work.mkdir(parents=True, exist_ok=True)
-    done = []
-    for f in sorted(folder.iterdir(), key=lambda p: int(p.stem)):
-        out = work / f"{folder.name}_{f.stem}.mp4"
-        if not out.exists():
-            cover = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
-            if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
-                src = ["-loop", "1", "-framerate", "30", "-i", str(f)]
-                vf = f"scale={2 * W}:{2 * H}:force_original_aspect_ratio=increase,crop={2 * W}:{2 * H},zoompan=z='1+0.0006*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps=30,format=yuv420p"
-            else:
-                src = ["-stream_loop", "-1", "-i", str(f)]
-                vf = f"{cover},fps=30,format=yuv420p"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", *src, "-t", str(SOURCE_SECONDS), "-vf", vf, "-an", str(out)], check=True, timeout=300)
-        done.append(out)
-    return done
+    return [normalise(f, work / f"{folder.name}_{f.stem}.mp4") for f in sorted(folder.iterdir(), key=lambda p: int(p.stem))]
 
 
 def box(x: float, y: float, w: float, h: float) -> ir.Box:
@@ -91,6 +103,7 @@ def move(s: ir.Slot, kind: str, r: int) -> None:
     last = s.end - 1
     if kind == "speed":
         s.speed = [(0.0, 1.0), (0.5, [1.5, 2.0, 0.5][r % 3])]
+        s.speed_ramp = r % 2 == 1  # every other reel ramps smoothly, the rest step
     elif kind == "reverse":
         s.reverse = True
     elif kind == "freeze":
@@ -122,10 +135,23 @@ def shown(ty: str) -> dict:
     return dict(rc.SHOWN.get(ty) or rc.KEY_SHOWN.get(ty) or {})
 
 
+@lru_cache(maxsize=1)
+def drawing_settings() -> dict[str, set[str]]:
+    """effect id -> its settings a `via: sweep` render showed drawing (a choice counts when any option did)."""
+    out: dict[str, set[str]] = {}
+    for r in json.loads(convert.CAPABILITY.read_text(encoding="utf-8")):
+        if r.get("via") == "sweep" and r["engine"] == "fc" and r["renders"] is True:
+            eff, _, setting = r["id"].partition(".")
+            out.setdefault(eff, set()).add(setting.split("=")[0])
+    return out
+
+
 def pick_settings(ty: str, rng: random.Random) -> dict:
     """1 to 3 of an effect's own settings at a value away from FilmCraft's default, inside its range, so the model learns that settings exist."""
     cat, flat = convert.effect_catalogue().get(ty, {}), prompt_gen.flat()
     names = [k for k, i in cat.items() if i["type"] in SETTING_KINDS and not k.endswith("_on") and f"{ty}.{k}" not in flat]
+    drew = drawing_settings().get(ty)  # C7: when a one-setting sweep measured this effect, deal only the settings it saw draw
+    names = [k for k in names if k in drew] if drew else names
     out = {}
     for k in rng.sample(names, min(len(names), rng.randint(1, 3))):
         i = cat[k]
@@ -201,6 +227,11 @@ def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
         texts.append(ir.TextEvent(id=f"t{len(texts) + 1:02d}", start=a, end=a + TEXT_LEN, text=WORDS[(r + j) % len(WORDS)],
                                   keys=[ir.Key(frame=a, box=box(0.08, [0.3, 0.55][j % 2], 0.84, 0.14))],
                                   style=ir.TextStyle(size=0.07, **rc.TEXT_STYLE_VARIANTS[sid][0])))
+    for s_ in slots:  # C8 H3: a held shot carries a title over exactly the held frames (freeze-frame with a title)
+        for fa, fb in s_.freeze:
+            a = s_.start + fa
+            texts.append(ir.TextEvent(id=f"t{len(texts) + 1:02d}", start=a, end=s_.start + fb, text=WORDS[(r + len(texts)) % len(WORDS)], role="title",
+                                      keys=[ir.Key(frame=a, box=box(0.08, 0.4, 0.84, 0.14))], style=ir.TextStyle(size=0.07)))
     kinds = cap["overlay"]
     a = 100 + 50 * (r % 15)  # wraps so the 60-frame overlay ends by frame 860, inside the 900-frame reel
     overlays = [ir.Overlay(id="o01", kind=kinds[r % len(kinds)], start=a, end=a + 60,
@@ -234,7 +265,7 @@ def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
     t = ir.Template(v=1, key=f"synth_{r + 1:02d}", n_frames=N, narrative={"source": {"width": W, "height": H}}, slots=slots,
                     transitions=trans, effects=effects, texts=texts, overlays=overlays, layers=layers, captions=captions)
     for s_, row in zip(slots, convert.assets(t)):  # the label says what the slot's first canvas is
-        s_.media = ir.F[ir.Media](value="photo" if media[row[0] % len(media)].stem.split("_")[-1] in PHOTOS else "video")
+        s_.media = ir.F[ir.Media](value="photo" if is_photo(media[row[0] % len(media)]) else "video")
     return t
 
 
@@ -263,7 +294,9 @@ def covers(t: ir.Template) -> set[tuple[str, str]]:
     c |= {("shape_style", i) for o in t.overlays if o.style for i, (f, _) in rc.SHAPE_STYLE_VARIANTS.items() if all(getattr(o.style, k) == v for k, v in f.items())}
     masks = [(m, False) for s in t.slots for m in s.masks] + [(m, True) for L in t.layers for m in L.masks]
     for m, on_layer in masks:
-        c |= {("mask", i) for i, (v, _) in rc.MASK_VARIANTS.items() if _mask_has(m, v)} | ({("mask", "on_layer")} if on_layer else set()) | ({("mask", "on_effect")} if any(e.masks for e in t.effects) else set())
+        c |= {("mask", i) for i, (v, _) in rc.MASK_VARIANTS.items() if _mask_has(m, v)} | ({("mask", "on_layer")} if on_layer else set())
+    if any(e.masks for e in t.effects):  # not inside the loop: a reel whose only mask is on its effect has no slot or layer mask to loop over
+        c.add(("mask", "on_effect"))
     for x in t.texts:
         c |= {("text_style", i) for i, (f, _) in rc.TEXT_STYLE_VARIANTS.items() if all(getattr(x.style, k) == v for k, v in f.items())
               and x.anim_in.value == "none"}
@@ -287,8 +320,9 @@ def shrink(mp4: Path) -> None:
     """FilmCraft's h264 export is fixed at about 20 Mbit/s (--quality changes nothing, measured 2026-11-23): 75 MB for 30 s.
     Re-encode on the GPU (h264_nvenc, cq 23: 6 MB for a 30 s reel, 2 s, measured 2026-11-23 on an RTX 2050); the frames and their count are unchanged."""
     tmp = mp4.with_suffix(".small.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-c:v", "h264_nvenc", "-rc", "vbr", "-cq", "23", "-b:v", "0", "-preset", "p5", "-pix_fmt", "yuv420p", "-an", str(tmp)],
-                   check=True, timeout=600)
+    enc = (["-c:v", "libx264", "-crf", "23", "-preset", "veryfast"] if os.environ.get("PVE_ENCODER") == "libx264"  # a box whose ffmpeg has no NVENC
+           else ["-c:v", "h264_nvenc", "-rc", "vbr", "-cq", "23", "-b:v", "0", "-preset", "p5"])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), *enc, "-pix_fmt", "yuv420p", "-an", str(tmp)], check=True, timeout=600)
     tmp.replace(mp4)
 
 

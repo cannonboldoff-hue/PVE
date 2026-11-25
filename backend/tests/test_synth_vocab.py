@@ -1,0 +1,82 @@
+"""synth_vocab: the dealt vocabulary rows are exactly what the template carries, and the template survives ir.expand."""
+from pathlib import Path
+
+from app import ir
+from tools import synth_reels as sr
+from tools import synth_vocab as sv
+
+MEDIA = [Path(f"m{i}{sr.PHOTO_TAG if i % 4 == 0 else '_vid'}.mp4") for i in range(11)]
+
+
+def built(r: int) -> ir.Template:
+    return sv.deal(sr.build(r, sr.capability(), MEDIA), r, r // sr.REELS)
+
+
+def test_value_is_valid_and_away_from_default():
+    assert sv.value({"type": "float", "min": 0.0, "max": 100.0, "default": {"Float": 0.0}}, 0) == 25.0
+    assert sv.value({"type": "float", "min": 0.0, "max": 100.0, "default": {"Float": 0.0}}, 1) == 75.0
+    assert sv.value({"type": "float", "default": 0.0}, 0) == 50.0  # EffectCraft lists no range: the sweep's far value
+    assert sv.value({"type": "float", "default": 5.0}, 0) == 20.0
+    assert sv.value({"type": "bool", "default": True}, 0) is False
+    assert sv.value({"type": "choice", "default": 0, "options": ["a", "b", "c"]}, 0) == "b"
+    assert sv.value({"type": "choice", "default": 0, "options": ["a", "b", "c"]}, 1) == "c"
+    assert sv.value({"type": "color", "default": [1, 0, 0, 1]}, 0) == sr.COLOURS[0]
+    assert sv.value({"type": "point2", "default": [0.5, 0.5]}, 1) == [0.75, 0.25]
+
+
+def test_every_effect_carries_its_rotating_share_of_settings():
+    t = built(0)
+    for e in t.effects:
+        lst = sv.settings().get(e.type.value)
+        if lst:
+            want = {lst[(sv.PER_EFFECT * 0 + i) % len(lst)][0] for i in range(min(sv.PER_EFFECT, len(lst)))}
+            assert want <= set(e.params), (e.type.value, want, set(e.params))
+    # a later round deals other settings of an effect that has more than PER_EFFECT of them
+    t1 = built(sr.REELS)
+    many = {ty for ty, lst in sv.settings().items() if len(lst) > sv.PER_EFFECT}
+    both = [ty for ty in many if any(e.type.value == ty for e in t.effects) and any(e.type.value == ty for e in t1.effects)]
+    for ty in both:
+        a = next(e for e in t.effects if e.type.value == ty)
+        b = next(e for e in t1.effects if e.type.value == ty)
+        assert set(a.params) != set(b.params)
+
+
+def test_drew_false_rows_are_dealt_and_listed_invisible(monkeypatch):
+    """The vocabulary file has no drew:false row right now (the user regenerated it 2026-11-25); the sampler still deals one if it comes back."""
+    row = {"engine": "fc", "field": "param", "id": "brightness_contrast.brightness", "drew": False,
+           "spec": {"id": "brightness", "type": "float", "min": -100.0, "max": 100.0, "default": {"Float": 0.0}}}
+    monkeypatch.setattr(sv, "rows", lambda: [row])
+    sv.settings.cache_clear()
+    try:
+        t = ir.Template(v=1, key="x", n_frames=900, slots=[ir.Slot(id="s01", start=0, end=900)],
+                        effects=[ir.Effect(id="e1", type=ir.F[ir.EffectType](value="brightness_contrast"), start=0, end=45)])
+        sv.deal(t, 0, 0)
+        assert t.effects[0].params == {"brightness": -50.0}  # 25 % of -100..100, away from the default 0
+        assert sv.invisible(sv.carries(t)) == ["param:brightness_contrast.brightness"]
+    finally:
+        monkeypatch.undo()
+        sv.settings.cache_clear()
+
+
+def test_carried_fields_and_roundtrip():
+    t = built(3)
+    assert any(x.behavior != "none" for x in t.texts)
+    assert {x.style.font for x in t.texts if x.anim_in.value != "none"} <= set(sv.ids("font"))
+    assert t.slots[0].fit == "native"  # r odd
+    assert built(2).slots[0].fit == "fit"
+    back = ir.expand(ir.compact(t))
+    assert sv.carries(back) == sv.carries(t)  # nothing the sampler wrote is lost by the round trip the model is trained on
+
+
+def test_slow_motion_follows_the_slowed_slot():
+    t = built(2)  # reel 2 ramps 0.5x on its speed slot (sr.move: [1.5, 2.0, 0.5][r % 3])
+    slowed = [s for s in t.slots if any(f < 1 for _, f in s.speed)]
+    assert slowed and all(s.slow_motion in sv.SLOW for s in slowed)
+    assert all(s.slow_motion == "sampling" for s in t.slots if s not in slowed)
+
+
+def test_unrepresentable_rows_are_raw_or_without_a_form():
+    un = set(sv.unrepresentable())
+    assert "lut:cube" in un
+    assert not any(k.startswith("crop:") for k in un)  # implicit, not unrepresentable
+    assert all(k.split(":")[0] in {"param", "text", "shape", "effect", "transition", "motion", "time_remap", "opacity", "keyed_param", "lut"} for k in un)
