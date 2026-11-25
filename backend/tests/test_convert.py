@@ -547,7 +547,7 @@ def test_overlays_are_shape_layers_on_their_box_path():
         ir.Overlay(id="o06", kind="shape", start=0, end=30)])
     p, report = convert.to_project(t)
     assert [(r["kind"], r["id"], r["reason"]) for r in report] == [
-        ("overlay", "o05", convert.LOSS_NO_WRITER), ("overlay", "o06", convert.LOSS_NO_OVERLAY_KEYS)]
+        ("overlay", "o05", convert.LOSS_NO_ASSET), ("overlay", "o06", convert.LOSS_NO_OVERLAY_KEYS)]
     w, h = 1080, 1920
     a = shape_params(p, "Overlay o01")
     assert (a["size"], a["position"], a["fill"], a["stroke"]) == (

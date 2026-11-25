@@ -26,6 +26,8 @@ from app import ec, ir
 
 TICKS = 254_016_000_000
 FPS = ir.FPS
+PNG_MAGIC = bytes([0x89]) + b"PNG" + bytes([0x0D, 0x0A, 0x1A, 0x0A])
+STICKER_DIR = Path(__file__).resolve().parents[1] / "assets" / "stickers"  # C8: the bundled sticker and emoji pictures, one PNG with alpha per id
 CAPABILITY = Path(__file__).resolve().parents[2] / "docs" / "capability.json"
 ALIGN = {"left": 0, "center": 1, "right": 2}  # filmcraft_project::graphic::ALIGN_OPTS
 SAT, VAL = 0.65, 0.9  # asset colours: saturated enough to be far from a neighbour, not so bright they hide a white text
@@ -34,10 +36,11 @@ TRANSITIONS = [i for i in get_args(ir.TransitionType) if i not in ("cut", "other
 # The mask parts the converter writes, as capability.json rows (field "mask"): a shape, a mode, and the four settings.
 TEXT_STYLE_CASES = ["outline", "box", "gradient", "gradient_angle", "shadow", "shadow_color", "shadow_distance", "shadow_blur", "caps_all", "caps_small",
                     "tracking", "leading", "underline", "outline2", "box_opacity", "box_size", "box_radius", "shadow_opacity", "baseline_shift", "italic",
-                    "vertical"]  # the text style parts the converter writes, as capability.json rows (field "text_style")
+                    "vertical", "bold"]  # the text style parts the converter writes, as capability.json rows (field "text_style")
 SHAPE_STYLE_CASES = ["form=ellipse", "form=polygon", "sides", "fill", "gradient", "gradient_angle", "stroke", "shadow", "shadow_color", "shadow_distance"]
 CAPTION_CASES = ["caption_track", "caption_box", "caption_outline", "caption_anchor", "caption_align"]  # the caption parts the converter writes, as rows (field "caption")
 FONT_CASES = ["JetBrains Mono", "Noto Serif", "Arial", "Impact", "Calibri"]  # fonts that draw other than FilmCraft's fallback (Inter); the first two are bundled, the rest are Windows system fonts
+KNOWN_FONTS = {"Inter", *FONT_CASES}  # Inter is FilmCraft's fallback; any other family may not resolve headless (measured: system fonts are not all found), so it is reported
 SLOW_MOTION = {"blend": "frameBlending", "flow": "opticalFlow"}  # ir.Slot.slow_motion -> FilmCraft's time_interpolation (this enum serialises in camelCase)
 MASK_CASES = ["shape=ellipse", "shape=rect", "shape=polygon", *(f"mode={m}" for m in get_args(ir.MaskMode)), "inverted", "feather", "expansion", "opacity",
               "on_layer", "on_effect"]
@@ -47,7 +50,10 @@ EFFECTS = [i for i in get_args(ir.EffectType) if i != "other" and not i.startswi
 # cannot take them all; tools/synth_reels.py leaves these out until D1 widens it. Each C4 step adds its ids here.
 PROMOTED: set[str] = {"lumetri", "levels", "proc_amp", "gamma_correction", "asc_cdl", "channel_mix", "color_replace", "extract", "sharpen",
                       "unsharp_mask", "compound_blur", "color_emboss", "four_color_gradient", "gradient", "lens_flare", "lighting_effects",
-                      "rounded_crop", "basic_3d", "ultra_key", "color_key", *ec.GENERATORS[3:]}  # the EffectCraft generators after the first three
+                      "rounded_crop", "basic_3d", "ultra_key", "color_key", "transform", "luma_key", "simple_text", "reduce_interlace_flicker", "alpha_adjust", "grow", "shrink", "move", "spacer", "cineon_converter", "clone", "stroke", *ec.GENERATORS[3:], "offset", "track_matte", "corner_pin", "drop_shadow", "long_shadow", "video_limiter"}  # the EffectCraft generators after the first three
+# C8/C9: transitions added after D1 was written. A reel has 8 free slot boundaries, so a round of ten reels can deal 80 transitions and the table has more:
+# tools/synth_reels.py leaves these out until D1 widens it (the same arrangement as PROMOTED for effects).
+PROMOTED_TRANSITIONS = ("text_animator", "typewriter", "morph_cut", "motion_camera", "motion_tween", "shape_dissolve", "shape_flow")
 WRITERS: set[tuple[str, str]] = ({("text_preset", "fadeIn"), ("text_preset", "fadeOut")} | {("transition", i) for i in TRANSITIONS}
                                  | {("effect", i) for i in EFFECTS} | {(f, f) for f in ("speed", "reverse", "freeze", "camera")} | {("tiles", "layout_boxes")}
                                  | {("overlay", k) for k in ("shape", "frame", "progress_bar")}
@@ -71,6 +77,9 @@ LOSS_CLAMPED = "window clamped to the two neighbouring slots"
 LOSS_EFFECT_WINDOW = "empty window, or the window is outside the reel"
 LOSS_EFFECT_CLAMPED = "window clamped to the reel"
 LOSS_NO_EFFECT_PARAM = "this effect has no such parameter, or the value is not usable"
+LOSS_PARAM_FLAT = "this setting is measured to draw nothing (docs/capability.json), so it is not written"
+LOSS_FONT = "a font outside the measured list: FilmCraft may fall back to Inter"
+RAMP_STEP = 3  # frames per constant piece of a smooth speed ramp: smaller follows the curve more closely, but every piece is a clip in the project
 LOSS_BAD_SPEED = "speed factors must be positive and positions 0..1"
 LOSS_BAD_FREEZE = "freeze range outside the slot"
 LOSS_LABEL_ONLY = "a camera label with no path or shake to draw"
@@ -89,6 +98,8 @@ LOSS_EC_FAILED = "EffectCraft could not render it"
 LOSS_PRESET_PATH = "a text animation preset on text that also moves along a path"
 LOSS_PRESET_SIDE = "the preset is not an in (or out) animation"
 LOSS_PRESET_TIMING = "the preset runs for its own length, not the template's frame count"
+LOSS_NO_ASSET = "a sticker or emoji that names no picture (asset is empty)"
+LOSS_BAD_ASSET = "a sticker or emoji whose asset is not one of the bundled pictures (backend/assets/stickers)"
 LOSS_NO_OVERLAY_KEYS = "an overlay with no box keys"
 LOSS_FILTER = "a filter: it needs the shot under it, so it is drawn when the project is exported (app/export.py), not in the editable project"
 LOSS_BAD_BOX = "a box is empty or outside the frame"
@@ -236,6 +247,16 @@ def slot_problem(s: ir.Slot, field: str) -> str | None:
     return None
 
 
+def ramp_factor(at: list[tuple[int, float]], x: float) -> float:
+    """The speed factor at frame x when it changes linearly between the points `at` (frame, factor), and holds the end values outside them."""
+    if x <= at[0][0]:
+        return at[0][1]
+    for (a0, f0), (a1, f1) in zip(at, at[1:]):
+        if a0 <= x < a1:
+            return f0 + (f1 - f0) * (x - a0) / (a1 - a0)
+    return at[-1][1]
+
+
 def slot_pieces(s: ir.Slot, base: int, use: set[str], splits: tuple[int, ...] = ()) -> tuple[list[dict], float]:
     """Cut a slot into constant-speed pieces. Each piece is {a, b (frames from the slot start), speed, src (source frame
     it starts at), reverse, hold (the source frame it holds, or None)}. The source cursor starts at `base` (frames kept
@@ -249,13 +270,17 @@ def slot_pieces(s: ir.Slot, base: int, use: set[str], splits: tuple[int, ...] = 
         at.insert(0, (0, 1.0))
     frozen = [(max(0, a), min(n, b)) for a, b in s.freeze] if "freeze" in use else []
     marks = {0, n} | {a for a, _ in at if 0 < a < n} | {x for ab in frozen for x in ab} | {x for x in splits if 0 < x < n}
+    ramp = s.speed_ramp and "speed" in use
+    if ramp:  # a smooth ramp: extra cuts every RAMP_STEP frames between two speed points
+        for (a0, _), (a1, _) in zip(at, at[1:]):
+            marks |= {x for x in range(a0 + RAMP_STEP, min(a1, n), RAMP_STEP) if 0 < x < n}
     pieces, cur = [], float(base)
     xs = sorted(marks)
     for a, b in zip(xs, xs[1:]):
         if any(fa <= a < fb for fa, fb in frozen):
             pieces.append({"a": a, "b": b, "speed": 1.0, "src": cur, "reverse": False, "hold": cur})
         else:
-            f = [f for fa, f in at if fa <= a][-1]
+            f = ramp_factor(at, (a + b) / 2) if ramp else [f for fa, f in at if fa <= a][-1]
             pieces.append({"a": a, "b": b, "speed": f, "src": cur, "reverse": False, "hold": None})
             cur += (b - a) * f
     if "reverse" in use:
@@ -451,6 +476,11 @@ def coerce(info: dict, value, w: int = 0, h: int = 0) -> dict | None:
     return None
 
 
+def flat_param(ty: str, k: str) -> bool:
+    """True when a converter row measured this setting and found it draws nothing (hdr_* needs an HDR sequence, hsl_hue and hsl_denoise show no change)."""
+    return (capability().get(("effect_param", f"{ty}.{k}")) or {}).get("renders") is False
+
+
 def effect_params(e: ir.Effect, w: int, h: int) -> tuple[dict, list[str]]:
     """FilmCraft params of an effect: strength moves the primary parameters between their two ends, "amount" replaces the
     strength-1 end of the first one, "color" sets the colour parameter, and any other key that is one of the effect's own
@@ -472,6 +502,8 @@ def effect_params(e: ir.Effect, w: int, h: int) -> tuple[dict, list[str]]:
             continue
         if k == "color" and ty in EFFECT_COLOUR and is_hex(v):
             params[EFFECT_COLOUR[ty]] = P("Color", rgba(v))
+        elif flat_param(ty, k):
+            dropped.append(k)
         elif (val := coerce(effect_catalogue().get(ty, {}).get(k, {}), v, w, h)) is not None:
             params[k] = val
         else:
@@ -695,6 +727,41 @@ def text_layout(t: ir.TextEvent, w: int, h: int) -> tuple[str, bool]:
     return text, max(1, round(rest.h * h / (size * 1.2))) > text.count(chr(10)) + 1
 
 
+def stickers() -> dict[str, Path]:
+    """The bundled pictures by id (file name without .png); empty when the folder has none. Read on each call so a picture added later is seen."""
+    return {p.stem: p for p in sorted(STICKER_DIR.glob("*.png"))} if STICKER_DIR.is_dir() else {}
+
+
+def png_size(p: Path) -> tuple[int, int] | None:
+    """(width, height) from a PNG's header, or None when the file is not a PNG."""
+    head = p.read_bytes()[:24]
+    return (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) if head[:8] == PNG_MAGIC and len(head) == 24 else None
+
+
+def sticker_clip(b: "Builder", o: ir.Overlay, path: Path, w: int, h: int) -> dict | None:
+    """An image clip for a sticker or emoji overlay: the picture scaled so its height is the box height, centred on the box, keyed along
+    the overlay's box path (position, scale, rotation, opacity). None when the file is not a usable PNG."""
+    size = png_size(path)
+    if not size or o.end <= o.start:
+        return None
+    sw, sh = size
+    info = b.video_info(path.name, "Movie", tk(o.end) - tk(o.start), sw, sh)
+    info["video"]["has_alpha"] = True
+    c = b.clip(b.media_item(path.name, {"File": {"path": str(path.resolve())}}, info), f"{o.id} {o.asset}", o.start, o.end)
+    ks = sorted(o.keys, key=lambda k: k.frame)
+    ks = [k for k in ks if o.start <= k.frame <= o.end] or ks[:1]
+    prm, opa = c["effects"][0]["params"], c["effects"][1]["params"]
+    prm["anchor"] = P("Vec2", {"x": sw / 2, "y": sh / 2})  # in source pixels: scale and rotation turn about the picture's centre
+    vals = {"position": ("Vec2", lambda k: {"x": (k.box.x + k.box.w / 2) * w, "y": (k.box.y + k.box.h / 2) * h}, prm),
+            "scale": ("Float", lambda k: round(k.box.h * h / sh * 100, 4), prm), "rotation": ("Float", lambda k: k.rotation, prm),
+            "opacity": ("Float", lambda k: round(k.opacity * 100, 2), opa)}
+    for name, (kind, fn, target) in vals.items():
+        target[name] = P(kind, fn(ks[0]))
+        if len(ks) > 1:
+            target[name]["keyframes"] = [{"time": tk(k.frame) - tk(o.start), "value": {kind: fn(k)}, "interp": INTERP[k.ease]} for k in ks]
+    return c
+
+
 def overlay_shape(o: ir.Overlay, w: int, h: int) -> dict:
     """A FilmCraft shape layer for a shape, frame or progress bar overlay: white, on its box path. A frame is the outline
     only; a progress bar with a single box grows from nothing to that box over the overlay."""
@@ -728,6 +795,7 @@ def overlay_shape(o: ir.Overlay, w: int, h: int) -> dict:
         keyed("position", "Vec2", [(0, {"x": left, "y": pos(k0)["y"]}), (d, pos(k0))])
     if o.style and kind == "shape":
         params |= shape_style_params(o.style, h)
+    params |= layer_params("graphic_shape", o.params, w, h)[0]
     return {"effect": "graphic_shape", "enabled": True, "params": params}
 
 
@@ -763,7 +831,7 @@ LOSS_STYLE_PRESET = "a text style beyond fill, font and size, on text drawn by a
 # What a lost text_style row sends back to default in the rendered label (the fields style_params writes beyond fill, font, size, align)
 STYLE_RESET = {"outline_w": 0.0, "box": None, "gradient": [], "gradient_angle": 0.0, "shadow_color": None, "shadow_distance": 0.0,
                "shadow_blur": 0.0, "caps": "normal", "tracking": 0.0, "leading": 0.0, "underline": False, "outline2_w": 0.0, "box_opacity": 1.0,
-               "box_size": 0.0, "box_radius": 0.0, "shadow_opacity": 1.0, "baseline_shift": 0.0, "italic": False, "vertical": False}
+               "box_size": 0.0, "box_radius": 0.0, "shadow_opacity": 1.0, "baseline_shift": 0.0, "italic": False, "vertical": False, "bold": False}
 
 
 def style_params(s: ir.TextStyle, h: int) -> dict:
@@ -784,6 +852,8 @@ def style_params(s: ir.TextStyle, h: int) -> dict:
         p["baseline_shift"] = P("Float", s.baseline_shift * h)
     if s.italic:
         p["faux_italic"] = P("Bool", True)
+    if s.bold:
+        p["faux_bold"] = P("Bool", True)
     if s.vertical:
         p["vertical"] = P("Bool", True)
     if len(s.gradient) == 2:
@@ -809,6 +879,37 @@ def style_params(s: ir.TextStyle, h: int) -> dict:
     return p
 
 
+CLIP_PARAM_EFFECT = {"motion": 0, "opacity": 1, "time_remap": 2}  # which of a clip's built-in effects (Builder.motion) a "motion.x" or "time_remap.x" setting goes to
+
+
+def layer_params(layer: str, given: dict, w: int, h: int) -> tuple[dict, list[str]]:
+    """Any setting of FilmCraft's text or shape layer by its id (the catalogue's `graphic_text` or `graphic_shape`), coerced to its type and
+    range; a text setting takes the string. Returns the parameters and the ids it could not use."""
+    cat, out, dropped = effect_catalogue().get(layer, {}), {}, []
+    for k, v in given.items():
+        info = cat.get(k, {})
+        if info.get("type") == "text" and isinstance(v, str):
+            out[k] = {"value": {"Text": v}}
+        elif (val := coerce(info, v, w, h)) is not None:
+            out[k] = val
+        else:
+            dropped.append(k)
+    return out, dropped
+
+
+def clip_param_values(given: dict, w: int, h: int) -> tuple[list[tuple[int, str, dict]], list[str]]:
+    """(effect index, setting, parameter) for each usable "motion.x" / "time_remap.x" key of Slot.clip_params, and the keys it could not use."""
+    ok, dropped = [], []
+    for key, v in given.items():
+        eff, _, name = key.partition(".")
+        val = coerce(effect_catalogue().get(eff, {}).get(name, {}), v, w, h)
+        if eff in CLIP_PARAM_EFFECT and val is not None:
+            ok.append((CLIP_PARAM_EFFECT[eff], name, val))
+        else:
+            dropped.append(key)
+    return ok, dropped
+
+
 def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
     """A FilmCraft text layer from a TextEvent: rest box centre as position, opacity / position keyed from the path."""
     rest = t.keys[0].box
@@ -827,7 +928,7 @@ def text_effect(t: ir.TextEvent, w: int, h: int) -> dict:
               "box_width": P("Float", rest.w * w * 1.06 if paragraph else 0.0),
               "align": P("Choice", ALIGN.get(t.style.align, 1)), "fill_color": P("Color", rgba(t.style.fill)),
               "shadow": P("Bool", t.style.shadow), "anchor": P("Vec2", {"x": 0.0, "y": 0.0}),
-              "position": P("Vec2", origin(rest))} | style_params(t.style, h)
+              "position": P("Vec2", origin(rest))} | style_params(t.style, h) | layer_params("graphic_text", t.params, w, h)[0]
     path = t.keys[1:] if len(t.keys) > 1 else []
     if path:  # keyframe times are relative to the clip start (source_in 0, speed 1)
         params["position"]["keyframes"] = [{"time": tk(k.frame - t.start), "value": {"Vec2": origin(k.box)},
@@ -908,6 +1009,10 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
                 lose("mask", f"{s.id}:{i}", m.shape, s.start, s.end, LOSS_MASK_COLLAGE)
             elif mask_effect(m, w, h) is None:
                 lose("mask", f"{s.id}:{i}", m.shape, s.start, s.end, LOSS_BAD_MASK)
+        for k in clip_param_values(s.clip_params, w, h)[1]:  # C8: a motion or time-remap setting the engine does not list
+            lose("clip_param", f"{s.id}:{k}", k, s.start, s.end, LOSS_NO_EFFECT_PARAM)
+        if collage[slot_at[s.id]] and s.clip_params:
+            lose("clip_param", f"{s.id}:*", "collage", s.start, s.end, "clip settings on a collage slot: its boxes are the clips")
     # effects that can be placed: their window and params (the loop below reports the others)
     placed: dict[str, tuple[tuple[int, int], dict, list[str]]] = {}
     for e in t.effects:
@@ -945,6 +1050,8 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         cl = []
         for pc in pieces:
             c = b.clip(item, f"{name} ({media})", sl.start + pc["a"], sl.start + pc["b"])
+            for idx, pname, val in clip_param_values(sl.clip_params, w, h)[0]:  # C8: before the camera, so a camera path still wins
+                c["effects"][idx]["params"][pname] = val
             c["speed"], c["source_in"] = pc["speed"], tk(pc["src"])
             if geom is None and getattr(sl, "fit", "native") == "fit":
                 c["scale_to_frame"] = True  # FilmCraft letterbox-fits a source of another size into the frame; at the frame's size it changes nothing
@@ -1124,7 +1231,7 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             lose("effect_window", e.id, ty, win[0], win[1], LOSS_EFFECT_CLAMPED)
         _, params, dropped = placed[e.id]
         for k in dropped:
-            lose("effect_param", f"{e.id}:{k}", k, win[0], win[1], LOSS_NO_EFFECT_PARAM)
+            lose("effect_param", f"{e.id}:{k}", k, win[0], win[1], LOSS_PARAM_FLAT if flat_param(ty, k) else LOSS_NO_EFFECT_PARAM)
         if ty in CLIP_EFFECTS:
             continue  # already on the slot clips
         adj = adj or b.adjustment(tk(n))
@@ -1142,6 +1249,8 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             b.marker(x.start, x.end, f"{x.id} no box", x.text.value)
             lose("text", x.id, x.text.value, x.start, x.end, "no box keys")
             continue
+        if x.style.font not in KNOWN_FONTS:
+            lose("text_font", x.id, x.style.font, x.start, x.end, LOSS_FONT)
         sides = [(side, a_.value) for side, a_ in (("in", x.anim_in), ("out", x.anim_out)) if a_.value != "none"]
         keyed_fades = all((sd, v) in KEYED_FADES for sd, v in sides)  # text_effect keys these itself
         clip, why_not = None, ""
@@ -1164,7 +1273,7 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             info["video"]["has_alpha"] = True
             m = b.media_item(clip.name, {"File": {"path": str(clip.resolve())}}, info)
             b.track(f"Text {x.id}", [b.clip(m, x.text.value[:40], x.start, x.end)], enabled=not slots_only)
-            if style_params(x.style, h):  # the preset's EffectCraft text takes fill, font, size and align only
+            if style_params(x.style, h) or x.params:  # the preset's EffectCraft text takes fill, font, size and align only
                 lose("text_style", x.id, "preset", x.start, x.end, LOSS_STYLE_PRESET)
             for side, v in sides:
                 given = x.anim_in_frames if side == "in" else x.anim_out_frames
@@ -1173,18 +1282,33 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         else:
             g = b.graphic()
             b.track(f"Text {x.id}", [b.clip(g, x.text.value[:40], x.start, x.end, [text_effect(x, w, h)])], enabled=not slots_only)
+            for k in layer_params("graphic_text", x.params, w, h)[1]:  # C8
+                lose("text_param", f"{x.id}:{k}", k, x.start, x.end, LOSS_NO_EFFECT_PARAM)
             for side, v in sides:
                 if (side, v) not in KEYED_FADES:  # a fade is keyed natively whatever the other side is
                     lose("text_preset", f"{x.id}:{side}", v, x.start, x.end, why_not or why("text_preset", v))
         b.marker(x.start, x.end, f"{x.id} in:{x.anim_in.value} out:{x.anim_out.value}", f"{x.text.value} | font {x.style.font}")
     for o in t.overlays:
         k = o.kind.value
+        if k in ("sticker", "emoji") and o.keys and o.end > o.start:  # C8: drawn from a bundled picture, not a shape
+            path = stickers().get(o.asset)
+            oc = sticker_clip(b, o, path, w, h) if path else None
+            if oc:
+                for m in finish(oc, o.blend, o.masks, w, h):
+                    lose("mask", f"{o.id}:{o.masks.index(m)}", m.shape, o.start, o.end, LOSS_BAD_MASK)
+                b.track(f"Overlay {o.id}", [oc], enabled=not slots_only)
+                continue
+            b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
+            lose("overlay", o.id, k, o.start, o.end, LOSS_NO_ASSET if not o.asset else LOSS_BAD_ASSET)
+            continue
         if drawn("overlay", k) and o.keys and o.end > o.start:
             g = b.graphic()
             oc = b.clip(g, f"{o.id} {k}", o.start, o.end, [overlay_shape(o, w, h)])
             for m in finish(oc, o.blend, o.masks, w, h):
                 lose("mask", f"{o.id}:{o.masks.index(m)}", m.shape, o.start, o.end, LOSS_BAD_MASK)
             b.track(f"Overlay {o.id}", [oc], enabled=not slots_only)
+            for pk in layer_params("graphic_shape", o.params, w, h)[1]:  # C8
+                lose("overlay_param", f"{o.id}:{pk}", pk, o.start, o.end, LOSS_NO_EFFECT_PARAM)
             continue
         b.marker(o.start, o.end, f"overlay {o.id}", json.dumps(o.kind.raw, default=str))
         lose("overlay", o.id, k, o.start, o.end, LOSS_NO_OVERLAY_KEYS if drawn("overlay", k) else why("overlay", k))
@@ -1286,17 +1410,23 @@ def rendered_label(t: ir.Template, report: list[dict]) -> ir.Template:
     for x in out.texts:
         if ("text_style", x.id) in lost:
             x.style = x.style.model_copy(update=STYLE_RESET)
+        x.params = {k: v for k, v in x.params.items() if ("text_param", f"{x.id}:{k}") not in lost}
+        if ("text_font", x.id) in lost:  # FilmCraft falls back to Inter when it cannot find a family
+            x.style = x.style.model_copy(update={"font": "Inter"})
         for side in ("in", "out"):
             if ("text_preset", f"{x.id}:{side}") in lost:
                 setattr(x, f"anim_{side}", ir.F[ir.TextAnim](value="none"))
                 setattr(x, f"anim_{side}_frames", 0)
             elif ("text_preset_timing", f"{x.id}:{side}") in lost:
                 setattr(x, f"anim_{side}_frames", ec.shown_frames(getattr(x, f"anim_{side}").value, x.end - x.start))
+    for o in out.overlays:
+        o.params = {k: v for k, v in o.params.items() if ("overlay_param", f"{o.id}:{k}") not in lost}
     for s in out.slots:
+        s.clip_params = {k: v for k, v in s.clip_params.items() if ("clip_param", f"{s.id}:{k}") not in lost and ("clip_param", f"{s.id}:*") not in lost}
         if ("tiles", s.id) in lost:
             s.layout, s.layout_boxes, s.tiles = ir.F[ir.Layout](value="single"), [], []
         if ("speed", s.id) in lost:
-            s.speed = [(0.0, 1.0)]
+            s.speed, s.speed_ramp = [(0.0, 1.0)], False
         if ("reverse", s.id) in lost:
             s.reverse = False
         if ("freeze", s.id) in lost:

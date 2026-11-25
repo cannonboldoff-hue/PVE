@@ -47,6 +47,8 @@ TransitionType = Literal[
     "neon_wipe",
     # iris
     "iris_round", "iris_box", "iris_diamond", "iris_cross", "barn_doors", "center_split", "inset",
+    # C8: raw rows that drew in the engine's own test (inside max 53 to 74) but had no template id; the converter writes them like any other transition
+    "text_animator", "typewriter", "morph_cut", "motion_camera", "motion_tween", "shape_dissolve", "shape_flow",
     "other",
 ]
 EffectType = Literal[
@@ -74,6 +76,8 @@ EffectType = Literal[
     # C4b: sharpen, softer blur, generated and lit looks, shape
     "sharpen", "unsharp_mask", "compound_blur", "color_emboss", "four_color_gradient", "gradient", "lens_flare",
     "lighting_effects", "rounded_crop", "basic_3d",
+    # C7c: FilmCraft effects the raw sweep showed drawing (tools/engine_check.py), now written by the converter and measured through it
+    "transform", "luma_key", "simple_text", "reduce_interlace_flicker", "alpha_adjust", "grow", "shrink", "move", "spacer", "cineon_converter", "clone", "stroke",
     # C4f: keying. An instruction for the user's shot, not a look: the colour to take out of it (params key_color / color, tolerance)
     "ultra_key", "color_key",
     # C4g: EffectCraft generators and particles, light or pattern drawn on black and screened over the shots (app/ec.py GENERATORS)
@@ -119,6 +123,8 @@ EffectType = Literal[
     "ec.sim.carddance", "ec.sim.ccscatterize",
     # stylize
     "ec.stylize.ccglass", "ec.stylize.scatter",
+    # C8 (2026-11-25): effects the first sweep called flat; real footage showed 20 drawing, the rest are the user's decision (assumed)
+    "ec.noise.noisehlsauto", "ec.sim.ccstarburst", "offset", "track_matte", "corner_pin", "ec.color.curves", "ec.distort.bezierwarp", "ec.distort.cornerpin", "ec.distort.meshwarp", "ec.distort.offset", "ec.distort.puppet", "ec.distort.reshape", "ec.distort.smear", "ec.distort.twirllegacy", "ec.generate.vegas", "ec.noise.matchgrain", "ec.noise.noisealpha", "ec.perspective.bevelalpha", "ec.stylize.ccrepetile", "ec.stylize.texturize", "drop_shadow", "long_shadow", "video_limiter", "ec.blur.sharpen", "ec.color.autocolor", "ec.color.autocontrast", "ec.color.autolevels", "ec.color.selectivecolor", "ec.color.vibrance", "ec.distort.liquify", "ec.distort.spherize", "ec.generate.beam", "ec.generate.paintbucket", "ec.generate.stroke", "ec.generate.writeon", "ec.noise.dustscratches", "ec.noise.medianlegacy", "ec.stylize.posterize", "ec.stylize.roughenedges", "ec.time.ccforcemotionblur",
     "other",
 ]
 CameraMove = Literal["static", "zoom_in", "zoom_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "handheld",
@@ -284,9 +290,11 @@ class Slot(BaseModel):
     tiles: list[Tile] = Field(default_factory=list)  # per box of a multi-box layout; empty for single
     speed: list[tuple[float, float]] = Field(default_factory=lambda: [(0.0, 1.0)])  # (position 0..1, factor)
     reverse: bool = False
+    speed_ramp: bool = False  # C8: the factor changes linearly between the speed points instead of holding (a smooth ramp); the converter cuts it into short constant pieces
     slow_motion: Literal["sampling", "blend", "flow"] = "sampling"  # C5d: how slowed footage fills the frames between: repeat (sampling), cross-fade (blend) or optical flow
     fit: Literal["native", "fit"] = "native"  # C6a: a source of another size than the frame: drawn at its own size (native) or scaled to fit the frame (fit)
     cutout: Cutout | None = None  # C6b
+    clip_params: dict = Field(default_factory=dict)  # C8: settings of the slot's clips as "motion.anti_flicker": 0, "time_remap.speed": 100 (a clip's own motion and time remap)
     freeze: list[tuple[int, int]] = Field(default_factory=list)  # frame ranges inside the slot that hold one frame
     masks: list[Mask] = Field(default_factory=list)  # shapes the shot shows through; drawn on a single-shot slot, not on collage boxes
 
@@ -323,7 +331,7 @@ class TextStyle(BaseModel):
     shadow: bool = False
     box: str | None = None  # background box colour, None when there is none
     align: Literal["left", "center", "right"] = "center"
-    bold: bool = True  # not drawn: the bundled font has one weight in use
+    bold: bool = False  # C8: FilmCraft's faux bold (measured, text_style row "bold"); False so a plain text asks for nothing extra
     # C4d. outline_w, box and shadow above are drawn too. 0 or empty on the fields below means "FilmCraft's own default".
     gradient: list[str] = Field(default_factory=list)  # two colours, first to second along gradient_angle; empty is a solid fill
     gradient_angle: float = 0.0  # degrees
@@ -347,7 +355,7 @@ class TextStyle(BaseModel):
     vertical: bool = False  # letters stacked top to bottom
 
 
-TextBehavior = Literal["none", "wiggleSoft", "shake", "floatUpDown", "sway", "orbit", "figureEight", "bouncingBall", "driftRight", "driftDiagonal", "pendulum", "wobble", "spinSlow", "spinFast", "pulse", "heartbeat", "breathe", "rubberBand", "jitterScale", "blink", "strobe"]  # EffectCraft's 22 looping motions (behaviors.json): they move or fade the text over its whole event
+TextBehavior = Literal["none", "wiggleSoft", "shake", "floatUpDown", "sway", "orbit", "figureEight", "bouncingBall", "driftRight", "driftDiagonal", "pendulum", "wobble", "spinSlow", "spinFast", "pulse", "heartbeat", "breathe", "rubberBand", "jitterScale", "blink", "strobe", "flicker", "fadePulse"]  # EffectCraft's 22 looping motions (behaviors.json): they move or fade the text over its whole event
 
 
 class TextEvent(BaseModel):
@@ -366,6 +374,7 @@ class TextEvent(BaseModel):
     highlight: str | None = None  # colour a lit word turns
     perspective: dict | None = None  # {rx, ry} degrees of 3D tilt
     behavior: TextBehavior = "none"  # C6d: a looping motion over the whole event
+    params: dict = Field(default_factory=dict)  # C8: any other FilmCraft text-layer setting by its id ("kerning": true, "align": "Justify"), written over the style
 
 
 class ShapeStyle(BaseModel):
@@ -394,6 +403,8 @@ class Overlay(BaseModel):
     blend: BlendMode = "normal"
     masks: list[Mask] = Field(default_factory=list)
     style: ShapeStyle | None = None  # only for kind "shape"
+    params: dict = Field(default_factory=dict)  # C8: any FilmCraft shape-layer setting by its id ("corner_radius": 20, "stroke_type": "Inner"), for shape, frame and progress bar
+    asset: str = ""  # C8: kind sticker or emoji: the id of a bundled picture (backend/assets/stickers/<id>.png); empty when none fits
 
 
 class Layer(BaseModel):

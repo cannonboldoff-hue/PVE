@@ -65,6 +65,7 @@ The product reuses the reference's audio unchanged (user decision, not to be reo
 - Mixkit terms bar "similar or competitive product" use and mass downloads. Do not train on Mixkit templates until the Video Templates licence is checked.
 - Stock footage for synthetic reels: choose sources whose licence allows model training; undecided.
 - FilmCraft refuses `.mogrt` and `.aep` by design (clean-room). Do not patch it to accept them.
+- Sticker and emoji pictures (`backend/assets/stickers/`): none bundled. Noto Emoji's image licence is unclear in its repo (README says Apache 2.0 for most images, the root `LICENSE` is the OFL text) and OpenMoji is CC BY-SA 4.0 (share-alike). Confirm both before copying any file in; `LICENSES.md` there lists each picture's source and licence.
 - Gold reels are the user's own or licensed; their `.mp4` files are gitignored, only labels are committed.
 
 ### 4.3 Personal data
