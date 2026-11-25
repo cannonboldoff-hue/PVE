@@ -3,6 +3,9 @@
 A row: {field, id, engine, scope, via, writes, renders, probe, note}, and for a spec row also `spec`.
     via "converter"  measured through app/convert.py (tools/render_check.py): the model's vocabulary, what the converter writes
     via "raw"        measured on an edited project dict (tools/engine_check.py): what the engines draw that the converter does not write yet
+    via "sweep"      one setting of an effect moved by one far value and rendered (tools/render_check.py settings through the converter for
+                     FilmCraft, tools/ec_settings.py straight in EffectCraft): field "effect_param", id "<effect>.<setting>" or "...=<option>".
+                     Not the model's vocabulary yet (the sampler deals converter rows only), so no test or sampler reads these.
     via "spec"       what an effect's settings are (tools/engine_inventory.py --write-params): field "param", id "<effect>.<setting>",
                      `spec` = {id, type, min, max, default, options} as FilmCraft lists it. Nothing is measured: renders is null.
 The key is (field, id, engine). A converter row wins over a raw row with the same key, because a converter row implies the engine
@@ -12,8 +15,8 @@ from pathlib import Path
 
 PATH = Path(__file__).resolve().parents[2] / "docs" / "capability.json"
 KEYS = {"field", "id", "engine", "scope", "via", "writes", "renders", "probe", "note"}
-OPTIONAL = {"spec"}  # only a spec row has it
-VIAS = ("converter", "raw", "spec")
+OPTIONAL = {"spec", "assumed"}  # a spec row has `spec`; an `assumed` row is one the user decided draws although a measure saw no change (2026-11-25)
+VIAS = ("converter", "raw", "sweep", "spec")
 
 
 def engine_of(row: dict) -> str:
@@ -44,7 +47,7 @@ def converter_rows(rows: list[dict]) -> list[dict]:
 def merge(old: list[dict], new: list[dict], via: str, drop=None) -> list[dict]:
     """`old` with `new` (rows of kind `via`, already normalized) put in. `drop(row)` names old rows of kind `via` the run owns and
     replaces whole (a full run clears ids that no longer exist). A new converter row replaces a raw row with its key; a new raw row
-    is dropped when a converter row holds its key. Rows come in the order of VIAS (converter, raw, spec), each in its old order."""
+    is dropped when a converter row holds its key. Rows come in the order of VIAS (converter, raw, sweep, spec), each in its old order."""
     old = [r for r in old if not (drop and r["via"] == via and drop(r))]
     if via == "converter":
         taken = {key(r) for r in new}
@@ -57,8 +60,23 @@ def merge(old: list[dict], new: list[dict], via: str, drop=None) -> list[dict]:
     return sorted(rows, key=lambda r: VIAS.index(r["via"]))  # stable: the order inside each kind is kept
 
 
+REAL = "real footage"  # a note that starts so says the row was measured on the user's own clips (tools/real_check.py), where the synthetic clip saw nothing
+
+
+def assume(measured: dict, was: dict) -> dict:
+    """A row the user decided draws (`assumed`), or one seen drawing on real footage, keeps its verdict when a tool measures it again on the synthetic
+    clip: the new measure goes into the note, the verdict does not change. A new measure that itself starts with REAL and draws replaces the assumption."""
+    if measured["renders"] is True and measured["note"].startswith(REAL):
+        return measured  # seen drawing on real footage: that replaces the assumption (C9)
+    verdict = {"renders": None, "assumed": True} if was.get("assumed") else {"renders": was["renders"]}
+    return measured | verdict | {"note": f"{was['note']} | re-measured: renders {measured['renders']}, {measured['note']}"[:600]}
+
+
 def write(new: list[dict], via: str, drop=None, path: Path = PATH) -> list[dict]:
     """Merge `new` (rows as a tool measured them) into the file and write it; returns the rows of kind `via` that were kept."""
-    rows = merge(normalize(read(path), "converter"), normalize(new, via), via, drop)  # an older file's rows have no `via`: converter rows
+    old = normalize(read(path), "converter")  # an older file's rows have no `via`: converter rows
+    kept = {key(r): r for r in old if r.get("assumed") or r["note"].startswith(REAL)}
+    new = [assume(r, kept[key(r)]) if key(r) in kept else r for r in normalize(new, via)]
+    rows = merge(old, new, via, drop)
     path.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
     return [r for r in rows if r["via"] == via]

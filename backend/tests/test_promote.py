@@ -123,7 +123,8 @@ def test_promoted_effects_are_in_the_vocabulary_written_and_dealt_by_the_sampler
     assert all(("effect", i) in convert.WRITERS for i in convert.PROMOTED if not i.startswith("ec."))
     assert all(i in ec.GENERATORS for i in convert.PROMOTED if i.startswith("ec."))  # an ec id is drawn by EffectCraft, not written natively
     cap = synth_reels.capability()
-    assert convert.PROMOTED <= set(cap["effect"]) and "effect_param" in cap and "lumetri.exposure" in cap["effect_param"]  # C5b: D1 deals C4 too
+    assumed = {i for (f, i), r in convert.capability().items() if f == "effect" and r.get("assumed")}  # the user's decision, not a measure: the sampler does not deal them
+    assert convert.PROMOTED - assumed <= set(cap["effect"]) and "effect_param" in cap and "lumetri.exposure" in cap["effect_param"]  # C5b: D1 deals C4 too
     assert "lumetri.hdr_white" not in cap["effect_param"] and "gaussian_blur" in cap["effect"]  # a setting measured as not drawn is never dealt
 
 
@@ -161,7 +162,7 @@ def test_the_settings_lines_state_each_settings_range_default_and_options():
     assert "look None|Teal & Orange|Warm Film" in got["lumetri"] and "hsl_hue_shift -180..180 =0" in got["lumetri"]
     assert "blurriness 0..3000 =0; dimensions Horizontal and Vertical|Horizontal|Vertical =Horizontal and Vertical; repeat_edge bool =false" in got["gaussian_blur"]
     assert "color color =#000000" in got["vignette"] and "key_color color =#00CC33" in got["ultra_key"]
-    assert "hsl_denoise" not in got["lumetri"] and "hdr_white" not in got["lumetri"]  # measured as not drawn: the model is not taught them
+    assert "hsl_denoise" in got["lumetri"] and "hdr_white" in got["lumetri"]  # C8: measured flat, then assumed to draw by the user's decision: taught
     assert "curve_luma [[x,y],..] 0..1 =straight line" in got["lumetri"] and "wheel_shadows [x,y] -1..1 =[0,0]" in got["lumetri"]
     assert "input_lut" not in got["lumetri"]  # a LUT path has no form
 

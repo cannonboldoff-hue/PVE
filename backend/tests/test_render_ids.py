@@ -14,6 +14,7 @@ from tools import render_check as rc
 
 ROWS = capfile.converter_rows(json.loads(rc.CAPABILITY.read_text(encoding="utf-8")))  # the raw rows are tests/test_engine_check.py's
 KEYS = capfile.KEYS
+ASSUMED = {r["id"] for r in ROWS if r.get("assumed") or r["note"].startswith(capfile.REAL)}  # the user decided these draw; a synthetic-clip render cannot confirm them (tools/real_check.py measured some on real footage)
 
 
 def ids(field: str) -> set[str]:
@@ -21,7 +22,7 @@ def ids(field: str) -> set[str]:
 
 
 def test_capability_rows_have_one_shape():
-    assert all(set(r) == KEYS for r in ROWS)
+    assert all(set(r) - {"assumed"} == KEYS for r in ROWS)  # `assumed`: the user decided it draws although a measure saw no change
     assert len({(r["field"], r["id"]) for r in ROWS}) == len(ROWS)  # no id twice in a field
     assert all(r["via"] == "converter" and r["scope"] == "in" for r in ROWS)
     assert all(r["renders"] in (True, False, None) for r in ROWS)
@@ -60,7 +61,7 @@ def measured():
 
 
 @pytest.mark.render
-@pytest.mark.parametrize("id_", rc.real(ir.TransitionType))
+@pytest.mark.parametrize("id_", [i for i in rc.real(ir.TransitionType) if i not in ASSUMED])
 def test_transition_renders(id_, measured):
     row = measured["transition", id_]
     assert row["renders"], row["note"]
@@ -131,7 +132,7 @@ def test_transition_param_changes_the_picture(case, measured):
 
 
 @pytest.mark.render
-@pytest.mark.parametrize("id_", [i for i in rc.real(ir.EffectType) if not i.startswith("ec.")])
+@pytest.mark.parametrize("id_", [i for i in rc.real(ir.EffectType) if not i.startswith("ec.") and i not in ASSUMED])
 def test_effect_renders(id_, measured):
     row = measured["effect", id_]
     assert row["renders"], row["note"]
@@ -162,7 +163,7 @@ def test_generated_look_renders(id_, measured):
 
 @pytest.mark.render
 @pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
-@pytest.mark.parametrize("id_", list(ec.FILTERS))
+@pytest.mark.parametrize("id_", [i for i in ec.FILTERS if i not in ASSUMED])
 def test_ec_filter_renders_at_export(id_, measured):
     row = measured["effect", id_]
     assert row["renders"], row["note"]
@@ -204,8 +205,9 @@ def test_motion_renders(field, measured):
 @pytest.mark.render
 def test_capability_file_is_current(measured):
     """docs/capability.json says what this run found; regenerate it with `python -m tools.render_check -j 3`."""
-    now = {k: (r["writes"], r["renders"]) for k, r in measured.items()}
-    was = {(r["field"], r["id"]): (r["writes"], r["renders"]) for r in ROWS}
+    # a setting of any effect but Color Grading is a `via: sweep` row (render_check.main files it apart), not a converter row
+    now = {k: (r["writes"], r["renders"]) for k, r in measured.items() if k[1] not in ASSUMED and not (r["field"] == "effect_param" and not r["id"].startswith("lumetri."))}
+    was = {(r["field"], r["id"]): (r["writes"], r["renders"]) for r in ROWS if r["id"] not in ASSUMED}
     assert now == was
 
 
@@ -227,7 +229,7 @@ def test_roto_brush_follows_a_moving_subject(measured):
 
 
 @pytest.mark.render
-@pytest.mark.parametrize("id_", [b for b in get_args(ir.TextBehavior) if b != "none"])
+@pytest.mark.parametrize("id_", [b for b in get_args(ir.TextBehavior) if b != "none" and b not in ASSUMED])
 def test_text_behavior_moves_the_text(id_, measured):
     row = measured["text_behavior", id_]
     assert row["renders"], row["note"]

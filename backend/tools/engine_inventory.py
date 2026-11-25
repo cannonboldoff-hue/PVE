@@ -25,12 +25,13 @@ OUT_FOLDERS = {
     "Immersive Video": "VR / 360 only",
     "Smart Tools": "needs analysis or tracking",
 }
+# 2026-11-25, at the user's request: these transitions are measured headless before they stay in or out (a render decides, not the name)
+FORCE_IN = {"morph_cut", "motion_camera", "motion_tween", "shape_dissolve", "shape_flow"}
 OUT_KINDS = {"Audio": "audio is never analysed or changed", "AudioTransition": "audio is never analysed or changed"}
 # Single ids: analysis, tracking, segmentation or a burn-in of project data. A cutout stays a shot instruction.
 OUT_IDS = {
     "warp_stabilizer": "needs tracking analysis", "auto_reframe": "needs subject analysis", "auto_align": "needs analysis",
-    "morph_cut": "needs face analysis", "motion_camera": "needs tracking analysis", "motion_tween": "needs tracking analysis",
-    "shape_flow": "needs analysis", "logo_cutout": "segmentation model: not used",
+    "logo_cutout": "segmentation model: not used",
     "timecode": "burns project data", "clip_name": "burns project data", "metadata_burnin": "burns project data",
     "motion": "intrinsic, measured through camera", "opacity": "intrinsic, measured through blend and opacity cases",
     "time_remap": "intrinsic, measured through speed cases",
@@ -53,7 +54,7 @@ VOCAB = set(get_args(ir.TransitionType)) | set(get_args(ir.EffectType))  # alrea
 
 
 def scope_fc(e: dict) -> str:
-    if e["id"] in VOCAB:
+    if e["id"] in VOCAB or e["id"] in FORCE_IN:
         return "in"
     if e["kind"] in OUT_KINDS:
         return "out: " + OUT_KINDS[e["kind"]]

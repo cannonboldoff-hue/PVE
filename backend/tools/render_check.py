@@ -146,6 +146,8 @@ def case_param(id_: str, param: str, work: Path) -> dict:
 # Effects that draw nothing at their defaults, with a setting that does (the probe of tools/engine_check.py on 2026-11-24), written
 # as a template would write it. Only the measure uses them: a real template says what it wants.
 SHOWN: dict[str, dict] = {
+    "transform": {"scale_height": 10000.0}, "luma_key": {"threshold": 100.0}, "reduce_interlace_flicker": {"softness": 10.0},
+    "alpha_adjust": {"opacity": 0.0}, "grow": {"from": 1000.0}, "stroke": {"position": "Center"},
     "sharpen": {"amount": 4000.0}, "unsharp_mask": {"amount": 500.0}, "gamma_correction": {"gamma": 28.0}, "levels": {"in_black": 255.0},
     "proc_amp": {"brightness": 100.0}, "basic_3d": {"swivel": 90.0}, "asc_cdl": {"r_slope": 10.0}, "channel_mix": {"rr": 200.0},
     "rounded_crop": {"left": 100.0}, "color_key": {"color": "#FF0000"},
@@ -530,6 +532,10 @@ def measure(which: str, jobs: int) -> list[dict]:
             rows += list(ex.map(lambda k: case_crop(k, root / f"c_{k}", fill), CROP_CASES))
     if which in ("grade", "all"):
         rows += measure_grade(root, jobs)
+    if which in ("settings", "all"):
+        rows += measure_settings(root, jobs, ONLY or None)
+    if which == "more":  # only the rows that now draw come back: the others keep their row
+        rows += measure_more(root, jobs, [r for r in capfile.read() if r["via"] == "sweep" and r["engine"] == "fc"])
     if which in ("compose", "all"):
         rows += measure_compose(root, jobs)
     if which == "generators":  # only the generated looks: `ec` also re-measures the text presets and the filters
@@ -636,6 +642,7 @@ TEXT_STYLE_VARIANTS: dict[str, tuple[dict, str]] = {  # id -> (style fields, wha
     "box_opacity": ({"box": "#0000FF", "box_opacity": 0.4}, "box"), "box_size": ({"box": "#0000FF", "box_size": 0.03}, "box"),
     "box_radius": ({"box": "#0000FF", "box_size": 0.05, "box_radius": 0.3}, "boxpad"), "shadow_opacity": ({"shadow": True, "shadow_opacity": 0.3}, "shadow"),
     "baseline_shift": ({"baseline_shift": 0.03}, "plain"), "italic": ({"italic": True}, "plain"), "vertical": ({"vertical": True}, "plain"),
+    "bold": ({"bold": True}, "plain"),  # C8
 }
 STYLE_REFS = {"plain": {}, "gradient": {"gradient": ["#FF0000", "#0000FF"]}, "shadow": {"shadow": True}, "outline": {"outline": "#FF0000", "outline_w": 0.012},
               "box": {"box": "#0000FF"}, "boxpad": {"box": "#0000FF", "box_size": 0.05}}
@@ -832,22 +839,84 @@ def _plain(p: dict, kind: str = ""):
     return "#%02X%02X%02X" % tuple(round(c * 255) for c in v[:3]) if isinstance(v, list) else v
 
 
-def grade_tasks() -> list[tuple[str, dict, list[tuple[str, dict]]]]:
-    """(row id, settings on first, [(label, template params)]) for each Color Grading parameter a template can write. Built from the
-    checked-in parameter catalogue, so the ids are known without FilmCraft; the settings tried are those of the raw sweep."""
+def setting_tasks(effect: str = "lumetri") -> list[tuple[str, dict, list[tuple[str, dict]]]]:
+    """(row id, settings on first, [(label, template params)]) for each setting of `effect` a template can write. Built from the
+    checked-in parameter catalogue, so the ids are known without FilmCraft; the settings tried are those of the raw sweep. Color
+    Grading has its switches and its skip list; every other effect starts from its defaults."""
     from tools import engine_structural as st  # it imports this module
-    infos = [i for i in fb.effect_catalogue()["lumetri"].values() if i["type"] in GRADE_KINDS]
+    infos = [i for i in fb.effect_catalogue()[effect].values() if i["type"] in GRADE_KINDS]
     kinds = {i["id"]: i["type"] for i in infos}
+    lumetri = effect == "lumetri"
     return [(id_, {k: _plain(v) for k, v in on.items()}, [(lab, {k: _plain(v, kinds.get(k, "")) for k, v in p.items()}) for lab, p in cands])
-            for id_, on, cands in st.tasks_for("lumetri", infos, st.lumetri_toggles, GRADE_SKIP)]
+            for id_, on, cands in st.tasks_for(effect, infos, st.lumetri_toggles if lumetri else (lambda pid: {}), GRADE_SKIP if lumetri else frozenset())]
+
+
+def grade_tasks():
+    return setting_tasks("lumetri")
+
+
+def more_tasks(effect: str, missed: set[str]) -> list[tuple[str, dict, list[tuple[str, dict]]]]:
+    """Other values for the FilmCraft settings of `effect` whose first value drew nothing (`missed`: row ids): the ends of the range, its
+    middle, zero, one; other colours; the frame's corners. A bool or a choice already had every value, so it gets none."""
+    out = []
+    for info in fb.effect_catalogue()[effect].values():
+        id_ = f"{effect}.{info['id']}"
+        if id_ not in missed:
+            continue
+        lo, hi, d = info.get("min"), info.get("max"), next(iter(info["default"].values()), None) if isinstance(info.get("default"), dict) else None
+        kind = info["type"]
+        if kind in ("float", "angle"):
+            vals = [v for v in (hi, lo, None if lo is None or hi is None else (lo + hi) / 2, 0.0, 1.0, 100.0) if v is not None and v != d]
+            cands = [(f"{info['id']}={v:g}", {info["id"]: v}) for v in dict.fromkeys(vals)][:MORE_VALUES]
+        elif kind == "color":
+            cands = [(f"{info['id']}={c}", {info["id"]: c}) for c in ("#00FF00", "#FFFFFF", "#000000", "#FF0000", "#0000FF")][:MORE_VALUES]
+        elif kind == "point":
+            cands = [(f"{info['id']}={p}", {info["id"]: list(p)}) for p in ((0.1, 0.1), (0.9, 0.9), (0.5, 0.1), (0.1, 0.9))][:MORE_VALUES]
+        else:
+            continue
+        out.append((id_, {}, cands))
+    return out
+
+
+MORE_VALUES = 5  # extra values tried per setting; the first value is already in the row
+
+
+def measure_more(root: Path, jobs: int, rows: list[dict]) -> list[dict]:
+    """The `via: sweep` FilmCraft rows that drew nothing, tried again with more values; a row that now draws replaces the old one."""
+    from tools import engine_structural as st
+    fill = fill_clip(root)
+    missed = {r["id"] for r in rows if r["renders"] is False and r["engine"] == "fc"}
+    done = []
+    for eff in sorted({i.split(".")[0] for i in missed}):
+        tasks = more_tasks(eff, missed)
+        if tasks:
+            done += st.sweep("effect_param", tasks, lambda on, eff=eff: project(effect_template(eff, params=on), fill), EFFECT,
+                             root / f"more_{eff}", jobs, changed=THIN)
+    return [r for r in done if r["renders"]]
+
+
+def setting_effects() -> list[str]:
+    """The FilmCraft effects whose settings the sweep measures (Color Grading has its own switches, handled in setting_tasks)."""
+    return [e for e in real(ir.EffectType) if not e.startswith("ec.") and e in fb.effect_catalogue() and e != "lumetri"]
 
 
 def measure_grade(root: Path, jobs: int) -> list[dict]:
     """Each Color Grading setting, written by a template through the converter, against the grade with only its switch on."""
+    return measure_settings(root, jobs, ["lumetri"])
+
+
+def measure_settings(root: Path, jobs: int, effects: list[str] | None = None) -> list[dict]:
+    """Each setting of each FilmCraft effect, written by a template through the converter, against the same effect at its defaults
+    (Color Grading: with only its switch on). One sweep per effect, so a stopped run loses one effect's rows, not all of them."""
     from tools import engine_structural as st
     fill = fill_clip(root)
-    rows = st.sweep("effect_param", grade_tasks(), lambda on: project(effect_template("lumetri", params=on), fill), EFFECT,
-                    root / "grade", jobs, changed=THIN)
+    todo = effects or setting_effects()
+    rows = []
+    for eff in todo:
+        tasks = setting_tasks(eff)
+        if tasks:
+            rows += st.sweep("effect_param", tasks, lambda on, eff=eff: project(effect_template(eff, params=on), fill), EFFECT,
+                             root / f"set_{eff}", jobs, changed=THIN)
     return rows
 
 
@@ -878,20 +947,34 @@ def measure_ec(root: Path, jobs: int) -> list[dict]:
     return rows
 
 
+ONLY: set[str] = set()  # --only effect,effect: measure just these effects' settings
+
+
 def main() -> None:
     args = sys.argv[1:]
+    if "--only" in args:
+        ONLY.update(args[args.index("--only") + 1].split(","))
     jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
-    which = next((a for a in args if a in ("transition", "param", "effect", "motion", "grade", "compose", "generators", "ec", "all")), "all")
+    which = next((a for a in args if a in ("transition", "param", "effect", "motion", "grade", "settings", "more", "compose", "generators", "ec", "all")), "all")
     rows = run(which, jobs)
-    mine = {"transition": {"transition"}, "param": {"transition_param"}, "effect": {"effect", "effect_strength"}, "grade": {"effect_param"},
+    mine = {"transition": {"transition"}, "param": {"transition_param"}, "effect": {"effect", "effect_strength"}, "grade": {"effect_param"}, "settings": {"effect_param"},
             "compose": {"blend", "mask", "text_style", "shape_style", "key_ease", "key", "caption", "font", "lut"},
             "motion": set(MOTION) | {"layer", "tiles", "crop", "slow_motion", "fit"}, "ec": {"text_preset", "overlay", "effect", "cutout", "text_behavior"}}.get(which, set())
     ours = lambda r: r["field"] in mine and (which not in ("effect", "ec") or r["field"] != "effect" or r["id"].startswith("ec.") == (which == "ec"))  # noqa: E731
+    if which in ("grade", "settings"):  # the two share the field: Color Grading is "lumetri.*", the other effects' settings the rest
+        ours = lambda r: r["field"] == "effect_param" and r["engine"] == "fc" and r["id"].startswith("lumetri.") == (which == "grade") and (not ONLY or r["id"].split(".")[0] in ONLY)  # noqa: E731
     if which == "generators":
         ours = lambda r: r["field"] == "effect" and r["id"] in ec.GENERATORS  # noqa: E731
-    capfile.write(rows, "converter", drop=(lambda r: True) if which == "all" else ours)  # the raw rows (tools/engine_check.py) are never dropped here
-    for fld in sorted({r["field"] for r in rows}):
-        sub = [r for r in rows if r["field"] == fld]
+    sweep = [r for r in rows if r["field"] == "effect_param" and not r["id"].startswith("lumetri.")]  # one setting of any other effect: via "sweep"
+    rows = [r for r in rows if r not in sweep]
+    if which == "more":
+        capfile.write(sweep, "sweep")  # a row that draws now replaces the one that did not (same key)
+    if which in ("settings", "all"):
+        capfile.write(sweep, "sweep", drop=lambda r: r["field"] == "effect_param" and r["engine"] == "fc" and (not ONLY or r["id"].split(".")[0] in ONLY))
+    if which not in ("settings", "more"):
+        capfile.write(rows, "converter", drop=(lambda r: True) if which == "all" else ours)  # the raw rows (tools/engine_check.py) are never dropped here
+    for fld in sorted({r["field"] for r in rows + sweep}):
+        sub = [r for r in rows + sweep if r["field"] == fld]
         print(f"{fld}: {sum(r["renders"] is True for r in sub)} render, {sum(r["renders"] is False for r in sub)} do not, "
               f"{sum(r["renders"] is None for r in sub)} not measured, of {len(sub)}")
 
