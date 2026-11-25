@@ -1,0 +1,736 @@
+<title>Reel Template Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; diagrams and charts break out to a wider track and scroll sideways on phones. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #fcfcfd;
+  --fg: #11161d;
+  --muted: #5b6573;
+  --line: #d3d9e1;
+  --accent: #2a78d6;      /* the frame gate: the new piece */
+  --accent-soft: #e3eefb;
+  --down: #eb6834;        /* frames kept at reduced resolution */
+  --crit: #d03b3b;
+  --good: #0f7a2e;
+  --warn: #9a6400;
+  --code-bg: #eef1f5;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --surface: #161a21; --fg: #e7ebf0; --muted: #9ba5b3; --line: #2b323c;
+    --accent: #3987e5; --accent-soft: #15243a; --down: #d95926; --crit: #e66767;
+    --good: #3cbf5e; --warn: #e0a42a; --code-bg: #1b2028; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --surface: #161a21; --fg: #e7ebf0; --muted: #9ba5b3; --line: #2b323c;
+  --accent: #3987e5; --accent-soft: #15243a; --down: #d95926; --crit: #e66767;
+  --good: #3cbf5e; --warn: #e0a42a; --code-bg: #1b2028; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 56px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; font-weight: 700; }
+h2 { font-size: 24px; line-height: 1.2; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; }
+section { display: grid; gap: 18px; min-width: 0; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--fg); max-width: 62ch; }
+.meta { color: var(--muted); font-size: 13px; }
+header { display: grid; gap: 14px; }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; overflow-x: auto; }
+.board svg { display: block; width: 100%; height: auto; }
+.board.wide svg { min-width: 980px; }
+.board.mid svg { min-width: 600px; }
+
+/* diagram parts */
+.node rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.node.gate rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.node.model rect { stroke: var(--fg); stroke-width: 1.5; }
+.node.ghost rect { stroke-dasharray: 5 4; }
+svg .t { font: 600 14px var(--display); fill: var(--fg); }
+svg .s { font: 400 11.5px var(--body); fill: var(--muted); }
+svg .el { font: 500 11px var(--mono); fill: var(--muted); }
+svg .gl { font: 600 11.5px var(--mono); fill: var(--accent); letter-spacing: 0.04em; }
+.edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.edge.gate { stroke: var(--accent); }
+.ah { fill: var(--muted); }
+.ah-g { fill: var(--accent); }
+.bracket { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+
+/* strips */
+.cell-drop { fill: none; stroke: var(--line); stroke-width: 1; }
+.cell-keep { fill: var(--accent); }
+.cell-down { fill: var(--down); }
+.node-bar { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.calm { fill: var(--line); }
+.chunk { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.overlap { fill: var(--accent); opacity: 0.25; }
+.evt { fill: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.sw.keep { background: var(--accent); }
+.sw.down { background: var(--down); }
+.sw.drop { border: 1px solid var(--muted); }
+
+/* charts */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 24px; }
+.chart-title { font: 600 15px var(--display); }
+.chart-sub { color: var(--muted); font-size: 13px; }
+.bar { fill: var(--accent); }
+.bar.over { fill: var(--crit); }
+.bar:hover, .bar:focus { opacity: 0.82; outline: none; }
+.tick { stroke: var(--line); stroke-width: 1; }
+.base { stroke: var(--muted); stroke-width: 1; }
+.ref { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 4 4; }
+svg .ax { font: 400 11px var(--mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg .lab { font: 500 12.5px var(--body); fill: var(--fg); }
+svg .val { font: 500 12px var(--mono); fill: var(--fg); font-variant-numeric: tabular-nums; }
+svg .reflab { font: 600 11px var(--mono); fill: var(--fg); }
+#tip { position: fixed; pointer-events: none; background: var(--fg); color: var(--bg); font: 500 12.5px/1.45 var(--body);
+  padding: 7px 10px; border-radius: 6px; max-width: 260px; z-index: 20; }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.tablebox table tr:last-child td { border-bottom: 0; }
+/* the stage table breaks out of the 1120px column to use the screen width */
+.breakout { width: min(1680px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); }
+.stages { overflow-x: visible; }
+.stages table { font-size: 13px; }
+.stages th, .stages td { padding: 9px 10px; }
+.stages td:first-child { white-space: nowrap; font-weight: 600; }
+.stages td:nth-child(2) { font-weight: 600; }
+/* narrow screens: each stage becomes a card of label/value pairs instead of a wide row */
+@media (max-width: 1100px) {
+  .stages table, .stages tbody, .stages tr, .stages td { display: block; }
+  .stages thead { display: none; }
+  .stages tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .stages tr:last-child { border-bottom: 0; }
+  .stages td { display: grid; grid-template-columns: 150px 1fr; gap: 12px; border: 0; padding: 4px 0; white-space: normal; }
+  .stages td::before { font: 600 11px/1.5 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .stages td:nth-child(1)::before { content: "Stage"; }
+  .stages td:nth-child(2)::before { content: "Model"; }
+  .stages td:nth-child(3)::before { content: "Hardware"; }
+  .stages td:nth-child(4)::before { content: "Chunk size"; }
+  .stages td:nth-child(5)::before { content: "Kept frames"; }
+  .stages td:nth-child(6)::before { content: "Reel span"; }
+  .stages td:nth-child(7)::before { content: "Training data"; }
+  .stages td:nth-child(8)::before { content: "Epochs"; }
+  .stages td:nth-child(9)::before { content: "Training time"; }
+  .stages td:nth-child(10)::before { content: "Cost"; }
+  .stages td:nth-child(11)::before { content: "Goal"; }
+}
+@media (max-width: 520px) { .stages td { grid-template-columns: 1fr; gap: 2px; } }
+
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  overflow-x: auto; font: 400 12.5px/1.6 var(--mono); }
+.k { color: var(--accent); }
+.c { color: var(--muted); }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+.cols > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.checks li { display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: start; }
+.checks li:last-child { border-bottom: 0; }
+.chip { font: 600 11px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px;
+  border: 1px solid currentColor; justify-self: start; white-space: nowrap; }
+.chip.done { color: var(--good); }
+.chip.open { color: var(--warn); }
+.chip.ask { color: var(--accent); }
+@media (max-width: 520px) { .checks li { grid-template-columns: 1fr; gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">PVE · architecture proposal · Nov 2026</div>
+  <h1>Reel Template Pipeline</h1>
+  <p class="lede">Compare frames first, send only the frames that change to a fine-tuned Qwen3-VL, and get back one template JSON. A converter turns that JSON into a FilmCraft and EffectCraft project with a colour canvas for every shot, and the user swaps each canvas for their own image or video.</p>
+  <p class="meta">Scope: reels up to 1 minute, at 30 fps and 544 × 960. Frame counts and agreement scores on this page come from the 12 gold reels in <code>gold/</code>; token figures are estimates.</p>
+</header>
+
+<section>
+  <div class="eyebrow">The whole path</div>
+  <h2>From reel to editable template</h2>
+  <figure>
+    <div class="board wide">
+      <svg viewBox="0 0 1340 410" role="img" aria-label="Pipeline: the reel is normalised to 30 fps at 544 by 960, a frame gate scores every frame, keeps the frames around each change and checks the token budget. A reel over budget is split into overlapping chunks at calm points. The kept frames with frame numbers and gap notes go to a fine-tuned Qwen3-VL, chunk outputs are joined into one template JSON, and a converter builds a FilmCraft and EffectCraft project where every slot is a colour canvas the user replaces with their own shot.">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-g"/></marker>
+        </defs>
+
+        <!-- gate bracket -->
+        <path class="bracket" d="M480 30 V22 H1320 V30"/>
+        <text class="gl" x="900" y="14" text-anchor="middle">FRAME GATE · EVERY FRAME · NO AI</text>
+
+        <!-- row 1 -->
+        <g class="node"><rect x="20" y="40" width="150" height="84" rx="8"/>
+          <text class="t" x="95" y="72" text-anchor="middle">Reel</text>
+          <text class="s" x="95" y="92" text-anchor="middle">≤ 1 min, any fps</text>
+          <text class="s" x="95" y="108" text-anchor="middle">any resolution</text></g>
+        <g class="node"><rect x="250" y="40" width="150" height="84" rx="8"/>
+          <text class="t" x="325" y="72" text-anchor="middle">Normalise</text>
+          <text class="s" x="325" y="92" text-anchor="middle">30 fps</text>
+          <text class="s" x="325" y="108" text-anchor="middle">544 × 960 px</text></g>
+        <g class="node gate"><rect x="480" y="40" width="150" height="84" rx="8"/>
+          <text class="t" x="555" y="72" text-anchor="middle">Frame delta</text>
+          <text class="s" x="555" y="92" text-anchor="middle">vs previous frame</text>
+          <text class="s" x="555" y="108" text-anchor="middle">vs last kept · per region</text></g>
+        <g class="node gate"><rect x="710" y="40" width="150" height="84" rx="8"/>
+          <text class="t" x="785" y="72" text-anchor="middle">Keep frames</text>
+          <text class="s" x="785" y="92" text-anchor="middle">both sides of a change</text>
+          <text class="s" x="785" y="108" text-anchor="middle">at least 1 per 0.5 s</text></g>
+        <g class="node gate"><rect x="940" y="40" width="150" height="84" rx="8"/>
+          <text class="t" x="1015" y="72" text-anchor="middle">Token budget</text>
+          <text class="s" x="1015" y="92" text-anchor="middle">fits the 256k</text>
+          <text class="s" x="1015" y="108" text-anchor="middle">context?</text></g>
+
+        <path class="edge" d="M170 82 H246" marker-end="url(#a1)"/><text class="el" x="210" y="74" text-anchor="middle">decode</text>
+        <path class="edge" d="M400 82 H476" marker-end="url(#a1)"/><text class="el" x="440" y="74" text-anchor="middle">≤1800 fr</text>
+        <path class="edge gate" d="M630 82 H706" marker-end="url(#a1g)"/><text class="el" x="670" y="74" text-anchor="middle">scores</text>
+        <path class="edge gate" d="M860 82 H936" marker-end="url(#a1g)"/><text class="el" x="900" y="74" text-anchor="middle">kept</text>
+
+        <path class="edge gate" d="M1015 124 V296" marker-end="url(#a1g)"/><text class="el" x="1023" y="216">fits</text>
+
+        <!-- split, only when over budget -->
+        <g class="node gate ghost"><rect x="1170" y="40" width="150" height="84" rx="8"/>
+          <text class="t" x="1245" y="72" text-anchor="middle">Split</text>
+          <text class="s" x="1245" y="92" text-anchor="middle">at calm points</text>
+          <text class="s" x="1245" y="108" text-anchor="middle">1 s overlap</text></g>
+        <path class="edge gate" d="M1090 82 H1166" marker-end="url(#a1g)"/><text class="el" x="1130" y="74" text-anchor="middle">over</text>
+        <path class="edge gate" d="M1245 124 V342 H1094" marker-end="url(#a1g)"/><text class="el" x="1253" y="216">chunks</text>
+
+        <!-- row 2, right to left -->
+        <g class="node"><rect x="940" y="300" width="150" height="84" rx="8"/>
+          <text class="t" x="1015" y="332" text-anchor="middle">Pack input</text>
+          <text class="s" x="1015" y="352" text-anchor="middle">frame no. burned in</text>
+          <text class="s" x="1015" y="368" text-anchor="middle">+ gap notes</text></g>
+        <g class="node model"><rect x="710" y="300" width="150" height="84" rx="8"/>
+          <text class="t" x="785" y="332" text-anchor="middle">Qwen3-VL</text>
+          <text class="s" x="785" y="352" text-anchor="middle">fine-tuned, LoRA</text>
+          <text class="s" x="785" y="368" text-anchor="middle">once per chunk</text></g>
+        <g class="node ghost"><rect x="480" y="300" width="150" height="84" rx="8"/>
+          <text class="t" x="555" y="332" text-anchor="middle">Join chunks</text>
+          <text class="s" x="555" y="352" text-anchor="middle">merge the overlap</text>
+          <text class="s" x="555" y="368" text-anchor="middle">plain code, no AI</text></g>
+        <g class="node"><rect x="250" y="300" width="150" height="84" rx="8"/>
+          <text class="t" x="325" y="332" text-anchor="middle">Template JSON</text>
+          <text class="s" x="325" y="352" text-anchor="middle">slots, layers, text</text>
+          <text class="s" x="325" y="368" text-anchor="middle">transitions, effects</text></g>
+        <g class="node"><rect x="20" y="300" width="150" height="84" rx="8"/>
+          <text class="t" x="95" y="332" text-anchor="middle">Converter</text>
+          <text class="s" x="95" y="352" text-anchor="middle">FilmCraft + EffectCraft</text>
+          <text class="s" x="95" y="368" text-anchor="middle">colour canvas per slot</text></g>
+
+        <path class="edge" d="M940 342 H864" marker-end="url(#a1)"/><text class="el" x="900" y="334" text-anchor="middle">frames</text>
+        <path class="edge" d="M710 342 H634" marker-end="url(#a1)"/><text class="el" x="670" y="334" text-anchor="middle">JSON</text>
+        <path class="edge" d="M480 342 H404" marker-end="url(#a1)"/><text class="el" x="440" y="334" text-anchor="middle">one JSON</text>
+        <path class="edge" d="M250 342 H174" marker-end="url(#a1)"/><text class="el" x="210" y="334" text-anchor="middle">validated</text>
+      </svg>
+    </div>
+    <figcaption>The blue nodes are the new frame gate. It runs on every frame with plain pixel maths and decides what the model gets to see. Every frame stays at 544 × 960. The dashed nodes run only when a reel is over the token budget: the reel is split into chunks, the model reads each chunk, and plain code joins the chunk outputs into one template. The last step is the converter: it builds the project from the template JSON, with a colour canvas where each shot goes.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Why gate frames</div>
+  <h2>Fast edits keep every frame, calm shots keep few</h2>
+  <p class="prose">The gate keeps a frame when it differs from the frame before it, or from the last frame it kept, by more than a threshold. The second test catches slow fades and zooms that never jump between two neighbouring frames. It always keeps both the frame before and the frame after a change, so the model sees each cut as a pair. Two seconds of three kinds of reel:</p>
+  <figure>
+    <div class="board mid">
+      <svg id="strips" viewBox="0 0 1130 236" role="img" aria-label="Three 60-frame strips. A calm talking shot keeps 8 of 60 frames. A shot with a transition and a text pop-in keeps 22 of 60, clustered around the two events. A one-frame montage keeps all 60."></svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw keep"></i>kept, sent at 544 × 960</span>
+      <span><i class="sw drop"></i>dropped, covered by a gap note</span>
+    </div>
+    <figcaption>Illustration of the rule, not measured data. Each square is one frame at 30 fps. Dropped frames never reach the model; the prompt says what happened in each gap, for example "frames 31–43: no change".</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Measured on the gold reels</div>
+  <h2>The gate drops 60% of frames and keeps every cut</h2>
+  <p class="prose">I ran the gate on the nine gold reels that are 30 seconds or shorter (reel02 to reel10, 2,991 frames) and checked it against their labels. At threshold 12, all 164 labelled cuts and flashes kept both of their frames.</p>
+  <div class="grid2">
+    <figure>
+      <div class="chart-title">Frames kept per reel, threshold 12</div>
+      <div class="chart-sub">Share of the reel's frames sent to the model</div>
+      <div class="board mid"><svg id="c-kept" role="img" aria-label="Frames kept per reel at threshold 12: reel02 56%, reel03 18%, reel04 54%, reel05 29%, reel06 42%, reel07 38%, reel08 28%, reel09 19%, reel10 57%."></svg></div>
+      <figcaption>Busy reels like reel10 keep over half their frames; reel03, mostly one long shot, keeps 18%.</figcaption>
+    </figure>
+    <div style="display:grid; gap:10px; align-content:start; min-width:0">
+      <div class="chart-title">Threshold sweep</div>
+      <div class="chart-sub">Mean pixel change, 0–255 scale, on 90 × 160 grey frames</div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Threshold</th><th>Frames kept</th><th>Cuts + flashes lost</th></tr></thead>
+          <tbody>
+            <tr><td class="num">4</td><td class="num">2,203 / 2,991 · 74%</td><td class="num">0 / 164</td></tr>
+            <tr><td class="num">8</td><td class="num">1,633 / 2,991 · 55%</td><td class="num">0 / 164</td></tr>
+            <tr><td class="num">12</td><td class="num">1,191 / 2,991 · 40%</td><td class="num">0 / 164</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">Not checked yet: whether transition windows, text start and end frames and text animations survive the gate as well. The labels have those frames, so this is the next test.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Token budget</div>
+  <h2>Most 30-second reels fit in one pass; longer or busier reels are split</h2>
+  <figure>
+    <div class="board mid"><svg id="c-tokens" role="img" aria-label="Estimated tokens per reel at 544 by 960: 30-second calm reel gated 83k; 30-second average reel gated 184k; 30-second montage with every frame 459k, 2 chunks; 1-minute average reel gated 367k, 2 chunks; 1-minute montage with every frame 918k, 4 chunks. The native context is 256k."></svg></div>
+    <figcaption>Estimates from Qwen3-VL's patching (16 px patches, 2 × 2 merge): about 510 tokens per 544 × 960 image. "Gated" uses the gold reels' measured rates (40% of frames on average, 18% for a calm reel like reel03). Each chunk is kept under about 240k so the prompt and the JSON answer still fit. Frames go in as separate images, so Qwen's two-frame video patches never blend a one-frame cut with its neighbour. Confirm with the real processor before training.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Split and join</div>
+  <h2>Chunks overlap, and the join step merges them</h2>
+  <figure>
+    <div class="board wide">
+      <svg viewBox="0 0 1180 300" role="img" aria-label="A 1-minute reel of 1,800 frames is split at a calm hold near frame 900 into chunk A, frames 0 to 930, and chunk B, frames 900 to 1,800, overlapping by 30 frames. A text that runs from frame 880 to 960 is flagged as continuing at the end of chunk A and as already running at the start of chunk B. The join step merges the overlap into one event and outputs one template for frames 0 to 1,800.">
+        <defs>
+          <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+        </defs>
+        <!-- scale: frame f at x = 150 + f * 0.55 (0..1800 -> 150..1140) -->
+        <text class="t" x="0" y="44">Reel</text>
+        <text class="s" x="0" y="62">1,800 frames</text>
+        <rect x="150" y="30" width="990" height="30" rx="4" class="node-bar"/>
+        <rect x="619" y="30" width="44" height="30" class="calm"/>
+        <text class="el" x="641" y="22" text-anchor="middle">calm hold: split here</text>
+
+        <text class="t" x="0" y="124">Chunk A</text>
+        <text class="s" x="0" y="142">frames 0–930</text>
+        <rect x="150" y="110" width="511.5" height="30" rx="4" class="chunk"/>
+        <text class="t" x="0" y="194">Chunk B</text>
+        <text class="s" x="0" y="212">frames 900–1,800</text>
+        <rect x="645" y="180" width="495" height="30" rx="4" class="chunk"/>
+        <rect x="645" y="100" width="16.5" height="120" class="overlap"/>
+        <text class="el" x="653" y="236" text-anchor="middle">1 s overlap</text>
+
+        <!-- text event crossing the edge: 880..960 -> x 634..678 -->
+        <rect x="634" y="116" width="27.5" height="18" rx="3" class="evt"/>
+        <text class="el" x="628" y="129" text-anchor="end">text 880–… "continues"</text>
+        <rect x="645" y="186" width="33" height="18" rx="3" class="evt"/>
+        <text class="el" x="684" y="199">text …–960 "already running"</text>
+
+        <path class="edge" d="M150 258 H1140"/>
+        <text class="t" x="0" y="264">Join</text>
+        <text class="s" x="0" y="282">one template</text>
+        <rect x="634" y="249" width="44" height="18" rx="3" class="evt"/>
+        <text class="el" x="684" y="286">one text event, 880–960</text>
+        <text class="ax" x="150" y="296" text-anchor="middle">0</text>
+        <text class="ax" x="1140" y="296" text-anchor="middle">1800</text>
+      </svg>
+    </div>
+    <figcaption>Join rules: frame numbers are absolute, burned into each frame, so chunks need no offset maths. Events in the overlap that match (same type, frames within ±1) become one. Events the model flagged at a chunk edge are joined with their other half. Then slots must tile frames 0 to n with no gaps, the same check as today.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Output</div>
+  <h2>What the model returns</h2>
+  <div class="cols">
+    <div>
+      <p>One JSON object per reel, in the template format PVE already uses. Every event carries exact frame numbers, read from the numbers burned into the frames. A montage is one block, not hundreds of slots, so the built project stays usable.</p>
+      <p class="meta">The model never writes a FilmCraft or EffectCraft project file. Those files hold thousands of lines of IDs and timings; fixed converter code writes them from this JSON.</p>
+    </div>
+<pre><span class="c">// abridged</span>
+{
+  <span class="k">"n_frames"</span>: 450, <span class="k">"fps"</span>: 30,
+  <span class="k">"slots"</span>: [
+    {"id": "s01", "start": 0, "end": 42,
+     "layout": "single", "camera": "push_in",
+     "shot_hint": "close-up face"},
+    {"id": "s02", "start": 42, "end": 168,
+     "speed": [[0, 1.0], [0.8, 2.4]]}
+  ],
+  <span class="k">"montages"</span>: [
+    {"start": 120, "end": 429, "frames_per_shot": 1}
+  ],
+  <span class="k">"transitions"</span>: [
+    {"at": 168, "start": 165, "end": 171,
+     "type": "push_left"}
+  ],
+  <span class="k">"texts"</span>: [
+    {"text": "Chalein?", "start": 9, "end": 40,
+     "box": [0.18, 0.62, 0.64, 0.08],
+     "in": "pop", "out": "fade"}
+  ],
+  <span class="k">"effects"</span>: [{"type": "flash", "start": 172, "end": 173}]
+}</pre>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Converter</div>
+  <h2>Template JSON in, colour-canvas project out</h2>
+  <p class="prose">The converter reads the model's template JSON and builds a project in FilmCraft, EffectCraft or both. The template holds no footage. Each slot becomes a solid colour canvas, one colour per slot, so the user opens the project and swaps every canvas for their own image or video. Text, effects, transitions and timing stay as the template set them.</p>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Read</td><td>Check the template JSON against the schema and the slot-tiling rule (slots cover frames 0 to n with no gaps).</td></tr>
+        <tr><td>2 · Canvas</td><td>Make one solid per slot, sized to the slot's frames, each in its own colour so the user can tell the slots apart.</td></tr>
+        <tr><td>3 · Layers</td><td>Add text, transitions, effects, camera moves and speed changes from the JSON on top of the canvases.</td></tr>
+        <tr><td>4 · Write</td><td>Save a FilmCraft project and an EffectCraft project. Anything the app cannot build is listed in a report, not dropped silently.</td></tr>
+        <tr><td>5 · Use</td><td>The user replaces each canvas with a shot. Nothing else needs editing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="meta prose">Colour per slot and the report are proposals, not built yet.</p>
+
+  <h3>What we measured on 51 Mixkit templates</h3>
+  <p class="prose">The numbers below are on the reading side: EffectCraft's <code>.aep</code> importer opened the 49 After Effects templates and reported what it could not import. They are not limits on what the converter can write. The converter is limited by what FilmCraft and EffectCraft can build, which we have not measured yet.</p>
+  <div class="grid2">
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Lost on import</th><th>Items</th><th>Share of that kind</th></tr></thead>
+        <tbody>
+          <tr><td>Text (expressions, animators, path options)</td><td class="num">255</td><td class="num">n/a, units differ</td></tr>
+          <tr><td>Transform (mostly position X and Y)</td><td class="num">124</td><td class="num">n/a</td></tr>
+          <tr><td>Effects</td><td class="num">99</td><td class="num">about 4.5% (99 of 2,217)</td></tr>
+          <tr><td>Shape layers</td><td class="num">20</td><td class="num">about 2% (20 of 977)</td></tr>
+          <tr><td>Markers</td><td class="num">14</td><td class="num">imported, but some cue types are misread</td></tr>
+          <tr><td>Layer styles (inner shadow)</td><td class="num">13</td><td class="num">all 13 lost</td></tr>
+          <tr><td>Project settings, damaged data</td><td class="num">6</td><td class="num">n/a</td></tr>
+          <tr><td><b>Total</b></td><td class="num"><b>531</b></td><td class="num">median 8 per template, 3 templates with 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:grid; gap:10px; align-content:start; min-width:0">
+      <p>Text is about half of all losses (255 of 531). The most common causes are Source Text expressions (42 listed items), text fill opacity animators (38) and text path options (27).</p>
+      <p>The importer already handles solids: 70 solids and 109 solid layers across the 49 templates, with no loss category for them. That fits the colour canvas.</p>
+      <p>FilmCraft opened and rendered one frame of all 51 templates, EffectCraft the 49 After Effects ones. The 2 Premiere templates are <code>.prproj</code>, which EffectCraft does not take. This is a smoke test, not a check that the output looks like the original.</p>
+    </div>
+  </div>
+  <p class="meta prose">The counts are a floor. Each category lists at most 20 details and marks the rest unlisted. The importer also has a fixed list of features it never decodes (frame blending, audio levels, guides, mask colour and feather, per-character 3D text), and those are not counted. In 3 templates some layers were never read. Layers lost are measured by what the importer reports, not by comparing renders.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Training</div>
+  <h2>Training data: synthetic first, then real and synthetic together</h2>
+  <p class="prose">The mix changes by stage. The trial is a dry run on Kaggle: 800 synthetic reels in two batches of 400, trained for two epochs on four Kaggle accounts (one batch per account, about 22–28 h each, within the 30 h weekly quota), tested on 100 real reels. Its job is to prove the pipeline end to end (gate, chunk, train, valid JSON, scoring) and to surface what breaks before the pilot, so its scores matter less than a clean run. The pilot trains on 10,000 synthetic reels on the college's cluster of 8 RTX A6000 GPUs and is tested on 100–500 real reels, so it measures how far rendered reels carry over to real footage. Real reels join training from stage 2, which keeps the earlier plan of 80% real and 20% synthetic. Synthetic reels come from PVE's renderer, which draws a random template over stock footage, so each one arrives with its exact answer; they also fill in rare edits that real reels seldom show. Real reels are labelled and checked. Both kinds go through the same frame gate, so the model learns from the same gappy frames it will see in use. Test reels are held out: split by creator or template, not by single reel, so near-duplicates cannot leak into training. The 12 gold reels stay test-only in every stage.</p>
+  <figure>
+    <div class="board wide">
+      <svg viewBox="0 0 1240 290" role="img" aria-label="Training loop: the trial and pilot use synthetic reels only; real reels join training from stage 2 (80% of the data). A random template is rendered over stock footage; real and synthetic reels pass through the same frame gate, the gated frames and the template JSON form a training pair, Qwen3-VL is fine-tuned on 800 reels in the trial and 10 thousand in the pilot, and each checkpoint is scored on the gold reels and on held-out real reels against today's Pegasus prompting. Misses become new cases for the generator.">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-g"/></marker>
+        </defs>
+        <g class="node"><rect x="20" y="50" width="150" height="84" rx="8"/>
+          <text class="t" x="95" y="82" text-anchor="middle">Random template</text>
+          <text class="s" x="95" y="102" text-anchor="middle">cuts, text, fx, layout</text>
+          <text class="s" x="95" y="118" text-anchor="middle">from our vocabulary</text></g>
+        <g class="node"><rect x="230" y="50" width="150" height="84" rx="8"/>
+          <text class="t" x="305" y="82" text-anchor="middle">PVE renderer</text>
+          <text class="s" x="305" y="102" text-anchor="middle">over stock footage</text>
+          <text class="s" x="305" y="118" text-anchor="middle">trial + pilot: 100%</text></g>
+        <g class="node"><rect x="230" y="160" width="150" height="64" rx="8"/>
+          <text class="t" x="305" y="186" text-anchor="middle">Real reels</text>
+          <text class="s" x="305" y="206" text-anchor="middle">from stage 2: 80%</text></g>
+        <path class="edge" d="M380 192 H515 V138" marker-end="url(#a2)"/><text class="el" x="448" y="184" text-anchor="middle">video + labels</text>
+        <g class="node gate"><rect x="440" y="50" width="150" height="84" rx="8"/>
+          <text class="t" x="515" y="82" text-anchor="middle">Frame gate</text>
+          <text class="s" x="515" y="102" text-anchor="middle">same rules as</text>
+          <text class="s" x="515" y="118" text-anchor="middle">real reels</text></g>
+        <g class="node"><rect x="650" y="50" width="150" height="84" rx="8"/>
+          <text class="t" x="725" y="82" text-anchor="middle">Training pair</text>
+          <text class="s" x="725" y="102" text-anchor="middle">gated frames</text>
+          <text class="s" x="725" y="118" text-anchor="middle">+ template JSON</text></g>
+        <g class="node model"><rect x="860" y="50" width="150" height="84" rx="8"/>
+          <text class="t" x="935" y="82" text-anchor="middle">Fine-tune</text>
+          <text class="s" x="935" y="102" text-anchor="middle">2B Kaggle, 4B A6000</text>
+          <text class="s" x="935" y="118" text-anchor="middle">then 30B, 235B</text></g>
+        <g class="node"><rect x="1070" y="50" width="150" height="84" rx="8"/>
+          <text class="t" x="1145" y="82" text-anchor="middle">Score on gold</text>
+          <text class="s" x="1145" y="102" text-anchor="middle">12 gold + real test</text>
+          <text class="s" x="1145" y="118" text-anchor="middle">vs Pegasus today</text></g>
+
+        <path class="edge" d="M170 92 H226" marker-end="url(#a2)"/><text class="el" x="200" y="84" text-anchor="middle">plan</text>
+        <path class="edge" d="M380 92 H436" marker-end="url(#a2)"/><text class="el" x="410" y="84" text-anchor="middle">video</text>
+        <path class="edge gate" d="M590 92 H646" marker-end="url(#a2g)"/><text class="el" x="620" y="84" text-anchor="middle">frames</text>
+        <path class="edge" d="M800 92 H856" marker-end="url(#a2)"/><text class="el" x="830" y="84" text-anchor="middle">pairs</text>
+        <path class="edge" d="M1010 92 H1066" marker-end="url(#a2)"/><text class="el" x="1040" y="84" text-anchor="middle">ckpt</text>
+        <path class="edge" d="M1145 134 V250 H95 V138" marker-end="url(#a2)"/>
+        <text class="el" x="760" y="272" text-anchor="middle">misses on gold become new generator cases</text>      </svg>
+    </div>
+    <figcaption>The 12 gold reels (6–40 s) stay test-only, and so do the held-out real test reels (100 for the trial, 100–500 for the pilot). Some training pairs are chunks with events cut off at the edge, so the model learns to flag them for the join step. A checkpoint replaces today's Pegasus prompting only when it scores higher on the gold reels.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Real data</div>
+  <h2>Read each app's project file, then bridge once to FilmCraft</h2>
+  <p class="prose">Real training reels come from the apps Indian editors use. Each app gets its own reader that parses the app's exported project file straight into our template JSON, with no intermediate format, so the labels are lossless. Effects our vocabulary does not know yet are kept raw (app name and parameters), never dropped. The video is the app's own export of the same project. FilmCraft comes after the labels, through a single bridge, so the labels never depend on it.</p>
+  <figure>
+    <div class="board wide">
+      <svg viewBox="0 0 1180 400" role="img" aria-label="Five apps (Premiere Pro, Alight Motion, VN, KineMaster, CapCut) feed app readers that write template JSON, the labels. The app's own export gives the original video; video plus JSON form a training pair after a cut check. One bridge turns template JSON into a FilmCraft project, where labels are checked by eye and the template is re-rendered with new footage to make more pairs, only when FilmCraft supports every effect used.">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="a4g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-g"/></marker>
+        </defs>
+        <g class="node"><rect x="20" y="20" width="150" height="44" rx="8"/><text class="t" x="95" y="40" text-anchor="middle">Premiere Pro</text><text class="s" x="95" y="56" text-anchor="middle">.prproj · ready</text></g>
+        <g class="node"><rect x="20" y="76" width="150" height="44" rx="8"/><text class="t" x="95" y="96" text-anchor="middle">Alight Motion</text><text class="s" x="95" y="112" text-anchor="middle">XML package · test</text></g>
+        <g class="node"><rect x="20" y="132" width="150" height="44" rx="8"/><text class="t" x="95" y="152" text-anchor="middle">VN</text><text class="s" x="95" y="168" text-anchor="middle">project file · test</text></g>
+        <g class="node"><rect x="20" y="188" width="150" height="44" rx="8"/><text class="t" x="95" y="208" text-anchor="middle">KineMaster</text><text class="s" x="95" y="224" text-anchor="middle">.kine (unverified) · test</text></g>
+        <g class="node"><rect x="20" y="244" width="150" height="44" rx="8"/><text class="t" x="95" y="264" text-anchor="middle">CapCut</text><text class="s" x="95" y="280" text-anchor="middle">own drafts, 8.x only</text></g>
+
+        <path class="edge" d="M170 42 H205 V150 H246" marker-end="url(#a4)"/>
+        <path class="edge" d="M170 98 H205"/>
+        <path class="edge" d="M170 154 H205"/>
+        <path class="edge" d="M170 210 H205"/>
+        <path class="edge" d="M170 266 H205 V190 H246" marker-end="url(#a4)"/>
+        <text class="el" x="208" y="130">project</text>
+        <text class="el" x="208" y="143">files</text>
+
+        <g class="node"><rect x="250" y="120" width="160" height="100" rx="8"/>
+          <text class="t" x="330" y="152" text-anchor="middle">App readers</text>
+          <text class="s" x="330" y="172" text-anchor="middle">one per app</text>
+          <text class="s" x="330" y="188" text-anchor="middle">direct parse, no</text>
+          <text class="s" x="330" y="204" text-anchor="middle">intermediate format</text></g>
+        <g class="node gate"><rect x="490" y="120" width="180" height="100" rx="8"/>
+          <text class="t" x="580" y="152" text-anchor="middle">Template JSON</text>
+          <text class="s" x="580" y="172" text-anchor="middle">the labels, lossless</text>
+          <text class="s" x="580" y="188" text-anchor="middle">unknown effects kept raw</text>
+          <text class="s" x="580" y="204" text-anchor="middle">with app name + params</text></g>
+        <g class="node"><rect x="750" y="120" width="160" height="100" rx="8"/>
+          <text class="t" x="830" y="152" text-anchor="middle">One bridge</text>
+          <text class="s" x="830" y="172" text-anchor="middle">template JSON to</text>
+          <text class="s" x="830" y="188" text-anchor="middle">FilmCraft project</text></g>
+        <g class="node model"><rect x="990" y="120" width="170" height="100" rx="8"/>
+          <text class="t" x="1075" y="152" text-anchor="middle">FilmCraft (fork)</text>
+          <text class="s" x="1075" y="172" text-anchor="middle">view, check labels</text>
+          <text class="s" x="1075" y="188" text-anchor="middle">re-render with</text>
+          <text class="s" x="1075" y="204" text-anchor="middle">new footage</text></g>
+        <path class="edge" d="M410 170 H486" marker-end="url(#a4)"/><text class="el" x="448" y="162" text-anchor="middle">JSON</text>
+        <path class="edge gate" d="M670 170 H746" marker-end="url(#a4g)"/><text class="el" x="708" y="162" text-anchor="middle">labels</text>
+        <path class="edge" d="M910 170 H986" marker-end="url(#a4)"/><text class="el" x="948" y="162" text-anchor="middle">import</text>
+
+        <g class="node"><rect x="250" y="316" width="160" height="60" rx="8"/>
+          <text class="t" x="330" y="342" text-anchor="middle">App's own export</text>
+          <text class="s" x="330" y="360" text-anchor="middle">the original video</text></g>
+        <g class="node"><rect x="490" y="316" width="180" height="60" rx="8"/>
+          <text class="t" x="580" y="342" text-anchor="middle">Training pair</text>
+          <text class="s" x="580" y="360" text-anchor="middle">cuts must match ±1 frame</text></g>
+        <path class="edge" d="M95 288 V346 H246" marker-end="url(#a4)"/><text class="el" x="103" y="312">render in the app</text>
+        <path class="edge" d="M410 346 H486" marker-end="url(#a4)"/><text class="el" x="448" y="338" text-anchor="middle">video</text>
+        <path class="edge gate" d="M580 220 V312" marker-end="url(#a4g)"/><text class="el" x="588" y="270">labels</text>
+        <path class="edge" d="M1075 220 V346 H674" marker-end="url(#a4)"/><text class="el" x="874" y="338" text-anchor="middle">more pairs, only if every effect is supported</text>
+      </svg>
+    </div>
+    <figcaption>The labels are finished at the template JSON. FilmCraft needs only one importer, for that JSON, instead of one per app. Its main value is re-rendering: one template with new footage makes many reels with exact labels, locally, with no phone.</figcaption>
+  </figure>
+
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>App</th><th>Project file</th><th>Where reels come from</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Premiere Pro</td><td><code>.prproj</code>, gzip XML, not encrypted</td><td>Licensed template packs (Envato; confirm AI training in writing), on desktop</td><td>Ready to build</td></tr>
+        <tr><td>Alight Motion</td><td>"Project Package (XML)" export</td><td>Your own or permitted projects; presets other creators share stay theirs</td><td>Test first</td></tr>
+        <tr><td>VN</td><td>Shared project file; <code>.vnt</code> templates can be password-, expiry- or export-locked</td><td>Your own or permitted projects</td><td>Test first</td></tr>
+        <tr><td>KineMaster</td><td>Project file, believed <code>.kine</code> (unverified)</td><td>Your own or permitted projects</td><td>Test first</td></tr>
+        <tr><td>CapCut</td><td>Plain JSON drafts only on pinned 8.x; templates are locked or encrypted</td><td>Your own edits only; blocked in India since 2020</td><td>Own edits only</td></tr>
+        <tr><td>InShot</td><td>No project export found</td><td>–</td><td>Skipped</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Collecting mobile reels</h3>
+      <p class="meta">Official apps from the Play Store on one or two real Android phones; emulators handle these GPU-heavy apps poorly. First, one 10-second test project per app with a written answer key (2 cuts, 1 transition, 1 animated text, 1 effect, 1 speed change, 1 zoom), exported as project file plus video, to see which files parse completely. Then Indian mobile editors make reels in their usual app and deliver project file, video and a signed IP assignment that allows AI training (a guess of ₹200–500 per reel). No modded APKs and no extraction of locked templates: both break copyright and the apps' terms, and mods are a common malware route.</p>
+    </div>
+    <div>
+      <h3>Adding to FilmCraft</h3>
+      <p class="meta">A FilmCraft render matches the original app only for effects FilmCraft implements, and each app has hundreds. Count which effects appear in the collected data, add only the top 20–30 (a guess at what covers most use), and leave any reel that uses a missing effect out of the FilmCraft re-render; it keeps its app render and labels. Follow FilmCraft's clean-room rule for anything sent upstream: learn from observed behaviour and public specs, never copied code or assets. Keep a fork for effects upstream does not take. How many effects are needed is unknown until the app tests come back.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Model size</div>
+  <h2>Grow the model each stage: 2B, 4B, 30B, 235B</h2>
+  <p class="prose">Every stage uses the frame gate from the start. The first two stages feed the model chunks: the 2B trial on Kaggle is a dry run on 800 synthetic reels (two batches of 400, two epochs), tested on 100 real reels, to prove the data format, the labels and the scoring loop and to find faults early, and the 4B pilot on the college's A6000 cluster repeats it on 10,000 synthetic reels with chunks long enough to hold whole scenes, tested on 100–500 real reels. Whole-reel training with the full 256k window comes after, on rented GPUs. Each stage moves up only when the one before stops improving on the gold reels.</p>
+  <div class="tablebox breakout stages">
+    <table>
+      <thead><tr><th>Stage</th><th>Model</th><th>Hardware</th><th>Chunk size</th><th>Kept frames</th><th>Average reel span</th><th>Training data</th><th>Epochs</th><th>Training time (estimate)</th><th>Cost (estimate)</th><th>Goal</th></tr></thead>
+      <tbody>
+        <tr><td>0 · Trial</td><td>Qwen3-VL-2B</td><td>Kaggle 2× T4, 16 GB each, one chunk per GPU</td><td class="num">about 32–48k tokens</td><td class="num">about 60–95</td><td class="num">about 5–8 s</td><td class="num">800 synthetic reels in 2 batches of 400 · ≈6.7 h of video (≈4,000 chunks, ≈160M tokens)<br><b>Test:</b> 12 gold reels + 100 held-out real reels</td><td class="num">2 (four batches, one per account)</td><td class="num">about 22–28 h per batch of 400 reels on both T4s, 45–55 h per epoch, 90–110 h for both epochs; each batch is one account's weekly quota of 30 h</td><td class="num">$0 (Kaggle free tier)</td><td>The whole loop runs end to end: gate, chunk, train, valid JSON out, scored on the gold reels and 100 real reels. Every fault found here is fixed before the pilot starts</td></tr>
+        <tr><td>1 · Pilot</td><td>Qwen3-VL-4B</td><td>College cluster, 8× RTX A6000, 48 GB each</td><td class="num">about 64–96k tokens</td><td class="num">about 125–190</td><td class="num">about 10–15 s</td><td class="num">10,000 synthetic reels · ≈83 h of video (≈25,000 chunks, ≈1.8B tokens)<br><b>Test:</b> 100–500 held-out real reels + the gold reels</td><td class="num">1–2</td><td class="num">about 1,000 A6000 GPU-hours per epoch, about 125 h (5 days) on 8 GPUs</td><td class="num">$0 (college cluster); about $750–1,000 per epoch if the same work were rented as A100 time</td><td>Scores on the gold reels move toward today's Pegasus prompting; the join step works across chunks</td></tr>
+        <tr><td>2 · Whole reel</td><td>Qwen3-VL-30B-A3B</td><td>one 8× H100 node, sequence parallel 8</td><td class="num">up to 256k tokens</td><td class="num">up to about 500</td><td class="num">whole reel</td><td class="num">100,000 reels · ≈830 h of video: ≈80,000 real + ≈20,000 synthetic (≈18.7B tokens)</td><td class="num">1</td><td class="num">about 25–35 days; about 5,500 GPU-hours</td><td class="num">about $12–18k</td><td>One pass per reel with no join step; beats today's Pegasus prompting on the gold reels</td></tr>
+        <tr><td>3 · Largest</td><td>Qwen3-VL-235B-A22B</td><td>multi-node, about 16–32 H100</td><td class="num">up to 256k tokens</td><td class="num">up to about 500</td><td class="num">whole reel</td><td class="num">100,000 reels · ≈830 h of video: ≈80,000 real + ≈20,000 synthetic (≈18.7B tokens)</td><td class="num">1</td><td class="num">about 35–50 days on 32 H100; about 32,000 GPU-hours</td><td class="num">about $65–100k</td><td>Only if 30B stops improving as data grows</td></tr>
+        <tr><td>4 · Production</td><td>best checkpoint (likely 30B-A3B)</td><td>1× H100 80 GB per worker, FP8 weights, vLLM</td><td class="num">up to 256k tokens; split and join above that</td><td class="num">up to about 500</td><td class="num">whole reel</td><td class="num">no new training at serve time; reels with low confidence or user fixes are labelled and join the real share of the next training round</td><td class="num">retrain on a schedule, 2–3 per round</td><td class="num">serving, not training: about 1–3 min per 1-min reel</td><td class="num">about $0.05–0.15 per reel; one worker running all month is about $1.8–2.2k</td><td>Every output passes the schema and slot-tiling checks; a reel that fails falls back to today's pipeline</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="meta prose">How the times are estimated: training compute per token (6 × the parameters active per token, plus recomputation, the frozen vision encoder, and attention, which dominates at long chunks) divided by realistic GPU throughput (about 15 TFLOPS on a T4, 55 on an A6000 (about 35% of its 155 TFLOPS bf16 peak, the same share the A100 figure assumes; not measured), 110 on an A100, 350 on an H100). Time grows in step with the number of samples and epochs. Reel counts and hours assume an average reel of 30 s, real or synthetic; the trial and pilot use every chunk of each reel. Production time per reel: reading up to 256k tokens of frames (about 30–90 s on one H100) plus writing a JSON answer of 3–5k tokens; FP8 weights (about 30 GB) plus the 256k-token cache (about 25 GB) fit on one 80 GB GPU. Epochs follow common practice for fine-tuning: big labs use 1–3, and fewer when fresh data is easy to get. Synthetic data is unlimited, so the large stages render new reels instead of repeating old ones. Rendering the synthetic training reels is not included. GPU prices assume about $2–3 per H100-hour and $1.5–2 per A100-hour. Costs cover GPU time only: rendering the synthetic reels and storing them are extra.</p>
+  <div class="cols">
+    <div>
+      <h3>Trial (Kaggle) and pilot (A6000 cluster) settings</h3>
+      <p class="meta">On Kaggle each T4 trains on its own chunk (data parallel), which halves the time but not the chunk size. Kaggle's weekly GPU quota sets the pace; sessions also stop after about 12 hours, so save checkpoints often. Quota and session limits are from memory, not verified. Cut the data into two batches of 400 reels, about 22–28 h each, against one account's weekly quota of 30 h. Epoch 1: batch 1 on account 1, then batch 2 on account 2, resuming from account 1's checkpoint. Epoch 2: batch 1 on account 3 and batch 2 on account 4, each resuming from the previous checkpoint. The runs are strictly in series because each needs the last checkpoint. Sessions stop after about 12 h, so each batch runs as two sessions that resume from the last checkpoint.</p>
+      <p class="meta">Chunk sizes are estimates: memory grows about 0.27 GB per 1k tokens plus about 5 GB fixed. Start each GPU at the top of its range and step down until it fits; train about 20% under the limit. The trial's T4 range is for 2B, which needs about half the memory per token of 4B (smaller hidden size, fewer layers). 4-bit QLoRA on the language model, vision encoder frozen. fp16 on T4, which has no bf16 and no FlashAttention 2; the A6000 has both, so use bf16 and FlashAttention 2 there. Batch size 1 with gradient accumulation. Save a checkpoint to Google Drive every few hundred steps: free sessions end after about 12 hours, sooner when idle, and a GPU is not always available. Upload the data as one zipped set of frames plus JSONL.</p>
+    </div>
+    <div>
+      <h3>Whole-reel settings (stages 2 and 3)</h3>
+      <p class="meta">30B-A3B and 235B-A22B are mixture-of-experts models: about 3B and 22B parameters work on each token, but all weights must sit in GPU memory (about 60 GB and 470 GB in bf16). LoRA on the language model, vision encoder frozen and run without gradients. Sequence parallel 8, about 32k tokens per GPU. FlashAttention 2 and gradient checkpointing. Logits and loss only on the answer tokens.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Baseline to beat</div>
+  <h2>Today's template matches the original on 60% of style checks</h2>
+  <figure>
+    <div class="board mid"><svg id="c-base" role="img" aria-label="Marker-pass agreement per track for today's hand-built detectors plus Pegasus prompting, reels 01 to 11: camera 85%, transitions 76%, layout 73%, text animation 51%, effects 49%, speed 47%, text 33%."></svg></div>
+    <figcaption>Share of marker-pass checks where the template rendered on plain marker clips matches the original reel, summed over reel01–reel11. Text is the weakest track: wrong boxes, wrong start and end frames, partial words.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="eyebrow">Before building</div>
+  <h2>Checked, open and undecided</h2>
+  <ul class="checks">
+    <li><span class="chip done">Checked</span><span>The gate keeps both frames of all 164 labelled cuts and flashes at threshold 12, while sending 40% of frames.</span></li>
+    <li><span class="chip open">Open</span><span>Small changes such as a caption popping in or a slight colour shift barely move a whole-frame average. The gate needs the per-region test (a 4 × 4 grid) so one changing region is enough to keep a frame.</span></li>
+    <li><span class="chip open">Open</span><span>Transition windows, text start and end frames and text animations have not been checked against the gate yet.</span></li>
+    <li><span class="chip open">Open</span><span>Token counts are estimates. Run one gold reel through the real Qwen3-VL processor and read the actual count.</span></li>
+    <li><span class="chip open">Open</span><span>Before stage 2, run one dry run: build a whole-reel sample from reel01 (40 s), count its tokens with the real processor, run about 10 training steps on an 8× H100 node, and read peak memory. Also confirm that the training tool supports sequence parallelism with Qwen3-VL image inputs.</span></li>
+    <li><span class="chip open">Open</span><span>The join step needs tests: render synthetic reels, split them, and check that the joined JSON equals the template that made the reel.</span></li>
+    <li><span class="chip open">Open</span><span>What FilmCraft and EffectCraft can build from each template JSON field: text animation, transitions, effects, camera, speed. Write one test project per field and list what is missing. Missing items go in the converter's report.</span></li>
+    <li><span class="chip done">Decided</span><span>The converter targets FilmCraft and EffectCraft, not CapCut. Each slot is a colour canvas that the user replaces with their own shot.</span></li>
+    <li><span class="chip ask">Decide</span><span>Where the real reels' labels come from. Today's pipeline plus a hand check costs roughly 15–30 minutes per reel, so the trial's 100 test reels are roughly 25–50 hours and the pilot's 100–500 test reels 25–250 hours (hand-check these). Stage 2's 80,000 real reels would be 20,000–40,000 hours by hand, so those labels must come from app project files. CapCut template drafts hold the exact edit and would remove most of that work.</span></li>
+    <li><span class="chip open">Open</span><span>App readability tests: export one 10-second test project with a written answer key from Alight Motion, VN and KineMaster (and CapCut 8.x if usable), and check which project files hold every edit with exact timing. Build readers only for those.</span></li>
+    <li><span class="chip open">Open</span><span>Rights to the real reels. Training on other creators' reels may break platform terms or copyright; use reels you own or have permission to use.</span></li>
+    <li><span class="chip ask">Decide</span><span>Where stock footage for synthetic reels comes from. Free stock video keeps the gold reels' own footage out of training.</span></li>
+  </ul>
+</section>
+
+</div>
+<div id="tip" hidden></div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  // ---- frame strips (illustration) ----
+  const strips = [
+    { name: "Calm talking shot", sub: "one cut at frame 30", keep: [0, 14, 15, 29, 30, 44, 45, 59], down: false },
+    { name: "Transition + text", sub: "push at 20–27, text pops at 40", keep: [0, 14, 15, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 40, 41, 42, 43, 44, 45, 58, 59], down: false },
+    { name: "1-frame montage", sub: "a new shot every frame", keep: Array.from({ length: 60 }, (_, i) => i), down: false },
+  ];
+  const sv = document.getElementById("strips");
+  const X0 = 190, CW = 13, GAP = 2.5, ROW = 72;
+  strips.forEach((s, r) => {
+    const y = 22 + r * ROW;
+    el("text", { class: "t", x: 0, y: y + 12 }, sv, s.name);
+    el("text", { class: "s", x: 0, y: y + 30 }, sv, s.sub);
+    const set = new Set(s.keep);
+    for (let i = 0; i < 60; i++) {
+      const cls = set.has(i) ? (s.down ? "cell-down" : "cell-keep") : "cell-drop";
+      el("rect", { class: cls, x: X0 + i * (CW + GAP), y: y, width: CW, height: 30, rx: 2 }, sv);
+    }
+    el("text", { class: "val", x: X0 + 60 * (CW + GAP) + 10, y: y + 20 }, sv, `${s.keep.length} / 60`);
+  });
+  [0, 15, 30, 45, 59].forEach(i => el("text", { class: "ax", x: X0 + i * (CW + GAP) + CW / 2, y: 22 + 3 * ROW - 6, "text-anchor": "middle" }, sv, i));
+
+  // ---- horizontal bar charts ----
+  const tip = document.getElementById("tip");
+  const show = (e, html) => {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = e.target.getBoundingClientRect();
+    const x = e.clientX ?? r.right, y = e.clientY ?? r.top;
+    tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, x + 12) + "px";
+    tip.style.top = Math.max(8, y - tip.offsetHeight - 10) + "px";
+  };
+  const hide = () => { tip.hidden = true; };
+
+  function hbar(id, rows, o) {
+    const sv = document.getElementById(id);
+    const W = 720, L = o.labelW || 130, R = o.R || 70, T = o.ref ? 30 : 10, RH = 34, B = 30;
+    const H = T + rows.length * RH + B;
+    sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const x = v => L + (v / o.max) * (W - L - R);
+    o.ticks.forEach(t => {
+      el("line", { class: "tick", x1: x(t), x2: x(t), y1: T - 4, y2: T + rows.length * RH }, sv);
+      el("text", { class: "ax", x: x(t), y: T + rows.length * RH + 18, "text-anchor": "middle" }, sv, o.fmtTick(t));
+    });
+    el("line", { class: "base", x1: L, x2: L, y1: T - 4, y2: T + rows.length * RH }, sv);
+    rows.forEach((d, i) => {
+      const y = T + i * RH;
+      el("text", { class: "lab", x: L - 10, y: y + RH / 2 + 4, "text-anchor": "end" }, sv, d.label);
+      const w = Math.max(2, x(d.v) - L);
+      const b = el("rect", { class: "bar" + (d.over ? " over" : ""), x: L, y: y + 8, width: w, height: RH - 16, rx: 3, tabindex: 0 }, sv);
+      el("text", { class: "val", x: L + w + 8, y: y + RH / 2 + 4 }, sv, d.text || o.fmt(d.v));
+      const html = d.tip;
+      b.addEventListener("pointermove", e => show(e, html));
+      b.addEventListener("pointerleave", hide);
+      b.addEventListener("focus", e => { const r = e.target.getBoundingClientRect(); show({ target: e.target, clientX: r.right, clientY: r.top }, html); });
+      b.addEventListener("blur", hide);
+    });
+    if (o.ref) {
+      const rx = x(o.ref.v);
+      el("line", { class: "ref", x1: rx, x2: rx, y1: T - 12, y2: T + rows.length * RH }, sv);
+      el("text", { class: "reflab", x: rx + 6, y: T - 16 }, sv, o.ref.label);
+    }
+  }
+
+  const kept = [["reel02", 155, 277, 15], ["reel03", 60, 334, 14], ["reel04", 164, 302, 22], ["reel05", 105, 356, 13],
+                ["reel06", 195, 468, 19], ["reel07", 119, 314, 50], ["reel08", 70, 252, 1], ["reel09", 36, 186, 1], ["reel10", 287, 502, 29]];
+  hbar("c-kept", kept.map(([n, k, t, ev]) => ({ label: n, v: Math.round(100 * k / t),
+    tip: `<b>${n}</b><br>${k} of ${t} frames kept<br>${ev} of ${ev} cuts + flashes kept` })),
+    { max: 100, ticks: [0, 25, 50, 75, 100], fmtTick: t => t + "%", fmt: v => v + "%", labelW: 80 });
+
+  hbar("c-tokens", [
+    { label: "30 s, calm", v: 83, tip: "<b>30 s calm reel, gated</b><br>~18% of 900 frames kept (like reel03)<br>~162 × 510 tokens · 1 pass" },
+    { label: "30 s, average", v: 184, tip: "<b>30 s average reel, gated</b><br>~40% of 900 frames kept<br>~360 × 510 tokens · 1 pass" },
+    { label: "30 s, montage", v: 459, over: true, text: "≈459k · 2 chunks", tip: "<b>30 s montage</b><br>every frame changes, all 900 kept<br>~900 × 510 tokens · 2 chunks" },
+    { label: "1 min, average", v: 367, over: true, text: "≈367k · 2 chunks", tip: "<b>1 min average reel, gated</b><br>~40% of 1,800 frames kept<br>~720 × 510 tokens · 2 chunks" },
+    { label: "1 min, montage", v: 918, over: true, text: "≈918k · 4 chunks", tip: "<b>1 min montage</b><br>all 1,800 frames kept<br>~1,800 × 510 tokens · 4 chunks" },
+  ], { max: 1000, ticks: [0, 250, 500, 750, 1000], fmtTick: t => t + "k", fmt: v => "≈" + v + "k", labelW: 130, R: 130,
+       ref: { v: 256, label: "256k native context" } });
+
+  const base = [["Camera", 197, 232], ["Transitions", 423, 558], ["Layout", 258, 352], ["Text animation", 80, 158],
+                ["Effects", 44, 89], ["Speed", 29, 62], ["Text", 122, 370]];
+  hbar("c-base", base.map(([n, ok, tot]) => ({ label: n, v: Math.round(100 * ok / tot),
+    tip: `<b>${n}</b><br>${ok} of ${tot} checks match the original` })),
+    { max: 100, ticks: [0, 25, 50, 75, 100], fmtTick: t => t + "%", fmt: v => v + "%", labelW: 130 });
+})();
+</script>
+
+</body></html>

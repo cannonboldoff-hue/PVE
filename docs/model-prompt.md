@@ -59,11 +59,13 @@ SLOTS: one per shot. They tile the chunk exactly: the first starts at S, each st
  shake: {"amp": share of frame width, "hz": n}   shake over the whole slot
  shake_windows: [{start, end, amp, hz}]   shake over part of the slot only
  speed: [[pos, factor], ...]   piecewise constant, default [[0,1]]. Ramp example: [[0,1],[0.4,0.3],[0.7,2.5]]
+ speed_ramp: true   the factor changes linearly between the points (a smooth ramp) instead of holding; write it only when the speed visibly eases
  reverse: true when the footage plays backwards
  cutout: {subject: a few words, box: [x, y, w, h] of the subject in the slot's first frame}   only when text or graphics pass behind a person or object in this shot (the subject is cut out and sits above the text); never describe the mask
  fit: native | fit   a source of another size than the frame: drawn at its own size (default) or scaled to fit the frame
  slow_motion: sampling | blend | flow   how slowed footage fills the frames between (frames repeat, cross-fade, or optical flow); default sampling
- freeze: [[a, b], ...]   ranges where one frame holds
+ freeze: [[a, b], ...]   ranges where one frame holds (slot frames, as above). A title over a held frame is an ordinary text whose start and end are the same frames, in absolute frames
+ clip_params: {"motion.anti_flicker": 0, "motion.uniform_scale": false, "opacity.opacity": 100, "time_remap.speed": 100}   the clip's own motion, opacity and time-remap settings, only what you see
  masks: [mask, ...]   shapes the shot shows through, on a single-shot slot (see MASK below)
 
 TRANSITIONS: one for every slot boundary, cuts included. Types are FilmCraft transition ids.
@@ -77,6 +79,7 @@ TRANSITIONS: one for every slot boundary, cuts included. Types are FilmCraft tra
    transform: spin_3d | spinback_3d | frame | louver | mirror_transition | page_peel | slice | wave
    wipe:     linear_wipe | soft_wipe | clock_wipe | radial_wipe | panel_wipe | plateau_wipe | stretch_wipe | star_wipe | neon_wipe
    iris:     iris_round | iris_box | iris_diamond | iris_cross | barn_doors | center_split | inset
+   more (each drew in the engine's own test): text_animator | typewriter | morph_cut | motion_camera | motion_tween | shape_dissolve | shape_flow
  start, end: the window. start == end == the cut frame for a hard cut.
  params: FilmCraft parameter ids, only when visible:
    "direction": "From North" | "From East" | "From South" | "From West"   (where the incoming shot comes from)
@@ -120,7 +123,11 @@ EFFECTS: a look applied over frames, separate from the shot's own content. Types
      perspective: ec.perspective.dropshadow | ec.perspective.radialshadow
      sim: ec.sim.carddance | ec.sim.ccscatterize
      stylize: ec.stylize.ccglass | ec.stylize.scatter
+   C8 (2026-11-25), FilmCraft: offset | track_matte | corner_pin | drop_shadow | long_shadow | video_limiter
+   C8, EffectCraft: ec.noise.noisehlsauto | ec.color.curves | ec.distort.bezierwarp | ec.distort.cornerpin | ec.distort.meshwarp | ec.distort.offset | ec.distort.puppet | ec.distort.reshape | ec.distort.smear | ec.distort.twirllegacy | ec.generate.vegas | ec.noise.matchgrain | ec.noise.noisealpha | ec.perspective.bevelalpha | ec.stylize.ccrepetile | ec.stylize.texturize | ec.blur.sharpen | ec.color.autocolor | ec.color.autocontrast | ec.color.autolevels | ec.color.selectivecolor | ec.color.vibrance | ec.distort.liquify | ec.distort.spherize | ec.generate.beam | ec.generate.paintbucket | ec.generate.stroke | ec.generate.writeon | ec.noise.dustscratches | ec.noise.medianlegacy | ec.stylize.posterize | ec.stylize.roughenedges | ec.time.ccforcemotionblur | ec.sim.ccstarburst
+   (`drop_shadow` and `long_shadow` show only with params {"only": true}; some of these draw nothing in the engine's own test and are listed because the user decided they draw: write them when the picture shows the look)
    keying:  ultra_key | color_key
+   more FilmCraft effects (C7c): transform | luma_key | simple_text | reduce_interlace_flicker | alpha_adjust | grow | shrink | move | spacer | cineon_converter | clone | stroke
    sharpen, lit and generated looks: sharpen | unsharp_mask | compound_blur | color_emboss | four_color_gradient | gradient | lens_flare | lighting_effects | rounded_crop | basic_3d
  A colour grade is the effect lumetri (write input_lut or look_lut as a path to a .cube or .3dl file only when the user's own LUT is named). An effect's params use the setting names below, in FilmCraft's own units; write only the ones you see change. Defaults are the picture unchanged. Writing any hsl_ setting turns hue-range correction on.
 
@@ -161,7 +168,7 @@ camera_shake: amount 0..1000 =20; rotation 0..45 =1; zoom 0..100 =5; frequency 0
 wiggle: frequency 0..60 =2; amount 0..2000 =20; rotation 0..180 =0; scale 0..100 =0; dimensions Horizontal and Vertical|Horizontal|Vertical =Horizontal and Vertical; seed 0..10000 =0
 spin: amount -36000..36000 =360; center [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Ease In and Out; scale 1..1000 =100
 rotate_3d: rot_x =0; rot_y =0; rot_z =0; perspective 0..100 =50; z -10000..10000 =0; hide_back bool =false
-lumetri: basic_on bool =true; temperature -100..100 =0; tint -100..100 =0; exposure -5..5 =0; contrast -100..100 =0; highlights -100..100 =0; shadows -100..100 =0; whites -100..100 =0; blacks -100..100 =0; saturation 0..200 =100; creative_on bool =true; look None|Teal & Orange|Warm Film|Cool Blue|Bleach Bypass|Faded Matte|Monochrome|Golden Hour|Night =None; look_intensity 0..200 =100; faded_film 0..100 =0; sharpen -100..100 =0; vibrance -100..100 =0; creative_sat 0..200 =100; shadow_tint color =#808080; highlight_tint color =#808080; curves_on bool =true; curve_luma [[x,y],..] 0..1 =straight line; curve_red [[x,y],..] 0..1 =straight line; curve_green [[x,y],..] 0..1 =straight line; curve_blue [[x,y],..] 0..1 =straight line; hue_vs_sat [[x,y],..] 0..1 =none; hue_vs_hue [[x,y],..] 0..1 =none; hue_vs_luma [[x,y],..] 0..1 =none; luma_vs_sat [[x,y],..] 0..1 =none; sat_vs_sat [[x,y],..] 0..1 =none; wheels_on bool =true; wheel_shadows [x,y] -1..1 =[0,0]; wheel_shadows_l -100..100 =0; wheel_midtones [x,y] -1..1 =[0,0]; wheel_midtones_l -100..100 =0; wheel_highlights [x,y] -1..1 =[0,0]; wheel_highlights_l -100..100 =0; hsl_on bool =false; hsl_hue_range 1..180 =30; hsl_sat_min 0..100 =10; hsl_luma_min 0..100 =5; hsl_luma_max 0..100 =95; hsl_soft 0..100 =20; hsl_show_mask Off|Color/Gray|Color/Black|White/Black =Off; hsl_blur 0..100 =0; hsl_temp -100..100 =0; hsl_tint -100..100 =0; hsl_sat 0..200 =100; hsl_hue_shift -180..180 =0; vignette_on bool =true; vignette_amount -5..5 =0; vignette_midpoint 0..100 =50; vignette_roundness -100..100 =0; vignette_feather 0..100 =50
+lumetri: basic_on bool =true; temperature -100..100 =0; tint -100..100 =0; exposure -5..5 =0; contrast -100..100 =0; highlights -100..100 =0; shadows -100..100 =0; whites -100..100 =0; blacks -100..100 =0; saturation 0..200 =100; hdr_white 100..10000 =1000; hdr_specular -100..100 =0; creative_on bool =true; look None|Teal & Orange|Warm Film|Cool Blue|Bleach Bypass|Faded Matte|Monochrome|Golden Hour|Night =None; look_intensity 0..200 =100; faded_film 0..100 =0; sharpen -100..100 =0; vibrance -100..100 =0; creative_sat 0..200 =100; shadow_tint color =#808080; highlight_tint color =#808080; curves_on bool =true; curve_luma [[x,y],..] 0..1 =straight line; curve_red [[x,y],..] 0..1 =straight line; curve_green [[x,y],..] 0..1 =straight line; curve_blue [[x,y],..] 0..1 =straight line; hue_vs_sat [[x,y],..] 0..1 =none; hue_vs_hue [[x,y],..] 0..1 =none; hue_vs_luma [[x,y],..] 0..1 =none; luma_vs_sat [[x,y],..] 0..1 =none; sat_vs_sat [[x,y],..] 0..1 =none; curves_hdr_range 100..10000 =1000; wheels_on bool =true; wheel_shadows [x,y] -1..1 =[0,0]; wheel_shadows_l -100..100 =0; wheel_midtones [x,y] -1..1 =[0,0]; wheel_midtones_l -100..100 =0; wheel_highlights [x,y] -1..1 =[0,0]; wheel_highlights_l -100..100 =0; hsl_on bool =false; hsl_hue 0..360 =0; hsl_hue_range 1..180 =30; hsl_sat_min 0..100 =10; hsl_luma_min 0..100 =5; hsl_luma_max 0..100 =95; hsl_soft 0..100 =20; hsl_show_mask Off|Color/Gray|Color/Black|White/Black =Off; hsl_denoise 0..100 =0; hsl_blur 0..100 =0; hsl_temp -100..100 =0; hsl_tint -100..100 =0; hsl_sat 0..200 =100; hsl_hue_shift -180..180 =0; vignette_on bool =true; vignette_amount -5..5 =0; vignette_midpoint 0..100 =50; vignette_roundness -100..100 =0; vignette_feather 0..100 =50
 levels: in_black 0..255 =0; in_white 0..255 =255; out_black 0..255 =0; out_white 0..255 =255; gamma 10..1000 =100
 proc_amp: brightness -100..100 =0; contrast 0..200 =100; hue =0; saturation 0..200 =100
 gamma_correction: gamma 1..28 =10
@@ -179,8 +186,26 @@ lens_flare: center [x,y] 0..1 of the frame; brightness 0..300 =100; blend 0..100
 lighting_effects: l1_type None|Directional|Omni|Spotlight =Spotlight; l1_color color =#FFFFFF; l1_center [x,y] 0..1 of the frame; l1_major 0..100 =20; l1_minor 0..100 =20; l1_angle =0; l1_intensity -100..100 =20; l1_focus 0..100 =50; l2_type None|Directional|Omni|Spotlight =None; l2_color color =#FFFFFF; l2_center [x,y] 0..1 of the frame; l2_major 0..100 =20; l2_minor 0..100 =20; l2_angle =0; l2_intensity -100..100 =20; l2_focus 0..100 =50; l3_type None|Directional|Omni|Spotlight =None; l3_color color =#FFFFFF; l3_center [x,y] 0..1 of the frame; l3_major 0..100 =20; l3_minor 0..100 =20; l3_angle =0; l3_intensity -100..100 =20; l3_focus 0..100 =50; l4_type None|Directional|Omni|Spotlight =None; l4_color color =#FFFFFF; l4_center [x,y] 0..1 of the frame; l4_major 0..100 =20; l4_minor 0..100 =20; l4_angle =0; l4_intensity -100..100 =20; l4_focus 0..100 =50; l5_type None|Directional|Omni|Spotlight =None; l5_color color =#FFFFFF; l5_center [x,y] 0..1 of the frame; l5_major 0..100 =20; l5_minor 0..100 =20; l5_angle =0; l5_intensity -100..100 =20; l5_focus 0..100 =50; ambient_color color =#FFFFFF; ambient -100..100 =20; gloss -100..100 =0; material -100..100 =0; exposure -100..100 =0; bump_height -100..100 =0; white_high bool =true
 rounded_crop: left 0..100 =0; top 0..100 =0; right 0..100 =0; bottom 0..100 =0; radius 0..2000 =40; feather 0..500 =0; border 0..500 =0; border_color color =#FFFFFF
 basic_3d: swivel =0; tilt =0; distance -10000..10000 =0
+transform: anchor [x,y] 0..1 of the frame; position [x,y] 0..1 of the frame; uniform_scale bool =true; scale_height 0..10000 =100; scale_width 0..10000 =100; skew -70..70 =0; skew_axis =0; rotation =0; opacity 0..100 =100; shutter_override bool =false; shutter_angle 0..360 =180
+luma_key: threshold 0..100 =0; cutoff 0..100 =0; invert bool =false
+simple_text: position [x,y] 0..1 of the frame; size 1..1000 =64; font Inter|JetBrains Mono =Inter; alignment Left|Center|Right =Center; color color =#FFFFFF; bg_opacity 0..100 =0
+reduce_interlace_flicker: softness 0..10 =0
+alpha_adjust: opacity 0..100 =100; ignore bool =false; invert bool =false; mask_only bool =false
+grow: from 1..1000 =100; to 1..1000 =120; center [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Linear
+shrink: from 1..1000 =120; to 1..1000 =100; center [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Linear
+move: from [x,y] 0..1 of the frame; to [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Ease In and Out; motion_blur 0..100 =0
+spacer: left 0..4000 =40; top 0..4000 =40; right 0..4000 =40; bottom 0..4000 =40; uniform bool =true; radius 0..2000 =0; fill bool =false; color color =#000000
+cineon_converter: conversion Log to Linear|Linear to Log|Log to Log =Log to Linear; black10 0..1023 =95; black_internal 0..255 =0; white10 0..1023 =685; white_internal 0..255 =255; gamma 0.1..5 =1.7; rolloff 0..255 =20
+clone: columns 1..16 =2; rows 1..16 =1; gap 0..1000 =0; mirror bool =false
+stroke: color color =#FFFFFF; width 0..500 =4; position Outside|Center|Inside =Outside; opacity 0..100 =100; only bool =false
 ultra_key: key_color color =#00CC33; output Composite|Alpha Channel|Color Channel =Composite; setting Default|Relaxed|Aggressive|Custom =Default; transparency 0..100 =45; highlight 0..100 =10; shadow 0..100 =50; tolerance 0..100 =50; pedestal 0..100 =10; choke 0..100 =0; soften 0..100 =0; spill 0..100 =50; contrast 0..100 =0; mid_point 0..100 =50; desaturate 0..100 =25; range 0..100 =50; spill_luma 0..100 =50; cc_saturation 0..200 =100; cc_hue =0; cc_luminance 0..200 =100
 color_key: color color =#0000FF; tolerance 0..255 =0; thin -5..5 =0; feather 0..50 =0
+offset: shift [x,y] 0..1 of the frame; blend 0..100 =0
+track_matte: matte None|Video 1|Video 2|Video 3|Video 4|Video 5|Video 6|Video 7|Video 8 =None; composite Matte Alpha|Matte Luma =Matte Alpha; reverse bool =false
+corner_pin: upper_left [x,y] 0..1 of the frame; upper_right [x,y] 0..1 of the frame; lower_left [x,y] 0..1 of the frame; lower_right [x,y] 0..1 of the frame
+drop_shadow: color color =#000000; opacity 0..100 =50; direction =135; distance 0..4000 =5; softness 0..1000 =0; only bool =false
+long_shadow: angle =135; length 0..4000 =100; color color =#000000; opacity 0..100 =50; fade bool =true; only bool =false
+video_limiter: clip_level 100 IRE|101 IRE|102 IRE|103 IRE|104 IRE|105 IRE|106 IRE|107 IRE|108 IRE|109 IRE =100 IRE; compression None|3%|5%|10%|20% =3%; axis Luma|Chroma|Luma and Chroma|Smart Limit =Smart Limit; gamut_warning bool =false; warning_color color =#FF0000
  A key is an instruction for the user's shot, not a look: it takes one colour out of the shot over the frames given. Write one only when the reel shows a subject keyed over another picture.
  A flash with no cut is strobe with params {"color": "#RRGGBB"} over the flash frames. A flash at a cut is the flash transition.
  A zoom punch is not an effect: write it as the slot's camera_path.
@@ -196,6 +221,7 @@ TEXTS: one event per text block, from the frame it appears to the frame it is go
  style: {font_class: sans|serif|script|display|mono, font (optional, one of Inter | JetBrains Mono | Noto Serif | Arial | Impact | Calibri), size: glyph height / frame height, fill, outline: colour or null, outline_w, shadow, box: background colour or null, align: left|center|right, bold}
    more style, write only what you see: outline_w > 0 draws the outline; gradient: [colour, colour] and gradient_angle (degrees) for a two-colour fill; shadow_color, shadow_distance and shadow_blur (shares of frame height, only with shadow true); caps: normal | all | small; tracking: letter spacing in thousandths of the glyph height; leading: extra line spacing as a share of frame height; underline: true
    more again: outline2 (colour) and outline2_w for a second outline; box_opacity 0..1, box_size and box_radius (shares of frame height) for the background box; shadow_opacity 0..1; baseline_shift (share of frame height, up is positive); italic: true; vertical: true for letters stacked top to bottom
+   params: {setting: value} any other text-layer setting by id, only what you see: kerning | ligatures | strikethrough | box_height | shadow_angle | shadow_size | stroke_type | stroke2_type (Center | Inner | Outer) | align Justify | fill (bool) | scale | scale_width | uniform_scale | rotation | opacity | anchor | position
  anim_in: EffectCraft preset id, one of
    none | typewriter | fadeUpCharacters | bounceInWords | trackingIn | scramble | blurIn | jitter | dropInLines
    | fadeIn | wipeInFromLeft | wipeInFromRight | wipeInFromTop | wipeInFromBottom | diagonalSweepIn | clockReveal | fanOpen
@@ -203,7 +229,7 @@ TEXTS: one event per text block, from the frame it appears to the frame it is go
  anim_out: EffectCraft preset id, one of
    none | fadeOut | wipeOutToRight | clockWipeOut | blindsClose | pixelDissolveOut | cardFlipOut
  Karaoke-style word lighting is not an anim: write it in "words" and "highlight". A plain slide or pop-in is not a preset either: write it in "keys".
- behavior: a looping motion over the whole event, one of wiggleSoft | shake | floatUpDown | sway | orbit | figureEight | bouncingBall | driftRight | driftDiagonal | pendulum | wobble | spinSlow | spinFast | pulse | heartbeat | breathe | rubberBand | jitterScale | blink | strobe; default none
+ behavior: a looping motion over the whole event, one of wiggleSoft | shake | floatUpDown | sway | orbit | figureEight | bouncingBall | driftRight | driftDiagonal | pendulum | wobble | spinSlow | spinFast | pulse | heartbeat | breathe | rubberBand | jitterScale | blink | strobe | flicker | fadePulse; default none
  anim_in_frames, anim_out_frames
  words: [{"i": word index, "start": frame it appears or lights up, "fill": colour then}]   only when words appear or light up one at a time
  highlight: the colour a lit word turns
@@ -214,7 +240,9 @@ OVERLAYS: graphics that are not text and not footage.
  kind: sticker | emoji | shape | frame | progress_bar | logo | other
  keys: [key, ...]
  description: a few words ("red arrow sticker")
+ asset: kind sticker or emoji only: the id of a bundled picture (`backend/assets/stickers/<id>.png`); leave it out when none fits, and the sticker is reported, not drawn. No pictures are bundled yet (licence open), so today every sticker and emoji is reported
  style: only for kind shape, write only what you see: {form: rect | ellipse | polygon, sides (polygon, 3 or more), fill, gradient: [colour, colour] and gradient_angle, stroke (colour) and stroke_w (share of frame height), shadow: true with shadow_color, shadow_distance and shadow_blur (shares of frame height)}
+ params: {setting: value} any other shape-layer setting by id, only what you see: shape (Rectangle | Ellipse | Polygon | Path) | points | corner_radius | stroke | stroke_width | stroke_type | stroke2 | stroke2_color | stroke2_width | stroke2_type | background | background_color | background_opacity | background_size | background_radius | shadow_angle | shadow_size | scale | scale_width | uniform_scale | rotation | opacity | anchor | position | size
  blend, masks: as for layers
 
 LAYERS: masks and cutouts.
