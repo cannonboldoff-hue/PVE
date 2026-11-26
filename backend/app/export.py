@@ -75,7 +75,7 @@ def export(t: ir.Template, out: Path, *, fill: Path | list[Path] | None = None, 
         slots = convert.to_project(t, slots_only=True, fill=fill)[0]
         for e, (a, b) in jobs:
             shot = work / f"shot_{e.id}_{a}_{b}.mp4"
-            clip = ec.filter_clip(e.type.value, shot, b - a, w, h, effectcraft, e.params) if run_export(slots, shot, start=a, end=b) else None
+            clip = ec.filter_clip(e.type.value, shot, b - a, w, h, effectcraft, e.params, e.masks) if run_export(slots, shot, start=a, end=b) else None
             if clip:
                 clips[e.id] = clip
         for s in cuts:  # the subject of the user's shot, cut out by Roto Brush from the slot's own frames

@@ -391,17 +391,83 @@ def generator_clip(effect: str, frames: int, w: int, h: int, out_dir: Path, para
     return out if _run(ops, out) else None
 
 
-def filter_clip(effect: str, src: Path, frames: int, w: int, h: int, out_dir: Path, params: dict | None = None) -> Path | None:
+LAYER_PARAMS = ROOT / "docs" / "ec_layer_params.json"
+NO_SELF_LAYER: frozenset[str] = frozenset()  # effects that draw worse with the shot as their own picture (filled by the export measure, C9 P3)
+
+
+@lru_cache(maxsize=1)
+def layer_params() -> dict[str, list[str]]:
+    """{effect id: [settings of type layer]} (tools/ec_layer_params.py): the pickers for a texture, a map or a noise sample."""
+    try:
+        return json.loads(LAYER_PARAMS.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def mask_ops(masks, w: int, h: int) -> list[tuple[str, dict]]:
+    """Layer masks on layer 1 for the effect's masks, so an alpha-driven effect (bevel, rough edges) has an edge to work on. Only an
+    ellipse or rectangle with a box, added and not inverted is written. shortcut: polygons, feather, expansion, opacity and inversion are
+    not (FilmCraft ignores them for a baked clip too); upgrade when a template needs them on a filter."""
+    return [("layer.addMask", {"layer": 1, "shape": "ellipse" if m.shape == "ellipse" else "rect",
+                               "rect": [m.box.x * w, m.box.y * h, m.box.w * w, m.box.h * h]})
+            for m in masks if m.shape in ("ellipse", "rect") and m.box and m.mode == "add" and not m.inverted]
+
+
+def _comp(frames: int, w: int, h: int) -> tuple[str, dict]:
+    return "comp.new", {"name": "Main", "width": w, "height": h, "frameRate": FPS, "duration": frames / FPS}
+
+
+def picture_ops(src: Path, frames: int, w: int, h: int) -> list[tuple[str, dict]]:
+    """The first ops of a filter project that has a second picture: the shot as a layer at the bottom of the stack."""
+    return [_comp(frames, w, h), ("file.import", {"paths": [str(src.resolve())], "addToComp": False}), ("layer.addItem", {"item": src.name})]
+
+
+def picture_uid(src: Path, frames: int, w: int, h: int) -> int | None:
+    """The layer id `picture_ops` gets (EffectCraft numbers layers in creation order, so the same ops get the same id in the real run).
+    A layer setting takes that id as its value (measured 2026-11-26: an index or a name is ignored, a layer id is not)."""
+    exe = cli()
+    if exe is None:
+        return None
+    args = [str(exe), "run", "--empty"]
+    for cmd, params in picture_ops(src, frames, w, h):
+        args += [cmd, json.dumps(params, separators=(",", ":"))]
+    try:
+        r = subprocess.run(args + ["--json"], capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT)
+        return int(json.loads(r.stdout)[-1]["result"]["layer"]) if r.returncode == 0 else None
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def filter_ops(effect: str, src: Path, frames: int, w: int, h: int, params: dict | None = None, *,
+               picture: int | None = None, masks=(), extra: list[tuple[str, object]] = ()) -> list[tuple[str, dict]]:
+    """The EffectCraft project of one filter: the clip, the filter with its settings, flattened over black. `picture` is the layer id from
+    picture_uid: every layer setting of the effect points at it, and the layer is hidden (an effect reads a hidden layer's pixels), so a
+    texture or a map the effect needs is the shot itself. `masks` cut the clip (alpha edges for the effect); a masked clip is not flattened
+    over black, so FilmCraft shows the slots outside the mask. `extra` is raw `prop.set` pairs for the measuring tools."""
+    ops = picture_ops(src, frames, w, h) + [("layer.setSwitch", {"layers": [picture], "switch": "video", "value": False})] if picture is not None else [_comp(frames, w, h)]
+    ops += [("file.import", {"paths": [str(src.resolve())], "addToComp": True})]
+    cuts = mask_ops(masks, w, h)
+    ops += cuts
+    if effect:  # "" is the clip with no filter: the baseline the measuring tools compare with
+        ops += [("effect.apply", {"effect": effect})]
+        sets = {**FILTER_PARAMS.get(effect, {}), **valid(effect, params or {}, w, h)[0]}  # the template's settings win over the measured ones
+        ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in sets.items()]
+        if picture is not None:
+            ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": picture}) for k in layer_params().get(effect, [])]
+        ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in extra]
+    if not cuts:  # over black: film burn makes the shot transparent, and over the unfiltered slots that would show the shot again
+        ops += [("layer.newSolid", {"color": "#000000"}), ("layer.arrange", {"to": "back"})]
+    return ops
+
+
+def filter_clip(effect: str, src: Path, frames: int, w: int, h: int, out_dir: Path, params: dict | None = None, masks=()) -> Path | None:
     """`src` (the slots-only render of the filter's window, `frames` long) with a filter from FILTER_PARAMS applied, flattened
-    over black, as a clip of the same length; None when EffectCraft could not make it. FilmCraft places it over the slots."""
+    over black, as a clip of the same length; None when EffectCraft could not make it. FilmCraft places it over the slots.
+    An effect with a layer setting gets the shot as that layer (filter_ops)."""
     if effect not in FILTER_PARAMS or not src.exists():
         return None
-    ops = [("comp.new", {"name": "Main", "width": w, "height": h, "frameRate": FPS, "duration": frames / FPS}),
-           ("file.import", {"paths": [str(src.resolve())], "addToComp": True}), ("effect.apply", {"effect": effect})]
-    ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v})
-            for k, v in {**FILTER_PARAMS[effect], **valid(effect, params or {}, w, h)[0]}.items()]  # the template's settings win over the measured ones
-    # Over black: film burn makes the shot transparent, and over the unfiltered slots that would show the shot again.
-    ops += [("layer.newSolid", {"color": "#000000"}), ("layer.arrange", {"to": "back"})]
+    picture = picture_uid(src, frames, w, h) if layer_params().get(effect) and effect not in NO_SELF_LAYER else None
+    ops = filter_ops(effect, src, frames, w, h, params, picture=picture, masks=masks)
     st = src.stat()
     out = out_dir / _name(ops, frames, f"{st.st_size}:{st.st_mtime_ns}")
     return out if _run(ops, out) else None

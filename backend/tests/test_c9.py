@@ -19,15 +19,8 @@ def test_seen_drawing_on_real_footage_replaces_the_assumption_but_a_synthetic_mi
     assert kept["renders"] is True and not kept.get("assumed")
 
 
-def test_a_row_is_marked_drew_false_exactly_when_no_render_showed_it_drawing():
-    cap = capfile.read()
-    by = {(r["engine"], r["field"], r["id"]): r for r in cap if r["field"] != "effect_param"}
-    sweeps = {(r["engine"], r["id"].split("=")[0]): r for r in cap if r["field"] == "effect_param" and r["renders"] is True}  # a sweep row, or a Color Grading setting the converter measured
-    for v in json.loads(VOCAB.read_text(encoding="utf-8")):
-        row = by[(v["engine"], v["field"], v["id"])]
-        if "spec" in v:
-            seen = (v["engine"], v["id"]) in sweeps
-            assert (v.get("drew") is False) != seen, v["id"]  # a setting a sweep showed drawing is plain; any other is drew false
-        else:
-            seen = row["renders"] is True and not row.get("assumed")
-            assert (v.get("drew") is False) != seen, (v["field"], v["id"])
+def test_the_vocabulary_rows_say_drew_false_only_as_false_and_the_table_knows_each_row():
+    """The vocabulary is the authority: its `drew` flag is an annotation (only ever false), and every row has evidence in the table."""
+    voc = json.loads(VOCAB.read_text(encoding="utf-8"))
+    assert all(v.get("drew", False) is False for v in voc)
+    assert vocab_gen.drift(voc, capfile.read())["not_in_table"] == []

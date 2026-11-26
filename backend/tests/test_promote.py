@@ -270,14 +270,16 @@ def test_blend_and_masks_survive_the_compact_form_and_older_files_still_load():
     assert ir.expand(plain).slots[0].masks == []
 
 
-def test_the_prompt_lists_every_vocabulary_id_ir_accepts():
-    """docs/model-prompt.md is what the model trains on: an id ir.py accepts but the prompt never names is one the model cannot learn."""
-    import re
+def test_the_vocabulary_has_a_row_for_every_id_ir_accepts():
+    """Since C10 the prompt names no ids; the model learns them from targets, which the sampler deals from docs/vocabulary.json.
+    An id ir.py accepts but the vocabulary lacks is one the sampler never deals, so the model cannot learn it."""
+    import json
     from pathlib import Path
-    text = (Path(convert.__file__).resolve().parents[2] / "docs" / "model-prompt.md").read_text(encoding="utf-8")
-    missing = [(name, i) for name, vocab in (("TransitionType", ir.TransitionType), ("EffectType", ir.EffectType), ("TextAnim", ir.TextAnim),
-                                             ("BlendMode", ir.BlendMode), ("MaskMode", ir.MaskMode))
-               for i in vocab.__args__ if i not in ("other", "none", "cut") and not re.search(rf"(?<![\w.]){re.escape(i)}(?![\w])", text)]
+    rows = json.loads((Path(convert.__file__).resolve().parents[2] / "docs" / "vocabulary.json").read_text(encoding="utf-8"))
+    have = {(r["field"], r["id"]) for r in rows}
+    missing = [(f, i) for f, vocab, ident in (("transition", ir.TransitionType, str), ("effect", ir.EffectType, str), ("text_preset", ir.TextAnim, str),
+                                              ("blend", ir.BlendMode, str), ("mask", ir.MaskMode, lambda m: f"mode={m}"))
+               for i in map(ident, vocab.__args__) if i not in ("other", "none", "cut", "normal", "mode=add") and (f, i) not in have]
     assert missing == []
 
 

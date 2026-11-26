@@ -1,0 +1,163 @@
+{
+ "ec.3d.fog3d": [
+  "gradientLayer"
+ ],
+ "ec.3d.instance3d": [
+  "layer"
+ ],
+ "ec.blur.cameralens": [
+  "blurMap/blurMapLayer"
+ ],
+ "ec.blur.compound": [
+  "blurLayer"
+ ],
+ "ec.channel.blend": [
+  "blendWithLayer"
+ ],
+ "ec.channel.calculations": [
+  "secondLayer"
+ ],
+ "ec.channel.combiner": [
+  "sourceLayer"
+ ],
+ "ec.channel.compoundarithmetic": [
+  "secondSource"
+ ],
+ "ec.channel.setchannels": [
+  "sourceLayer1",
+  "sourceLayer2",
+  "sourceLayer3",
+  "sourceLayer4"
+ ],
+ "ec.channel.setmatte": [
+  "takeMatteFromLayer"
+ ],
+ "ec.color.colorama": [
+  "inputPhase/addPhase",
+  "masking/maskLayer"
+ ],
+ "ec.color.colorlink": [
+  "sourceLayer"
+ ],
+ "ec.control.layer": [
+  "layer"
+ ],
+ "ec.distort.ccblobbylize": [
+  "blobLayer"
+ ],
+ "ec.distort.displacementmap": [
+  "displacementMapLayer"
+ ],
+ "ec.generate.audiospectrum": [
+  "audioLayer"
+ ],
+ "ec.generate.audiowaveform": [
+  "audioLayer"
+ ],
+ "ec.generate.radiowaves": [
+  "imageContour/sourceLayer"
+ ],
+ "ec.generate.vegas": [
+  "inputLayer"
+ ],
+ "ec.key.differencematte": [
+  "differenceLayer"
+ ],
+ "ec.noise.matchgrain": [
+  "noiseSourceLayer"
+ ],
+ "ec.perspective.3dglasses": [
+  "leftView",
+  "rightView"
+ ],
+ "ec.perspective.ccenvironment": [
+  "environment"
+ ],
+ "ec.sim.carddance": [
+  "backLayer",
+  "gradientLayer1",
+  "gradientLayer2"
+ ],
+ "ec.sim.caustics": [
+  "bottom/bottom",
+  "water/waterSurface",
+  "sky/sky"
+ ],
+ "ec.sim.cchair": [
+  "hairfallMap/mapLayer"
+ ],
+ "ec.sim.ccparticleworld": [
+  "particle/texture/textureLayer"
+ ],
+ "ec.sim.foam": [
+  "rendering/bubbleTextureLayer",
+  "rendering/environmentMap",
+  "flowMap/flowMap"
+ ],
+ "ec.sim.particleplayground": [
+  "layerExploder/explodeLayer",
+  "particleExploder/affects/selectionMap",
+  "layerMap/layerMapLayer",
+  "layerMap/affects/selectionMap",
+  "gravity/affects/selectionMap",
+  "repel/affects/selectionMap",
+  "wall/affects/selectionMap",
+  "persistentPropertyMapper/useLayerAsMap",
+  "persistentPropertyMapper/affects/selectionMap",
+  "ephemeralPropertyMapper/useLayerAsMap",
+  "ephemeralPropertyMapper/affects/selectionMap"
+ ],
+ "ec.sim.shatter": [
+  "shape/customShatterMap",
+  "gradient/gradientLayer",
+  "textures/frontLayer",
+  "textures/sideLayer",
+  "textures/backLayer"
+ ],
+ "ec.sim.waveworld": [
+  "ground/ground"
+ ],
+ "ec.stylize.ccglass": [
+  "bumpMap"
+ ],
+ "ec.stylize.ccmrsmoothie": [
+  "flowLayer"
+ ],
+ "ec.stylize.ccplastic": [
+  "bumpLayer"
+ ],
+ "ec.stylize.texturize": [
+  "textureLayer"
+ ],
+ "ec.time.timedifference": [
+  "targetLayer"
+ ],
+ "ec.time.timedisplacement": [
+  "displacementMapLayer"
+ ],
+ "ec.time.timewarp": [
+  "matteLayer",
+  "warpLayer"
+ ],
+ "ec.transition.cardwipe": [
+  "backLayer",
+  "gradientLayer"
+ ],
+ "ec.transition.ccglasswipe": [
+  "layerToReveal",
+  "gradientLayer"
+ ],
+ "ec.transition.ccimagewipe": [
+  "layer"
+ ],
+ "ec.transition.cctwister": [
+  "backside"
+ ],
+ "ec.transition.ccwarpomatic": [
+  "layerToReveal",
+  "reactorLayer"
+ ],
+ "ec.transition.gradientwipe": [
+  "gradientLayer"
+ ]
+}

@@ -15,10 +15,11 @@ import json
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import convert, ec  # noqa: E402
+from app import convert, ec, ir  # noqa: E402
 from tools import capfile  # noqa: E402
 from tools import real_check as rcheck  # noqa: E402
 from tools import real_recipes as rr  # noqa: E402
@@ -39,13 +40,17 @@ def effect_base(effect: str, rows: dict) -> tuple[str, list[tuple[str, object]]]
     return fixture, list(ec.FILTER_PARAMS.get(effect, {}).items()) + list(probe.items())
 
 
-def sweep_effect(effect: str, todo: list[str], rows: dict, clip: Path, clip2: Path, work: Path) -> list[dict]:
+def sweep_effect(effect: str, todo: list[str], rows: dict, clip: Path, clip2: Path, work: Path, build=None, route: str = "") -> list[dict]:
+    """`build(base_sets + sets)` makes the EffectCraft ops of one try; the default is a real_recipes fixture. `--export` passes ec.filter_ops
+    (the converter's own project: the shot as the effect's layer, or a mask on the clip) and says so in `route`."""
     fx, base_sets = effect_base(effect, rows)
     cat = ec.catalogue().get(effect, {})
     n = frames_for(effect)
+    fx = route or f"fixture {fx}"
+    make = (lambda sets: build(base_sets + sets, n)) if build else (lambda sets: rr.fixture_ops(fx.split()[-1], clip, clip2, effect, base_sets + sets, n))
 
     def peak(sets) -> float | None:
-        ops = rr.fixture_ops(fx, clip, clip2, effect, base_sets + sets, n)
+        ops = make(sets)
         mov = work / ec._name(ops, n)
         if not ec._run(ops, mov):
             return None
@@ -53,7 +58,7 @@ def sweep_effect(effect: str, todo: list[str], rows: dict, clip: Path, clip2: Pa
             return float(rc.diff(rc.decode_rgba(mov), base).max())
         except Exception:
             return None
-    ops0 = rr.fixture_ops(fx, clip, clip2, effect, base_sets, n)
+    ops0 = make([])
     mov0 = work / ec._name(ops0, n)
     if not ec._run(ops0, mov0):
         return []
@@ -77,8 +82,8 @@ def sweep_effect(effect: str, todo: list[str], rows: dict, clip: Path, clip2: Pa
                 break
         ok = best[0] > rc.THIN
         out.append({"field": "effect_param", "id": f"{effect}.{path}", "engine": "ec", "scope": "in", "writes": True, "renders": ok, "probe": best[1] if ok else "",
-                    "note": (f"real footage (data/data), fixture {fx}: peak frame change {best[0]:.1f}" + (" (weak)" if ok and best[0] <= rc.CHANGED else "") + f" with {best[1]}"
-                             if ok else f"real footage (data/data), fixture {fx}: no change at any value alone or with every switch on, best peak {best[0]:.1f}")})
+                    "note": (f"real footage (data/data), {fx}: peak frame change {best[0]:.1f}" + (" (weak)" if ok and best[0] <= rc.CHANGED else "") + f" with {best[1]}"
+                             if ok else f"real footage (data/data), {fx}: no change at any value alone or with every switch on, best peak {best[0]:.1f}")})
     return out
 
 
@@ -155,6 +160,50 @@ def fc_sweep(effect: str, todo: list[str], row: dict, clip: Path, work: Path, gr
     return out
 
 
+ALPHA_EFFECTS = ("ec.perspective.bevelalpha", "ec.stylize.roughenedges", "ec.noise.noisealpha", "ec.stylize.ccrepetile")  # P2: draw only on alpha edges or a smaller layer
+MASK = ir.Mask(shape="ellipse", box=ir.Box(x=0.2, y=0.2, w=0.6, h=0.6))
+
+
+@lru_cache(maxsize=None)
+def picture_uid(clip: Path, n: int) -> int | None:
+    return ec.picture_uid(clip, n, rc.W, rc.H)
+
+
+def export_builders(effect: str, clip: Path) -> list[tuple[str, object]]:
+    """(route, build) pairs through ec.filter_ops for an effect: the shot as its layer when it has a layer setting, a mask on the clip when
+    it is one of ALPHA_EFFECTS. build(sets, frames) -> ops."""
+    out = []
+    if ec.layer_params().get(effect):
+        def with_picture(sets, n, effect=effect):
+            return ec.filter_ops(effect, clip, n, rc.W, rc.H, picture=picture_uid(clip, n), extra=sets)
+        out.append(("through ec.filter_ops, the shot as the effect's layer", with_picture))
+    if effect in ALPHA_EFFECTS:
+        out.append(("through ec.filter_ops, an ellipse mask on the clip", lambda sets, n, effect=effect: ec.filter_ops(effect, clip, n, rc.W, rc.H, masks=[MASK], extra=sets)))
+    return out
+
+
+def promote_effects(effects: list[str], clip: Path, work: Path) -> list[dict]:
+    """The converter rows of effects that draw at their defaults through an export route, which no render showed before: the effect draws once the
+    converter gives it its layer or its alpha edge. The baseline is the same route with no filter (a masked clip is transparent outside the mask)."""
+    rows = {r["id"]: r for r in capfile.read() if r["via"] == "converter" and r["field"] == "effect" and r["engine"] == "ec"}
+    out = []
+    for e in effects:
+        row, n = rows.get(e), frames_for(e)
+        if row is None or row["renders"] is True:
+            continue
+        for route, build in export_builders(e, clip):
+            base_ops, ops = build([], n), build([], n)
+            base_ops = [o for o in base_ops if o[0] not in ("effect.apply",) and not (o[0] == "prop.set" and "/#1/" in o[1]["path"])]
+            mov, base_mov = work / e / ec._name(ops, n), work / e / ("b" + ec._name(base_ops, n))
+            if not (ec._run(ops, mov) and ec._run(base_ops, base_mov)):
+                continue
+            peak = float(rc.diff(rc.decode_rgba(mov), rc.decode_rgba(base_mov)).max())
+            if peak > rc.THIN:
+                out.append(row | {"renders": True, "assumed": None, "probe": "", "note": f"real footage (data/data), {route}: draws at its defaults, peak frame change {peak:.1f}"})
+                break
+    return out
+
+
 def targets() -> dict[str, list[str]]:
     """effect -> the settings (catalogue paths) with no drawing sweep row, for each EffectCraft effect the vocabulary holds."""
     cap = capfile.read()
@@ -175,18 +224,43 @@ def main() -> None:
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
     out = Path(args[args.index("--out") + 1]) if "--out" in args else Path("real_sweep.json")
     rows = {r["id"]: r for r in capfile.read() if r["via"] == "converter" and r["field"] == "effect" and r["engine"] == "ec"}
-    todo = {} if "--fc-only" in args else {e: p for e, p in targets().items() if not only or e in only}
+    todo = {} if "--fc-only" in args or "--promote-only" in args else {e: p for e, p in targets().items() if not only or e in only}
+    if "--promote-only" in args:  # the effect rows alone, for the effects the vocabulary still marks drew false
+        flat = [r["id"] for r in json.loads(rcheck.VOCAB.read_text(encoding="utf-8")) if r["engine"] == "ec" and r["field"] == "effect" and r.get("drew") is False]
+        root = Path(tempfile.mkdtemp(prefix="real_promote_"))
+        promoted = promote_effects([e for e in flat if (ec.layer_params().get(e) or e in ALPHA_EFFECTS) and (not only or e in only)], rcheck.prepare(root)[0], root / "promote")
+        print("effects now seen drawing through the export route:", [r["id"] for r in promoted])
+        if "--write" in args and promoted:
+            capfile.write(promoted, "converter")
+        return
+    if "--export" in args:  # only the effects the converter now feeds differently, and only settings with no drawing sweep row yet
+        todo = {e: p for e, p in todo.items() if ec.layer_params().get(e) or e in ALPHA_EFFECTS}
     root = Path(tempfile.mkdtemp(prefix="real_sweep_"))
     clips = rcheck.prepare(root)
     print(f"{len(todo)} effects, {sum(len(p) for p in todo.values())} settings", flush=True)
     results: dict[str, list[dict]] = {}
 
     def one(e: str) -> None:
-        results[e] = sweep_effect(e, todo[e], rows, clips[0], clips[1], root / f"w_{e}")
+        if "--export" in args:  # each route in turn; a setting that drew on an earlier route is not tried on the next
+            routes, results[e], left = export_builders(e, clips[0]), [], todo[e]
+            for i, (route, build) in enumerate(routes):
+                got = sweep_effect(e, left, rows, clips[0], clips[1], root / f"w_{e}_{i}", build, route)
+                drew = {r["id"] for r in got if r["renders"]}
+                results[e] += got if i == len(routes) - 1 else [r for r in got if r["renders"]]  # the last route also reports the settings nothing showed
+                left = [x for x in left if f"{e}.{x}" not in drew]
+                if not left:
+                    break
+        else:
+            results[e] = sweep_effect(e, todo[e], rows, clips[0], clips[1], root / f"w_{e}")
         out.write_text(json.dumps(results), encoding="utf-8")  # kept as it goes: a long run can be stopped and read
         print(f"{e}: {sum(r['renders'] for r in results[e])} of {len(results[e])} settings draw", flush=True)
     with ThreadPoolExecutor(jobs) as ex:
         list(ex.map(one, todo))
+    if "--export" in args:
+        promoted = promote_effects(sorted(todo), clips[0], root / "promote")
+        print("effects now seen drawing through the export route:", [r["id"] for r in promoted])
+        if "--write" in args and promoted:
+            capfile.write(promoted, "converter")
     if "--fc" in args:  # the FilmCraft settings, after the EffectCraft ones (they run on the same GPU)
         fc_rows = {r["id"]: r for r in capfile.read() if r["via"] == "converter" and r["field"] == "effect" and r["engine"] == "fc"}
         from tools import engine_structural as st  # it imports render_check
