@@ -66,3 +66,12 @@ PVE turns a reference Reel into an editable FilmCraft / EffectCraft project: a f
 - Memory notes for this project are in `C:\Users\kiran\.claude\projects\C--Users-kiran-Desktop-PVE\memory\`; the architecture page is https://claude.ai/artifact/TAGSMnSadw1oRCTHZBRm7y.
 
 5. **Subagent model is one tier below the main agent.** When spawning any subagent (Agent tool), always pass `model` explicitly: main agent on Opus → `model: "sonnet"`; main agent on Sonnet → `model: "haiku"`. Never let a subagent inherit the main agent's model.
+
+## This computer (measured 2026-11-26)
+
+- Laptop (model 83GS), Windows 11 Home 10.0.26300.
+- CPU: Intel Core i5-12450HX, 8 cores / 12 threads.
+- RAM: 23.7 GB.
+- GPU: NVIDIA GeForce RTX 2050, 4 GB VRAM (driver 621.24); also Intel UHD Graphics. 4 GB is too small to fine-tune or run Qwen3-VL locally: use hosted GPU (Kaggle, Colab, H100) within the data limits in `docs/Security.md` 4.2.
+- Disk C: 169 GB free of 475 GB.
+- Tools: Python 3.12.10, Node v24.19.0, FFmpeg 9.0.2 (gyan.dev full build).
