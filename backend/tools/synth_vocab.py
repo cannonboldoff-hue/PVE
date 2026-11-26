@@ -82,8 +82,9 @@ def unrepresentable() -> list[str]:
     return out
 
 
-def value(spec: dict, k: int):
-    """A template value for one setting, away from its default and inside its range; k rotates the choice among the several valid ones."""
+def value(spec: dict, k: int, drew_options: list | None = None):
+    """A template value for one setting, away from its default and inside its range; k rotates the choice among the several valid ones.
+    `drew_options` (the vocabulary row's items that a render showed drawing, C11) narrows a choice to those; empty or None deals any item."""
     kind, d = spec["type"], spec.get("default")
     d = next(iter(d.values()), None) if isinstance(d, dict) else d
     if kind in ("float", "angle"):
@@ -100,6 +101,7 @@ def value(spec: dict, k: int):
     if kind == "choice":
         opts = spec.get("options", [])
         others = [o for n, o in enumerate(opts) if n != d]
+        others = [o for o in others if o in drew_options] or others if drew_options else others
         return others[k % len(others)] if others else None
     if kind == "color":
         return sr.COLOURS[k % len(sr.COLOURS)]
@@ -126,8 +128,8 @@ def deal(t: ir.Template, r: int, rnd: int) -> ir.Template:
     for e in t.effects:
         lst = cat.get(e.type.value)
         for i in range(min(PER_EFFECT, len(lst or []))):
-            sid, spec, _ = lst[(PER_EFFECT * rnd + i) % len(lst)]
-            v = value(spec, rnd + i)
+            sid, spec, row = lst[(PER_EFFECT * rnd + i) % len(lst)]
+            v = value(spec, rnd + i, row.get("drew_options"))
             if v is not None:
                 e.params.setdefault(sid, v)  # a value build() chose to make the effect visible stays
                 for cp, cv in companions().get(f"{e.type.value}.{sid}", {}).get("with", {}).items():

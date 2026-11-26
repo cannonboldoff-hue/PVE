@@ -43,6 +43,11 @@ def derive(rows: list[dict]) -> list[dict]:
     shown = {(r["engine"], r["id"].split("=")[0]) for r in rows if r["field"] == "effect_param" and r["renders"] is True}
     weak = {(r["engine"], r["id"].split("=")[0]) for r in rows if r["field"] == "effect_param" and (r["renders"] is False or r.get("assumed"))} - shown
     folded = {(r["engine"], r["id"]) for r in rows if r["via"] == "spec"}  # a sweep row of a spec setting lives on that setting's row
+    items: dict[tuple[str, str], dict[str, bool]] = {}  # (engine, dropdown setting id) -> {item label: a render showed it drawing}, from the "<setting>=<item>" rows (C11)
+    for r in rows:
+        if r["field"] == "effect_param" and "=" in r["id"] and r["scope"] == "in":
+            parent, _, item = r["id"].partition("=")
+            items.setdefault((r["engine"], parent), {})[item] = items.get((r["engine"], parent), {}).get(item, False) or r["renders"] is True
     out = []
     for r in rows:
         if r["field"] == "effect_param" and (r["engine"], r["id"].split("=")[0]) in folded:
@@ -61,6 +66,8 @@ def derive(rows: list[dict]) -> list[dict]:
             else:
                 continue  # an unswept setting of an effect a render showed drawing: left out until a render shows it
             v["spec"] = r["spec"]
+            if key in items and r["spec"]["type"] == "choice":  # the items that drew, in the setting's own order; [] when none did (the sampler then deals any item)
+                v["drew_options"] = [o for o in r["spec"].get("options", []) if items[key].get(o)]
         elif r["renders"] is False or r.get("assumed"):  # writable, but no render showed it: kept so the model sees it exists
             v["drew"] = False
         elif r["renders"] is not True:
@@ -84,7 +91,7 @@ def drift(vocab: list[dict], rows: list[dict]) -> dict[str, list]:
     table, derived = keys(rows), {(v["engine"], v["field"], v["id"]): v for v in derive(rows)}
     have = {(v["engine"], v["field"], v["id"]): v for v in vocab}
     return {"not_in_table": sorted(set(have) - table), "could_add": sorted(set(derived) - set(have)),
-            "flag_stale": sorted(k for k in set(have) & set(derived) if have[k].get("drew") != derived[k].get("drew"))}
+            "flag_stale": sorted(k for k in set(have) & set(derived) if have[k].get("drew") != derived[k].get("drew") or have[k].get("drew_options") != derived[k].get("drew_options"))}
 
 
 def set_flags(vocab: list[dict], rows: list[dict]) -> list[dict]:
@@ -96,7 +103,8 @@ def set_flags(vocab: list[dict], rows: list[dict]) -> list[dict]:
         m = derived.get((v["engine"], v["field"], v["id"]))
         if m is not None:
             v.pop("drew", None)
-            v.update({k: m[k] for k in ("drew", "probe") if k in m})
+            v.pop("drew_options", None)
+            v.update({k: m[k] for k in ("drew", "probe", "drew_options") if k in m})
             if "drew" not in v:
                 v.pop("why", None)  # a row that now draws has no reason to give, and needs no companion setting
                 v.pop("with", None)
@@ -119,6 +127,7 @@ def add_missing(vocab: list[dict], rows: list[dict]) -> list[dict]:
 
 NO_INPUT = "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
 STORED = "the engine stores the value and draws nothing at any value (C9 P1)"
+EMPTY_ENUM = "an enum EffectCraft lists no options for, so no value can be tried (a layer-source enum is set through the picker beside it: ec.filter_ops points that at the shot)"
 WHY_NAMED = {("fc", "effect", "track_matte"): "needs a matte track, and the template has no form for one (C9 P3)",
              ("fc", "motion", "motion.anti_flicker"): STORED, ("fc", "time_remap", "time_remap.speed"): STORED}
 
@@ -129,7 +138,7 @@ def why_rows(vocab: list[dict], rows: list[dict]) -> list[dict]:
     a setting nobody swept says so. A row with nothing to go on gets the plain statement that no render showed it."""
     sweeps: dict[tuple[str, str], list[dict]] = {}
     for r in rows:
-        if r["via"] == "sweep":
+        if r["via"] == "sweep" or r["via"] == "converter" and r["field"] == "effect_param":  # a converter row holds a setting's key and wins over a sweep row (capfile.merge)
             sweeps.setdefault((r["engine"], r["id"].split("=")[0]), []).append(r)
     effect = {(r["engine"], r["id"]): r for r in rows if r["field"] == "effect" and r["via"] == "converter"}
     out = []
@@ -141,12 +150,18 @@ def why_rows(vocab: list[dict], rows: list[dict]) -> list[dict]:
         elif (v["engine"], v["field"], v["id"]) in WHY_NAMED:
             v["why"] = WHY_NAMED[(v["engine"], v["field"], v["id"])]
         elif v["field"] == "effect" and v["engine"] == "ec":
-            v["why"] = NO_INPUT
+            probe = re.search(r"ec_probe --c11: best peak ([\d.]+)(?: on (.+?) with (.+))?$", effect.get((v["engine"], v["id"]), {}).get("note", ""))
+            v["why"] = NO_INPUT if not probe else (  # C11: the probe tried four routes and the defaults and up to six one-setting probes on each
+                f"no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) "
+                f"best peak {probe[1]}" + (f" on {probe[2]} with {probe[3]}" if probe[2] else ""))
+        elif v["field"] == "param" and v["spec"]["type"] == "choice" and not v["spec"].get("options"):
+            v["why"] = EMPTY_ENUM
         elif v["field"] == "param" and (swept := sweeps.get((v["engine"], v["id"]))):
             note = " ".join(r["note"] for r in swept if not r["renders"])
-            route = (re.search(r"real footage \(data/data\),? ([^:]+):", note) or re.search(r"(measured no visible change)", note))
+            routes = list(dict.fromkeys(re.findall(r"real footage \(data/data\),? ([^:]+):", note))) or re.findall(r"(measured no visible change)", note)[:1]  # every route tried, in order
             peak = re.findall(r"best(?: peak)? (\d+(?:\.\d+)?)", note)
-            v["why"] = f"swept on real footage ({route.group(1) if route else 'EffectCraft direct'}): no change at any value" + (f", best peak {max(map(float, peak)):g}" if peak else "")
+            v["why"] = (f"{capfile.RESWEEP}: " if capfile.RESWEEP in note else "") + f"swept on real footage ({'; '.join(routes) or 'EffectCraft direct'}): no change at any value" \
+                + (f", best peak {max(map(float, peak)):g}" if peak else "") + (f"; shows once {next(iter(v['with']))} is set" if v.get("with") else "")
         elif v["field"] == "param":
             parent = effect.get((v["engine"], v["id"][: -len(v["spec"]["id"]) - 1]), {})
             v["why"] = "never swept one setting at a time" + ("" if parent.get("renders") is True else ": its effect draws nothing, so there was no base to compare against")

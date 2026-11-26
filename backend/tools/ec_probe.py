@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import ec  # noqa: E402
+from app import ec, ir  # noqa: E402
 from tools import capfile  # noqa: E402
 from tools import engine_check as chk  # noqa: E402
 from tools import render_check as rc  # noqa: E402
@@ -73,8 +73,76 @@ def probe_one(effect: str, work: Path, base, fill: Path) -> dict:
     return row | {"note": row["note"] + f" (best peak {best[0]:.1f})"}
 
 
+C11 = ("ec.key.", "ec.keying.", "ec.transition.", "ec.matte.", "ec.channel.", "ec.color.ocio", "ec.utility.")  # the groups C11 brings in (D2: transitions, keying, matte, channel, colour management)
+C11_STAYS_OUT = {"ec.key.colorkey", "ec.key.luma", "ec.key.spill", "ec.matte.rotobrush", "ec.matte.objectmatte", "ec.utility.facemeasurements", "ec.utility.facetrackpoints"}  # obsolete, segmentation or face analysis: fixed decisions
+C11_MASK = ir.Mask(shape="ellipse", box=ir.Box(x=0.2, y=0.2, w=0.6, h=0.6))
+C11_ROUTES = ("clip", "green", "clip + ellipse mask", "clip + the shot as the effect's layer")  # in this order; the first that shows a change decides the row
+
+
+def c11_ids() -> list[str]:
+    """The EffectCraft ids C11 tries to bring in: every id of its groups that the table lists and that is not a fixed-decision out."""
+    ids = {r["id"] for r in capfile.read() if r["engine"] == "ec" and r["field"] == "effect" and r["id"].startswith(C11)}
+    return sorted(ids - C11_STAYS_OUT)
+
+
+def c11_probe(effect: str, work: Path, fill: Path, green: Path) -> dict:
+    """Through ec.filter_ops (the converter's own route: the keyed progress of a transition, the shot as a layer setting, a mask on the clip), on each route
+    in C11_ROUTES, the defaults and then up to MAX_PROBES one-setting probes against the same route with no filter. The row says which route and which
+    setting showed a change over rc.CHANGED, else the best peak of all of them: not seen with these probes, not "cannot draw"."""
+    frames = 60 if effect in ec.PROGRESS or effect.startswith(("ec.sim.", "ec.time.", "ec.generate.")) else 30
+    best = {"peak": 0.0, "route": "", "probe": ""}
+    for route in C11_ROUTES:
+        fixture, masks, picture = (green if route == "green" else fill), (C11_MASK,) if "mask" in route else (), None
+        if "layer" in route:
+            if not ec.layer_params().get(effect):
+                continue
+            picture = ec.picture_uid(fixture, frames, rc.W, rc.H)
+            if picture is None:
+                continue
+        base_ops = ec.filter_ops("", fixture, frames, rc.W, rc.H, masks=masks)
+        base_mov = work / route.replace(" ", "_") / "base" / ec._name(base_ops, frames)
+        if not ec._run(base_ops, base_mov):
+            continue
+        base = rc.decode_rgba(base_mov)
+        tries = [("defaults", [])] + [(f"{p}={v}", [(p, v)]) for p, v in candidates(ec.catalogue().get(effect, {}))[:MAX_PROBES] if p != (ec.PROGRESS.get(effect) or ("",))[0]]
+        for label, extra in tries:
+            ops = ec.filter_ops(effect, fixture, frames, rc.W, rc.H, picture=picture, masks=masks, extra=extra)
+            mov = work / route.replace(" ", "_") / ec._name(ops, frames)
+            if not ec._run(ops, mov):
+                continue
+            try:
+                d = rc.diff(rc.decode_rgba(mov), base)
+            except Exception:
+                continue
+            peak = float(d.max()) if len(d) else 0.0
+            if peak > best["peak"]:
+                best = {"peak": round(peak, 1), "route": route, "probe": label}
+            if peak > rc.CHANGED:
+                return {"id": effect, "renders": True, **best}
+    return {"id": effect, "renders": False, **best}
+
+
+def main_c11(args: list[str]) -> None:
+    jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
+    only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
+    out = Path(args[args.index("--out") + 1]) if "--out" in args else Path("ec_probe_c11.json")
+    ids = [i for i in c11_ids() if not only or i in only]
+    root = Path(tempfile.mkdtemp(prefix="ec_probe_c11_"))
+    from tools import engine_structural as st  # noqa: PLC0415 (it imports render_check)
+    fill, green = rc.fill_clip(root), st.graded_green_clip(root / "green")
+    rows = []
+    with ThreadPoolExecutor(jobs) as ex:
+        for r in ex.map(lambda i: c11_probe(i, root / i.replace(".", "_"), fill, green), ids):
+            rows.append(r)
+            out.write_text(json.dumps(rows, indent=1), encoding="utf-8")  # kept as it goes
+            print(f"{r['id']}: {'draws' if r['renders'] else 'no change'}, best {r['peak']} on {r['route'] or 'none'} with {r['probe'] or '-'}", flush=True)
+    print(f"{sum(r['renders'] for r in rows)} of {len(rows)} draw")
+
+
 def main() -> None:
     args = sys.argv[1:]
+    if "--c11" in args:
+        return main_c11(args)
     jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
     todo = sorted(r["id"] for r in capfile.read() if r["via"] == "raw" and r["engine"] == "ec" and r["field"] == "effect" and r["scope"] == "in"

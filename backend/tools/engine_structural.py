@@ -297,7 +297,8 @@ def measure_clip(work: Path, fill: Path, jobs: int) -> list[dict]:
             out.append(r | {"writes": True, "renders": ok, "note": note + "; against frame sampling"})
         except Exception as e:
             out.append(r | {"note": f"{type(e).__name__}: {e}"})
-    out.append(row("clip", "scale_to_frame", note="not measured: needs a source of a different size than the frame"))
+    # C11: the converter row `fit` is this measure (a half-size source drawn with scale_to_frame fills the frame), so the vocabulary has it there
+    out.append(row("clip", "scale_to_frame", scope="out: measured through the converter row `fit`", note="a half-size source drawn with scale_to_frame fills the frame: see `fit`"))
     return out
 
 
@@ -326,6 +327,19 @@ def green_clip(work: Path) -> Path:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x00FF00:s={rc.W}x{rc.H}:r=30:d=4", "-vf",
                         f"drawbox=x={rc.W // 4}:y={rc.H // 4}:w={rc.W // 2}:h={rc.H // 2}:color=red:t=fill", "-pix_fmt", "yuv420p", str(f)],
                        check=True, timeout=rc.TIMEOUT)
+    return f
+
+
+def graded_green_clip(work: Path) -> Path:
+    """C11: a field of shades near the key colour (a green a little off #00FF00, with noise added after the blur so it is not smoothed away) and a
+    soft-edged skin-coloured box. green_clip is one exact green and a hard edge, so a key setting that acts on near-green pixels (tolerance,
+    pedestal, spill, range) has nothing to act on there: ultra_key drew 0 of 13 on it. Pure green plus noise would clip: red and blue sit at 0."""
+    f = work / "green_graded.mp4"
+    if not f.exists():
+        work.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x10F020:s={rc.W}x{rc.H}:r=30:d=4", "-vf",
+                        f"drawbox=x={rc.W // 4}:y={rc.H // 4}:w={rc.W // 2}:h={rc.H // 2}:color=0xC08060:t=fill,gblur=sigma=2,noise=alls=30:allf=t+u",
+                        "-pix_fmt", "yuv420p", str(f)], check=True, timeout=rc.TIMEOUT)
     return f
 
 

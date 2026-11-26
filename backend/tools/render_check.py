@@ -950,11 +950,28 @@ def measure_ec(root: Path, jobs: int) -> list[dict]:
 ONLY: set[str] = set()  # --only effect,effect: measure just these effects' settings
 
 
+def measure_ec_filters(ids: list[str], root: Path, jobs: int) -> list[dict]:
+    """The converter rows of just these EffectCraft filters (case_ec_filter on the moving test clip, the same base as measure_ec): C11 brings in 58 at once."""
+    (root / "fill_ec").mkdir(parents=True, exist_ok=True)
+    fill = fill_clip(root / "fill_ec")
+    base_fill = render_export(template(), fill, root / "base_ec")
+    with ThreadPoolExecutor(jobs) as ex:
+        return list(ex.map(lambda i: case_ec_filter(i, root / f"f_{i}", base_fill, fill), ids))
+
+
 def main() -> None:
     args = sys.argv[1:]
     if "--only" in args:
         ONLY.update(args[args.index("--only") + 1].split(","))
     jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
+    if "--ec-filters" in args:  # C11: only these filters' converter rows; a row that draws replaces the raw row with its key
+        ids = args[args.index("--ec-filters") + 1].split(",")
+        rows = measure_ec_filters(ids, Path(tempfile.mkdtemp(prefix="rc_ecf_")), jobs)
+        capfile.write(rows, "converter", drop=lambda r: r["field"] == "effect" and r["id"] in ids)
+        print(f"{sum(r['renders'] is True for r in rows)} draw, {sum(r['renders'] is False for r in rows)} do not, of {len(rows)}")
+        for r in rows:
+            print(f"  {r['id']}: {r['renders']} | {r['note'][:110]}")
+        return
     which = next((a for a in args if a in ("transition", "param", "effect", "motion", "grade", "settings", "more", "compose", "generators", "ec", "all")), "all")
     rows = run(which, jobs)
     mine = {"transition": {"transition"}, "param": {"transition_param"}, "effect": {"effect", "effect_strength"}, "grade": {"effect_param"}, "settings": {"effect_param"},

@@ -14,6 +14,8 @@ from tools import render_check as rc
 
 ROWS = capfile.converter_rows(json.loads(rc.CAPABILITY.read_text(encoding="utf-8")))  # the raw rows are tests/test_engine_check.py's
 KEYS = capfile.KEYS
+C11_FLAT = tuple(f"ec.{i}" for i in ("channel.blend", "channel.calculations", "channel.cccomposite", "channel.removecolormatting", "color.ociofile", "key.innerouter",
+                                     "key.keycleaner", "matte.refinehard", "matte.refinesoft", "utility.applylut", "utility.growbounds"))  # C11: written, measured drawing nothing through export; named, so any other filter going flat still fails
 ASSUMED = {r["id"] for r in ROWS if r.get("assumed") or r["note"].startswith(capfile.REAL)}  # the user decided these draw; a synthetic-clip render cannot confirm them (tools/real_check.py measured some on real footage)
 
 
@@ -163,10 +165,19 @@ def test_generated_look_renders(id_, measured):
 
 @pytest.mark.render
 @pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
-@pytest.mark.parametrize("id_", [i for i in ec.FILTERS if i not in ASSUMED])
+@pytest.mark.parametrize("id_", [i for i in ec.FILTERS if i not in ASSUMED and i not in C11_FLAT])
 def test_ec_filter_renders_at_export(id_, measured):
     row = measured["effect", id_]
     assert row["renders"], row["note"]
+
+
+@pytest.mark.render
+@pytest.mark.skipif(not ec.available(), reason="EffectCraft is not available")
+@pytest.mark.parametrize("id_", C11_FLAT)
+def test_ec_filter_registered_as_flat_is_still_written_and_still_draws_nothing(id_, measured):
+    """C11 D2: the converter writes it (H7), the export shows no change. One that starts drawing fails here, so its `drew: false` gets cleared."""
+    row = measured["effect", id_]
+    assert row["writes"] and row["renders"] is False, row["note"]
 
 
 @pytest.mark.render

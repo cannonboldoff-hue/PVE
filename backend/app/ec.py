@@ -208,6 +208,65 @@ FILTER_PARAMS: dict[str, dict[str, float]] = {
     "ec.stylize.posterize": {},
     "ec.stylize.roughenedges": {"edgeSharpness": -50.0},
     "ec.time.ccforcemotionblur": {"shutterAngle": -50.0},
+    # C11: the transitions play over their window (PROGRESS); the rest draw at their defaults or with the one setting the probe showed (tools/ec_probe.py --c11)
+    "ec.channel.arithmetic": {"redValue": 50.0},
+    "ec.channel.blend": {},
+    "ec.channel.calculations": {"inputChannel": 1},
+    "ec.channel.cccomposite": {},
+    "ec.channel.combiner": {},
+    "ec.channel.compoundarithmetic": {"operator": 1},
+    "ec.channel.invert": {},
+    "ec.channel.minimax": {"radius": 50.0},
+    "ec.channel.removecolormatting": {},
+    "ec.channel.setchannels": {"setRedTo": 1},
+    "ec.channel.setmatte": {"takeMatteFrom": 0},
+    "ec.channel.shiftchannels": {"takeAlphaFrom": 1},
+    "ec.channel.solidcomposite": {"blendingMode": 1},
+    "ec.color.ociocdl": {"slopeRed": 4.0},
+    "ec.color.ociocolorspace": {},
+    "ec.color.ociodisplay": {},
+    "ec.color.ociofile": {},
+    "ec.color.ociolook": {"look": 1},
+    "ec.key.advancedspill": {},
+    "ec.key.ccsimplewireremoval": {},
+    "ec.key.colordifference": {},
+    "ec.key.colorrange": {},
+    "ec.key.differencematte": {},
+    "ec.key.extract": {"blackPoint": 50.0},
+    "ec.key.innerouter": {},
+    "ec.key.keycleaner": {},
+    "ec.key.linearcolor": {},
+    "ec.key.screen": {},
+    "ec.key.unmult": {"blackLevel": 50.0},
+    "ec.keying.keylight": {},
+    "ec.matte.mattechoker": {"geometricSoftness1": 16.0},
+    "ec.matte.refinehard": {},
+    "ec.matte.refinesoft": {},
+    "ec.matte.simplechoker": {"view": 1},
+    "ec.transition.blockdissolve": {},
+    "ec.transition.cardwipe": {},
+    "ec.transition.ccglasswipe": {},
+    "ec.transition.ccgridwipe": {},
+    "ec.transition.ccimagewipe": {},
+    "ec.transition.ccjaws": {},
+    "ec.transition.cclightwipe": {},
+    "ec.transition.cclinesweep": {},
+    "ec.transition.ccradialscalewipe": {},
+    "ec.transition.ccscalewipe": {},
+    "ec.transition.cctwister": {},
+    "ec.transition.ccwarpomatic": {},
+    "ec.transition.gradientwipe": {},
+    "ec.transition.iriswipe": {},
+    "ec.transition.linearwipe": {},
+    "ec.transition.radialwipe": {},
+    "ec.transition.venetian": {},
+    "ec.utility.applylut": {},
+    "ec.utility.ccoverbrights": {},
+    "ec.utility.cineon": {},
+    "ec.utility.colorprofileconverter": {"linearizeInputProfile": True},
+    "ec.utility.growbounds": {},
+    "ec.utility.hdrcompander": {"gain": 4.0},
+    "ec.utility.hdrcompression": {},
 }
 FILTERS = tuple(FILTER_PARAMS)
 CAPABILITY = ROOT / "docs" / "capability.json"
@@ -438,6 +497,31 @@ def picture_uid(src: Path, frames: int, w: int, h: int) -> int | None:
         return None
 
 
+# C11 Q5: an EffectCraft transition applied as a filter plays over its window. Its progress setting is keyed from the first frame to the last
+# (prop.addKey on effects/#1/<setting> animates it headless: measured 2026-11-26 on linearwipe, completion 0 to 100 changed the picture by 0 at frame 0,
+# 95 at frame 30, monotonically, and it stayed there; a static completion=50 changed it by a constant 41.5).
+# effect id -> (setting, value at the first frame, value at the last frame). A last value of None is the frame's half-diagonal in pixels (an iris radius).
+# The filter is the shot wiping away to black: a cross-wipe between two slots needs the outgoing slot's handle frames, which the slots-only render lacks.
+PROGRESS: dict[str, tuple[str, float, float | None]] = {
+    **{f"ec.transition.{n}": ("completion", 0.0, 100.0) for n in (
+        "blockdissolve", "cardwipe", "ccglasswipe", "ccgridwipe", "ccimagewipe", "ccjaws", "cclightwipe", "cclinesweep", "ccradialscalewipe",
+        "cctwister", "ccwarpomatic", "gradientwipe", "linearwipe", "radialwipe", "venetian")},
+    "ec.transition.ccscalewipe": ("stretch", 0.0, 100.0),
+    "ec.transition.iriswipe": ("outerRadius", 0.0, None),
+}
+
+
+def progress_ops(effect: str, sets: dict, frames: int, w: int, h: int) -> tuple[dict, list[tuple[str, dict]]]:
+    """(`sets` without the progress setting, the two keys that play it) for an effect in PROGRESS; (`sets`, []) for any other. A value the template
+    gives for the progress setting is read as its end value (how far the wipe goes by the last frame)."""
+    if effect not in PROGRESS:
+        return sets, []
+    path, first, last = PROGRESS[effect]
+    end = float(sets[path]) if path in sets else (last if last is not None else math.hypot(w, h) / 2)
+    keys = [(0.0, first), ((frames - 1) / FPS, end)]
+    return {k: v for k, v in sets.items() if k != path}, [("prop.addKey", {"layer": 1, "path": f"effects/#1/{path}", "time": t, "value": v}) for t, v in keys]
+
+
 def filter_ops(effect: str, src: Path, frames: int, w: int, h: int, params: dict | None = None, *,
                picture: int | None = None, masks=(), extra: list[tuple[str, object]] = ()) -> list[tuple[str, dict]]:
     """The EffectCraft project of one filter: the clip, the filter with its settings, flattened over black. `picture` is the layer id from
@@ -451,7 +535,8 @@ def filter_ops(effect: str, src: Path, frames: int, w: int, h: int, params: dict
     if effect:  # "" is the clip with no filter: the baseline the measuring tools compare with
         ops += [("effect.apply", {"effect": effect})]
         sets = {**FILTER_PARAMS.get(effect, {}), **valid(effect, params or {}, w, h)[0]}  # the template's settings win over the measured ones
-        ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in sets.items()]
+        sets, keys = progress_ops(effect, sets, frames, w, h)  # a transition's progress setting is keyed, not set
+        ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in sets.items()] + keys
         if picture is not None:
             ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": picture}) for k in layer_params().get(effect, [])]
         ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in extra]

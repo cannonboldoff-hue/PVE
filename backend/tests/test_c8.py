@@ -167,37 +167,13 @@ def test_every_drawing_vocabulary_value_is_accounted_for():
 
 
 def test_every_vocabulary_row_has_a_way_into_the_template_and_a_writer():
-    """The user's rule (2026-11-25): the converter writes everything the model can name, drew false or not."""
+    """The user's rule (2026-11-25): the converter writes everything the model can name, drew false or not. The rule itself is tests/helpers.template_way."""
     import json
-    from typing import get_args
-    voc = json.loads((convert.CAPABILITY.parent / "vocabulary.json").read_text(encoding="utf-8"))
-    effects, cat = set(get_args(ir.EffectType)), convert.effect_catalogue()
-    rows = {(r["field"], r["id"]) for r in json.loads(convert.CAPABILITY.read_text(encoding="utf-8")) if r.get("via", "converter") == "converter"}
-    layer = {"text": "graphic_text", "shape": "graphic_shape", "motion": "motion", "time_remap": "time_remap"}
-    bad = []
-    for r in voc:
-        f, i = r["field"], r["id"]
-        if f == "effect":
-            ok = i in effects
-        elif f in layer:  # "text.kerning" or "text.align=Center": a setting of the layer, written from TextEvent.params / Overlay.params / Slot.clip_params
-            ok = i.partition(".")[2].split("=")[0] in cat.get(layer[f], {})
-        elif f == "opacity":  # the clip's own opacity setting: Slot.clip_params["opacity.opacity"]
-            ok = i.partition(".")[2] in cat.get("opacity", {})
-        elif f == "keyed_param":  # keys on opacity: Key.opacity
-            ok = "opacity" in ir.Key.model_fields
-        elif f in ("param", "effect_param") and r["engine"] == "fc":
-            eff, _, name = i.partition(".")
-            ok = eff in effects and cat.get(eff, {}).get(name.split("=")[0], {}).get("type") in ("float", "angle", "choice", "bool", "color", "point", "wheel", "curve")
-        elif f in ("param", "effect_param"):
-            from app import ec
-            eff = i[: -len(r["spec"]["id"]) - 1] if "spec" in r else i
-            ok = eff in effects and r["spec"]["id"] in ec.catalogue().get(eff, {})
-        else:
-            ok = (f, i) in rows
-        if not ok:
-            bad.append((r["engine"], f, i))
-    assert bad == []
 
+    from helpers import template_way, way_context
+    voc = json.loads((convert.CAPABILITY.parent / "vocabulary.json").read_text(encoding="utf-8"))
+    ctx = way_context()
+    assert [(r["engine"], r["field"], r["id"]) for r in voc if not template_way(r, ctx)] == []
 
 def test_any_text_shape_and_clip_setting_the_vocabulary_names_is_written():
     tx = _text()

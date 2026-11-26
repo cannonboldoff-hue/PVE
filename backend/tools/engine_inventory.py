@@ -45,10 +45,23 @@ EC_OUT_PREFIX = {
     "ec.utility.facemeasurements": "needs face analysis", "ec.utility.facetrackpoints": "needs face analysis",
     "ec.perspective.cameratracker": "needs tracking analysis", "ec.distort.warpstabilizer": "needs tracking analysis",
     "ec.distort.rollingshutterrepair": "needs analysis", "ec.matte.rotobrush": "segmentation: not used",
-    "ec.matte.objectmatte": "segmentation: not used", "ec.channel.": "compositing plumbing, needs a second layer",
+    "ec.matte.objectmatte": "segmentation: not used",  # C11: the ec.channel. prefix ("needs a second layer") is gone: the shot itself is the second layer (ec.filter_ops)
     "ec.key.colorkey": "obsolete", "ec.key.luma": "obsolete", "ec.key.spill": "obsolete", "ec.blur.reduceflicker": "obsolete",
 }
 
+
+# C11 Q0: single settings that stay out although their effect is in. (effect, setting) -> why. The other five lumetri `*_on` switches are not here:
+# they default to on and a template can turn a section off, so the Q1 sweep decides them.
+OUT_PARAMS = {
+    ("lumetri", "hsl_on"): "converter-owned: the converter turns it on itself when an hsl_ setting is written (convert.EFFECT_SWITCHES)",
+    ("lumetri", "input_lut"): "a file path, no template form: the user's LUT comes from the lut field (convert.LUT_PARAMS)",
+    ("lumetri", "look_lut"): "a file path, no template form: the user's LUT comes from the lut field (convert.LUT_PARAMS)",
+    ("simple_text", "text"): "text has no template form here: the words are TextEvent.text",
+    ("graphic_text", "name"): "a layer label, not a look",
+    ("graphic_text", "text"): "the words are TextEvent.text, not a setting",
+    ("graphic_text", "font_style"): "the font's own style name: text_style (bold, italic) writes it",
+    ("graphic_shape", "name"): "a layer label, not a look",
+}
 
 VOCAB = set(get_args(ir.TransitionType)) | set(get_args(ir.EffectType))  # already in the model's vocabulary: never out
 
@@ -107,6 +120,24 @@ def param_catalogue(rows: list[dict] | None = None) -> dict[str, list[dict]]:
     return {r["id"]: [{k: p[k] for k in PARAM_KEYS if k in p} for p in r["params"]] for r in rows or filmcraft() if r["kind"] == "Video"}
 
 
+def param_scope(effect: str, setting: str, scope: str) -> str:
+    """A setting has its effect's scope, unless OUT_PARAMS names it. The graphic_text and graphic_shape effects are out as a whole (measured by the
+    structural cases); their four unmatched settings get the finer reason. Any other effect that is out keeps its own."""
+    named = (effect, setting) in OUT_PARAMS and (scope == "in" or effect.startswith("graphic_"))
+    return "out: " + OUT_PARAMS[effect, setting] if named else scope
+
+
+def rescope_params(rows: list[dict]) -> list[dict]:
+    """The FilmCraft spec rows of `rows` with `param_scope` applied to the scope of their effect: a data-only pass, the CLI is not needed."""
+    scopes = {r["id"]: r["scope"] for r in rows if r["engine"] == "fc" and r["field"] == "effect" and r["via"] != "spec"}
+    out = []
+    for r in rows:
+        if r["via"] == "spec" and r["engine"] == "fc":
+            fx, _, setting = r["id"].partition(".")
+            out.append(r | {"scope": param_scope(fx, setting, scopes.get(fx, "in"))})
+    return out
+
+
 def spec_rows(rows: list[dict] | None = None) -> list[dict]:
     """One `via: spec` row per setting of each FilmCraft video effect: field "param", id "<effect>.<setting>", the setting's type, range,
     default and options in `spec`. They live in docs/capability.json so the converter and the prompt read one table; the converter
@@ -117,7 +148,7 @@ def spec_rows(rows: list[dict] | None = None) -> list[dict]:
         scope = next(r["scope"] for r in rows if r["id"] == fx and r["kind"] == "Video")
         for p in params:
             assert "." not in fx and "." not in p["id"], (fx, p["id"])  # the row id is split on its first dot
-            out.append({"field": "param", "id": f"{fx}.{p['id']}", "engine": "fc", "scope": scope, "writes": False, "renders": None,
+            out.append({"field": "param", "id": f"{fx}.{p['id']}", "engine": "fc", "scope": param_scope(fx, p["id"], scope), "writes": False, "renders": None,
                         "probe": "", "note": "a setting: its type, range and options are in `spec`", "spec": p})
     return out
 
@@ -130,6 +161,11 @@ def write_params() -> int:
 
 
 def main() -> None:
+    if "--rescope-params" in sys.argv:  # C11 Q0: OUT_PARAMS onto the rows already there, with no CLI call
+        rows = rescope_params(capfile.read())
+        capfile.write(rows, "spec", drop=lambda r: r["engine"] == "fc")
+        print(f"{len(rows)} FilmCraft setting rows re-scoped in {capfile.PATH}")
+        return
     if "--write-params" in sys.argv:
         print(f"{write_params()} setting rows written to {capfile.PATH}")
         return

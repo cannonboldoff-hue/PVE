@@ -13,6 +13,7 @@ option's name for a choice), which is what tools/synth_vocab.py writes beside th
 A row with no companion found is simply absent: it stays `drew: false` and is dealt as before. "Not found" says "no single companion
 with these values showed it", not "cannot draw"."""
 import json
+import re
 import sys
 import tempfile
 from collections import defaultdict
@@ -42,8 +43,14 @@ def flat_rows() -> dict[str, list[str]]:
     return out
 
 
+def stem(path: str) -> str:
+    """The first word of a setting's path: `l2` for `l2_major`, `light` for `light/intensity`."""
+    return path.replace("/", "_").split("_")[0]
+
+
 def companions(settings: dict[str, dict], path: str) -> list[tuple[str, object]]:
-    """(setting path, value) of each other bool flip and each other choice option of the effect: what might switch `path` on."""
+    """(setting path, value) of each other bool flip and each other choice option of the effect: what might switch `path` on. The ones that share
+    the setting's first word come first (`l2_type` for `l2_major`), so the cap does not cut the likeliest switch (C11); otherwise bools, then choices."""
     bools, choices = [], []
     for p, s in settings.items():
         if p == path:
@@ -53,7 +60,7 @@ def companions(settings: dict[str, dict], path: str) -> list[tuple[str, object]]
             bools.append((p, not d))
         elif kind == "choice" and isinstance(d, int) and 1 < len(s.get("options", [])) <= es.MAX_OPTIONS:
             choices += [(p, i) for i in range(len(s["options"])) if i != d]
-    return (bools + choices)[:MAX_COMPANIONS]
+    return sorted(bools + choices, key=lambda c: stem(c[0]) != stem(path))[:MAX_COMPANIONS]  # sorted is stable: a tie keeps bools before choices
 
 
 def find(path: str, values: list, cands: list[tuple[str, object]], shows: Callable[[str, object, str, object], bool]) -> dict | None:
@@ -111,6 +118,20 @@ def measure_effect(effect: str, paths: list[str], work: Path, fill: Path) -> dic
     return out
 
 
+NOTE = re.compile(r"shows once (\S+?)=(.+?) is set \(companion")  # the sentence tools/real_sweep.py puts in a sweep row's note when a companion made the setting show
+
+
+def from_notes(table: list[dict]) -> dict[str, dict]:
+    """`<effect>.<setting>` -> {"with": {companion: value}} read back from the notes of the table's sweep rows. A sweep finds the companion before the setting
+    has a vocabulary row (`vocab_gen --add` comes after), and `attach` never adds a row, so the note is where the finding waits (C11)."""
+    out = {}
+    for r in table:
+        m = NOTE.search(r["note"]) if r["via"] == "sweep" else None
+        if m:
+            out[r["id"]] = {"with": {m[1]: {"True": True, "False": False}.get(m[2], m[2])}}  # a bool, or an option's name
+    return out
+
+
 def read() -> dict[str, dict]:
     """`<effect>.<setting>` -> {"with": {...}} for the vocabulary rows that carry one."""
     return {r["id"]: {"with": r["with"]} for r in json.loads(VOCAB.read_text(encoding="utf-8")) if r.get("with")}
@@ -122,7 +143,7 @@ def attach(vocab: list[dict], found: dict[str, dict], only_flat: bool = True) ->
     out = []
     for r in vocab:
         r = dict(r)
-        if r["id"] in found and r["engine"] == "ec" and r["field"] == "param" and (r.get("drew") is False or not only_flat):
+        if r["id"] in found and r["field"] == "param" and (r.get("drew") is False or not only_flat):  # an ec or an fc row: the ids never collide (ec.*)
             r["with"] = found[r["id"]]["with"]
         out.append(r)
     return out
@@ -141,6 +162,14 @@ def main() -> None:
         OLD_COMPANIONS.unlink()
         print(f"{sum(1 for v in vocab if v.get('with'))} of {len(old)} entries kept (a row that draws alone needs none); {OLD_COMPANIONS.name} deleted")
         return
+    if "--from-notes" in args:  # no render: the companions the sweeps already found, onto the rows that are flat alone
+        from tools import capfile  # noqa: PLC0415
+        found = from_notes(capfile.read())
+        before = read()
+        vocab = attach(json.loads(VOCAB.read_text(encoding="utf-8")), found | before)  # only a row that draws nothing alone; a companion already on a row stays
+        VOCAB.write_text(json.dumps(vocab, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8")
+        print(f"{len(read()) - len(before)} rows gained a companion ({len(found)} in the notes)")
+        return
     jobs = int(args[args.index("-j") + 1]) if "-j" in args else 3
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
     todo = {e: p for e, p in flat_rows().items() if not only or e in only}
@@ -153,7 +182,7 @@ def main() -> None:
             got = f.result()
             found.update(got)
             if "--write" in args and got:  # one effect at a time, so a stopped run keeps what it found
-                COMPANIONS.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+                save(found)
             print(f"{n}/{len(todo)} {futures[f]}: {len(got)} of {len(todo[futures[f]])} rows found a companion", flush=True)
     print(f"{len(found)} rows with a companion in total")
 

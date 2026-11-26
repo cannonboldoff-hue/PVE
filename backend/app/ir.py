@@ -125,6 +125,14 @@ EffectType = Literal[
     "ec.stylize.ccglass", "ec.stylize.scatter",
     # C8 (2026-11-25): effects the first sweep called flat; real footage showed 20 drawing, the rest are the user's decision (assumed)
     "ec.noise.noisehlsauto", "ec.sim.ccstarburst", "offset", "track_matte", "corner_pin", "ec.color.curves", "ec.distort.bezierwarp", "ec.distort.cornerpin", "ec.distort.meshwarp", "ec.distort.offset", "ec.distort.puppet", "ec.distort.reshape", "ec.distort.smear", "ec.distort.twirllegacy", "ec.generate.vegas", "ec.noise.matchgrain", "ec.noise.noisealpha", "ec.perspective.bevelalpha", "ec.stylize.ccrepetile", "ec.stylize.texturize", "drop_shadow", "long_shadow", "video_limiter", "ec.blur.sharpen", "ec.color.autocolor", "ec.color.autocontrast", "ec.color.autolevels", "ec.color.selectivecolor", "ec.color.vibrance", "ec.distort.liquify", "ec.distort.spherize", "ec.generate.beam", "ec.generate.paintbucket", "ec.generate.stroke", "ec.generate.writeon", "ec.noise.dustscratches", "ec.noise.medianlegacy", "ec.stylize.posterize", "ec.stylize.roughenedges", "ec.time.ccforcemotionblur",
+    # C11 (2026-11-26, the user: D2): EffectCraft transitions (progress keyed over the window, ec.PROGRESS), keying, matte, channel and colour-management tools
+    "ec.channel.arithmetic", "ec.channel.blend", "ec.channel.calculations", "ec.channel.cccomposite", "ec.channel.combiner", "ec.channel.compoundarithmetic", "ec.channel.invert", "ec.channel.minimax", "ec.channel.removecolormatting", "ec.channel.setchannels", "ec.channel.setmatte", "ec.channel.shiftchannels", "ec.channel.solidcomposite",
+    "ec.color.ociocdl", "ec.color.ociocolorspace", "ec.color.ociodisplay", "ec.color.ociofile", "ec.color.ociolook",
+    "ec.key.advancedspill", "ec.key.ccsimplewireremoval", "ec.key.colordifference", "ec.key.colorrange", "ec.key.differencematte", "ec.key.extract", "ec.key.innerouter", "ec.key.keycleaner", "ec.key.linearcolor", "ec.key.screen", "ec.key.unmult",
+    "ec.keying.keylight",
+    "ec.matte.mattechoker", "ec.matte.refinehard", "ec.matte.refinesoft", "ec.matte.simplechoker",
+    "ec.transition.blockdissolve", "ec.transition.cardwipe", "ec.transition.ccglasswipe", "ec.transition.ccgridwipe", "ec.transition.ccimagewipe", "ec.transition.ccjaws", "ec.transition.cclightwipe", "ec.transition.cclinesweep", "ec.transition.ccradialscalewipe", "ec.transition.ccscalewipe", "ec.transition.cctwister", "ec.transition.ccwarpomatic", "ec.transition.gradientwipe", "ec.transition.iriswipe", "ec.transition.linearwipe", "ec.transition.radialwipe", "ec.transition.venetian",
+    "ec.utility.applylut", "ec.utility.ccoverbrights", "ec.utility.cineon", "ec.utility.colorprofileconverter", "ec.utility.growbounds", "ec.utility.hdrcompander", "ec.utility.hdrcompression",
     "other",
 ]
 CameraMove = Literal["static", "zoom_in", "zoom_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "handheld",

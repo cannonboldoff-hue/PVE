@@ -65,20 +65,24 @@ def render_peak(ops, work: Path, base) -> float | None:
     return float(d.max()) if len(d) else 0.0
 
 
-def values(s: dict) -> list:
-    """Values to try for one setting: numbers a decade up and down, 0, 1, 100, -50; every option; both bools; colours; points inward and at corners."""
+def values(s: dict, current=None) -> list:
+    """Values to try for one setting: numbers a decade up and down, 0, 1, 100, -50; every option; both bools; colours; points inward and at corners.
+    `current` is the value the base already holds for it (a probe, a measured default): a value equal to it can show nothing against that base (the
+    picture is the same), so it is never returned, and the default comes back when the base moved off it (C11: the sweep's blind spot)."""
     d, kind = s.get("default"), s["type"]
+    cur = d if current is None else current
+    back = [d] if current is not None and d != cur and d is not None else []  # putting the setting back to its default is a change too
     if kind == "float" and isinstance(d, (int, float)) and not isinstance(d, bool):
-        vals = [50.0 if d == 0 else float(d) * 4 if abs(d) >= 1 else 1.0, 1.0, 100.0, -50.0, 0.0, float(d) * 10, float(d) / 10]
-        return [v for v in dict.fromkeys(vals) if v != d][:6]
+        vals = back + [50.0 if d == 0 else float(d) * 4 if abs(d) >= 1 else 1.0, 1.0, 100.0, -50.0, 0.0, float(d) * 10, float(d) / 10]
+        return [v for v in dict.fromkeys(vals) if v != cur][:6]
     if kind == "choice" and isinstance(d, int):
-        return [i for i in range(min(len(s.get("options", [])), 8)) if i != d]
+        return [i for i in range(min(len(s.get("options", [])), 8)) if i != cur]
     if kind == "bool" and isinstance(d, bool):
-        return [not d]
+        return [not cur] if isinstance(cur, bool) else [not d]
     if kind == "color":
-        return [BLUE if d == RED else RED]
+        return [BLUE if cur == RED else RED]
     if kind == "point2":
-        return [[0.3 * rc.W, 0.3 * rc.H], [0.7 * rc.W, 0.7 * rc.H], [0.5 * rc.W, 0.9 * rc.H], [0.1 * rc.W, 0.1 * rc.H]]
+        return [p for p in ([0.3 * rc.W, 0.3 * rc.H], [0.7 * rc.W, 0.7 * rc.H], [0.5 * rc.W, 0.9 * rc.H], [0.1 * rc.W, 0.1 * rc.H]) if p != cur]
     return []
 
 

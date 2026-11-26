@@ -52,7 +52,7 @@ def test_the_real_file_is_consistent():
     assert all((r["engine"], r["id"].split("=")[0]) in spec for r in sweeps)  # every sweep row names a real setting
     vocab = vocab_gen.derive(rows)
     assert len({(v["engine"], v["field"], v["id"]) for v in vocab}) == len(vocab)
-    assert all(set(v) <= {"engine", "field", "id", "probe", "spec", "drew"} for v in vocab)  # no bookkeeping column leaks
+    assert all(set(v) <= {"engine", "field", "id", "probe", "spec", "drew", "drew_options"} for v in vocab)  # no bookkeeping column leaks
     # the vocabulary is the authority (the user, 2026-11-26): it is not derived from the table, but every row in it needs a row in the table
     # (its evidence), and nothing here may analyse audio. `python -m tools.vocab_gen` prints the drift; only `--flags` writes, and only flags.
     if vocab_gen.OUT.exists():
@@ -97,6 +97,23 @@ def test_why_rows_gives_a_reason_to_flat_rows_only_and_takes_the_route_from_the_
     assert got["e.hit"] is None  # a row that draws keeps no reason
 
 
+def test_why_names_the_resweep_lists_every_route_and_a_companion():
+    """C11: a re-swept row's why says so; a row swept over two routes names both; a row that shows beside a companion says which."""
+    from tools import capfile
+    again = f" [{capfile.RESWEEP}]"
+    n1 = "real footage (data/data), fixture clip: no change at any value alone or with every switch on, best peak 0.2" + again
+    n2 = "real footage (data/data), through ec.filter_ops, an ellipse mask on the clip: no change at any value alone or with every switch on, best peak 0.4" + again
+    rows = [row(engine="ec", id="e"), row(engine="ec", field="effect_param", id="e.flat", via="sweep", renders=False, note=n1),
+            row(engine="ec", field="effect_param", id="e.flat", via="sweep", renders=False, note=n2),
+            row(engine="ec", field="effect_param", id="e.paired", via="sweep", renders=False, note=n1)]
+    flat = {"engine": "ec", "field": "param", "id": "e.flat", "drew": False, "spec": {"id": "flat", "type": "float"}}
+    paired = {"engine": "ec", "field": "param", "id": "e.paired", "drew": False, "with": {"mode": "c"}, "spec": {"id": "paired", "type": "float"}}
+    got = {v["id"]: v["why"] for v in why_rows([flat, paired], rows)}
+    assert got["e.flat"] == (f"{capfile.RESWEEP}: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): "
+                             "no change at any value, best peak 0.4")  # the larger of the two peaks, both routes
+    assert got["e.paired"].endswith("best peak 0.2; shows once mode is set") and got["e.paired"].startswith(capfile.RESWEEP)
+
+
 def test_every_row_that_draws_nothing_has_a_reason_and_no_other_row_has_one():
     import json
     from tools import vocab_gen
@@ -113,14 +130,16 @@ def test_set_flags_drops_with_and_why_from_a_row_that_now_draws():
     assert "why" not in got and "with" not in got and "drew" not in got
 
 
-def test_every_companion_sits_on_a_flat_ec_row_and_names_a_setting_of_the_same_effect():
+def test_every_companion_sits_on_a_flat_row_and_names_a_setting_of_the_same_effect():
+    """C11: a FilmCraft setting may carry `with` too (ultra_key beside setting=Custom, lighting_effects beside its light's type)."""
     import json
-    from app import ec
+    from app import convert, ec
     from tools import vocab_gen
     if not vocab_gen.OUT.exists():
         return
     for v in json.loads(vocab_gen.OUT.read_text(encoding="utf-8")):
         if "with" in v:
-            assert v["engine"] == "ec" and v["field"] == "param" and v.get("drew") is False, v["id"]
+            assert v["engine"] in ("ec", "fc") and v["field"] == "param" and v.get("drew") is False, v["id"]
             effect = v["id"][: -len(v["spec"]["id"]) - 1]
-            assert set(v["with"]) <= set(ec.catalogue()[effect]) - {v["spec"]["id"]}, v["id"]
+            cat = ec.catalogue() if v["engine"] == "ec" else convert.effect_catalogue()
+            assert set(v["with"]) <= set(cat[effect]) - {v["spec"]["id"]}, v["id"]

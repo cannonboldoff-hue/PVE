@@ -61,6 +61,20 @@ def merge(old: list[dict], new: list[dict], via: str, drop=None) -> list[dict]:
 
 
 REAL = "real footage"  # a note that starts so says the row was measured on the user's own clips (tools/real_check.py), where the synthetic clip saw nothing
+UNLICENSED = {"sticker", "emoji", "logo"}  # overlay kinds the converter has no writer for on purpose: there is no licensed source of the picture (C11)
+RESWEEP = "re-sweep 2026-11-26"  # ends every note of the C11 re-test (tools/real_sweep.py), so a vocabulary `why` can say the row was tried again with the fixed sweep
+
+
+NOTE_MAX = 600  # a note is cut to this: a row measured again and again would grow without end
+NOTE_HEAD = 200  # of NOTE_MAX, the start of a long note is kept (the original verdict), and the rest is its end (the latest measure, and the RESWEEP tag)
+
+
+def clip_note(note: str, limit: int = NOTE_MAX) -> str:
+    """`note` cut to `limit` characters from its middle, so the start (what was first measured) and the end (the latest re-measure) both stay. A cut from the
+    end lost the RESWEEP tag of every row measured three times (C11)."""
+    if len(note) <= limit:
+        return note
+    return note[:NOTE_HEAD] + " ... " + note[-(limit - NOTE_HEAD - 5):]
 
 
 def assume(measured: dict, was: dict) -> dict:
@@ -69,7 +83,7 @@ def assume(measured: dict, was: dict) -> dict:
     if measured["renders"] is True and measured["note"].startswith(REAL):
         return measured  # seen drawing on real footage: that replaces the assumption (C9)
     verdict = {"renders": None, "assumed": True} if was.get("assumed") else {"renders": was["renders"]}
-    return measured | verdict | {"note": f"{was['note']} | re-measured: renders {measured['renders']}, {measured['note']}"[:600]}
+    return measured | verdict | {"note": clip_note(f"{was['note']} | re-measured: renders {measured['renders']}, {measured['note']}")}
 
 
 def write(new: list[dict], via: str, drop=None, path: Path = PATH) -> list[dict]:
