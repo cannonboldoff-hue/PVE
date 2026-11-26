@@ -8,6 +8,9 @@ from tools import synth_vocab as sv
 MEDIA = [Path(f"m{i}{sr.PHOTO_TAG if i % 4 == 0 else '_vid'}.mp4") for i in range(11)]
 
 
+VOCAB_ONLY_EVERY = sv.VOCAB_ONLY_EVERY
+
+
 def built(r: int) -> ir.Template:
     return sv.deal(sr.build(r, sr.capability(), MEDIA), r, r // sr.REELS)
 
@@ -80,3 +83,70 @@ def test_unrepresentable_rows_are_raw_or_without_a_form():
     assert "lut:cube" in un
     assert not any(k.startswith("crop:") for k in un)  # implicit, not unrepresentable
     assert all(k.split(":")[0] in {"param", "text", "shape", "effect", "transition", "motion", "time_remap", "opacity", "keyed_param", "lut"} for k in un)
+
+
+def test_under_covered_counts_every_dealt_row_drew_false_included(monkeypatch):
+    from collections import Counter
+    rows = [{"engine": "fc", "field": "param", "id": "gaussian_blur.blurriness", "spec": {"id": "blurriness", "type": "float"}},
+            {"engine": "fc", "field": "param", "id": "gaussian_blur.repeat_edge", "drew": False, "spec": {"id": "repeat_edge", "type": "bool"}},
+            {"engine": "fc", "field": "lut", "id": "cube"}]  # no template form: never asked of the data
+    monkeypatch.setattr(sv, "rows", lambda: rows)
+    sv.settings.cache_clear()
+    try:
+        assert sv.dealt_keys() == {"param:gaussian_blur.blurriness", "param:gaussian_blur.repeat_edge"}
+        have = Counter({"param:gaussian_blur.blurriness": 20, "param:gaussian_blur.repeat_edge": 19})
+        assert sv.under_covered(have) == ["param:gaussian_blur.repeat_edge"]  # 19 < 20: the drew:false row counts like the rest
+        assert sv.under_covered(have, 19) == []
+        assert sv.under_covered(Counter()) == ["param:gaussian_blur.blurriness", "param:gaussian_blur.repeat_edge"]
+    finally:
+        monkeypatch.undo()
+        sv.settings.cache_clear()
+
+
+def test_a_row_with_a_companion_is_written_beside_it(monkeypatch):
+    row = {"engine": "fc", "field": "param", "id": "gaussian_blur.blurriness", "drew": False,
+           "spec": {"id": "blurriness", "type": "float", "min": 0.0, "max": 100.0, "default": {"Float": 0.0}}}
+    monkeypatch.setattr(sv, "rows", lambda: [row])
+    sv.settings.cache_clear()
+    sv.companions.cache_clear()
+    try:
+        def deal(comp):
+            monkeypatch.setattr(sv, "companions", lambda: comp)
+            t = ir.Template(v=1, key="x", n_frames=900, slots=[ir.Slot(id="s01", start=0, end=900)],
+                            effects=[ir.Effect(id="e1", type=ir.F[ir.EffectType](value="gaussian_blur"), start=0, end=45)])
+            return ir.expand(ir.compact(sv.deal(t, 0, 0))).effects[0].params
+        assert deal({"gaussian_blur.blurriness": {"with": {"repeat_edge": True}}}) == {"blurriness": 25.0, "repeat_edge": True}
+        assert deal({}) == {"blurriness": 25.0}  # no companion known: as before
+    finally:
+        monkeypatch.undo()
+        sv.settings.cache_clear()
+        sv.companions.cache_clear()
+
+
+def test_an_effect_only_the_vocabulary_has_is_dealt_by_swapping_one_effect():
+    only = sv.vocab_only()
+    assert "ec.distort.meshwarp" in only and "lumetri" not in only and not set(only) & set(sr.capability()["effect"])
+    swapped = [e for r in range(0, 10 * VOCAB_ONLY_EVERY, VOCAB_ONLY_EVERY) for e in built(r).effects if e.type.value in only]
+    assert len(swapped) == 10 and {e.type.value for e in swapped} <= set(only)  # reels 0, 10, .. 90: one swap each
+    assert any(e.params for e in swapped)  # its settings are dealt like any other effect's
+    assert not [e for e in built(1).effects if e.type.value in only]  # the other nine reels of ten are untouched
+    assert ("effect:" + only[0]) not in sv.unrepresentable()  # the effect row can now be dealt, so the gate asks for it
+
+
+def test_an_effect_with_an_empty_window_covers_nothing():
+    t = ir.Template(v=1, key="x", n_frames=900, slots=[ir.Slot(id="s01", start=0, end=900)],
+                    effects=[ir.Effect(id="e1", type=ir.F[ir.EffectType](value="vignette"), start=0, end=45),
+                             ir.Effect(id="e2", type=ir.F[ir.EffectType](value="tint"), start=930, end=900)])  # what synth_reels.build wrote for its 21st+ effect
+    assert "effect:vignette" in sv.all_covers(t) and "effect:tint" not in sv.all_covers(t)
+
+
+def test_companions_are_the_with_field_of_the_rows(monkeypatch):
+    rows = [{"engine": "ec", "field": "param", "id": "ec.x.a", "drew": False, "with": {"mode": "Triangle"}},
+            {"engine": "ec", "field": "param", "id": "ec.x.b", "drew": False}]
+    monkeypatch.setattr(sv, "rows", lambda: rows)
+    sv.companions.cache_clear()
+    try:
+        assert sv.companions() == {"ec.x.a": {"with": {"mode": "Triangle"}}}
+    finally:
+        monkeypatch.undo()
+        sv.companions.cache_clear()

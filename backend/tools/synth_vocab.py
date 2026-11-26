@@ -12,6 +12,7 @@ Rows with no template form are listed, never faked: raw rows (the engine's own p
 `ir.EffectType` lacks, `lut`. `crop` rows are what the collage and camera boxes draw, so a reel with those carries them (implicit)."""
 import json
 import sys
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from typing import get_args
@@ -22,6 +23,8 @@ from tools import synth_reels as sr  # noqa: E402
 
 VOCAB = Path(__file__).resolve().parents[2] / "docs" / "vocabulary.json"
 PER_EFFECT = 3  # settings forced onto each effect a reel carries: more per effect fills a reel's frames with settings, fewer needs more rounds
+MIN_EXAMPLES = 20  # reels that must carry each row before the data build passes: higher teaches a rare row better but multiplies the reels to render (a chosen number, not measured)
+VOCAB_ONLY_EVERY = 10  # one reel in this many swaps one effect for an effect only the vocabulary has: more reels lose a converter effect, fewer starve those rows
 CARRIED = {"param", "text_behavior", "font", "slow_motion", "fit"}  # fields this module writes (the rest come from synth_reels.build)
 IMPLICIT = {"crop"}  # drawn by the collage / camera boxes whenever a reel has them; no template field
 SLOW = ("blend", "flow")  # Slot.slow_motion values besides "sampling"
@@ -30,6 +33,13 @@ SLOW = ("blend", "flow")  # Slot.slow_motion values besides "sampling"
 @lru_cache(maxsize=1)
 def rows() -> list[dict]:
     return json.loads(VOCAB.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def companions() -> dict[str, dict]:
+    """`<effect>.<setting>` -> {"with": {setting: value}}: written beside a row that draws nothing alone, so its pixels carry the cause.
+    The `with` field of the vocabulary row (tools/ec_deps.py finds it)."""
+    return {r["id"]: {"with": r["with"]} for r in rows() if r.get("with")}
 
 
 def key(r: dict) -> str:
@@ -48,9 +58,14 @@ def settings() -> dict[str, list[tuple[str, dict, dict]]]:
     for r in sorted((r for r in rows() if r["field"] == "param"), key=lambda r: r["id"]):
         sid = r["spec"]["id"]
         ty = r["id"][: -len(sid) - 1]
-        if ty in have:
+        if ty in have and value(r["spec"], 0) is not None:  # a setting with no value to deal (a choice with no options) has no template form: unrepresentable() lists it
             out.setdefault(ty, []).append((sid, r["spec"], r))
     return out
+
+
+def vocab_only() -> list[str]:
+    """Effects the vocabulary has settings for that synth_reels.build() never places (its table row is not written-and-drawing): deal() carries them."""
+    return sorted(set(settings()) - set(sr.capability()["effect"]) - {"lumetri"})
 
 
 def unrepresentable() -> list[str]:
@@ -58,9 +73,10 @@ def unrepresentable() -> list[str]:
     from tools import synth_reels  # noqa: PLC0415 (the sampler's own table says which converter rows it deals)
     dealt = {(f, i) for f, ids in synth_reels.capability().items() for i in ids}
     carried = {key(r) for ids in settings().values() for _, _, r in ids}
+    only = set(vocab_only())
     out = []
     for r in rows():
-        if key(r) in carried or r["field"] in IMPLICIT or (r["field"], r["id"]) in dealt or r["field"] in CARRIED - {"param"}:
+        if key(r) in carried or r["field"] in IMPLICIT or (r["field"] == "effect" and r["id"] in only) or (r["field"], r["id"]) in dealt or r["field"] in CARRIED - {"param"}:
             continue
         out.append(key(r))
     return out
@@ -103,6 +119,10 @@ def ids(field: str) -> list[str]:
 def deal(t: ir.Template, r: int, rnd: int) -> ir.Template:
     """Write this reel's share of the carried vocabulary fields onto a template built by synth_reels.build (r: reel number, rnd: its round)."""
     cat = settings()
+    extra = vocab_only()
+    if extra and r % VOCAB_ONLY_EVERY == 0:  # the last effect that is not a colour grade becomes one of the effects build() cannot place
+        host = next(e for e in reversed(t.effects) if e.type.value != "lumetri")
+        host.type, host.params, host.strength, host.masks = ir.F[ir.EffectType](value=extra[(r // VOCAB_ONLY_EVERY) % len(extra)]), {}, 1.0, []
     for e in t.effects:
         lst = cat.get(e.type.value)
         for i in range(min(PER_EFFECT, len(lst or []))):
@@ -110,6 +130,8 @@ def deal(t: ir.Template, r: int, rnd: int) -> ir.Template:
             v = value(spec, rnd + i)
             if v is not None:
                 e.params.setdefault(sid, v)  # a value build() chose to make the effect visible stays
+                for cp, cv in companions().get(f"{e.type.value}.{sid}", {}).get("with", {}).items():
+                    e.params.setdefault(cp, cv)
     behaviours, fonts = ids("text_behavior"), ids("font")
     for i, x in enumerate(x for x in t.texts if x.anim_in.value != "none"):  # texts that carry a text_style row are left as they are
         x.behavior = behaviours[(r + 7 * i) % len(behaviours)]
@@ -133,10 +155,21 @@ def carries(t: ir.Template) -> set[str]:
 
 def all_covers(t: ir.Template) -> set[str]:
     """Every vocabulary key the template uses: synth_reels.covers (the converter rows) plus carries (the rest)."""
+    t = t.model_copy(update={"effects": [e for e in t.effects if e.start < e.end]})  # an effect whose window is empty (build() can start one past the last frame) is in no picture: it teaches nothing
     c = {f"{f}:{i}" for f, i in sr.covers(t)} | carries(t)
     if any(s.layout.value != "single" or s.camera_path for s in t.slots):
         c |= {f"crop:{i}" for i in ids("crop")}
     return c
+
+
+def dealt_keys() -> set[str]:
+    """Every vocabulary key a template can carry (`drew: false` rows included, the user's call): what the data must teach."""
+    return {key(r) for r in rows()} - set(unrepresentable())
+
+
+def under_covered(counts: Counter, n: int = MIN_EXAMPLES) -> list[str]:
+    """The vocabulary keys that fewer than n planned reels carry. With a short prompt (C10) the weights are the only place a row lives."""
+    return sorted(k for k in dealt_keys() if counts[k] < n)
 
 
 def invisible(keys: set[str]) -> list[str]:

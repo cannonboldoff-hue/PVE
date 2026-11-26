@@ -1,4 +1,5 @@
-"""The EFFECT SETTINGS section of docs/model-prompt.md, generated from the `via: spec` rows of docs/capability.json.
+"""The EFFECT SETTINGS reference (docs/settings-reference.md), generated from the vocabulary and the `via: spec` rows of docs/capability.json.
+It is NOT in the model prompt (C10, 2026-11-26): the model learns the settings from its training targets. The file is for people and for the eval.
 
 One line per effect the template accepts, one entry per setting a template can write (convert.coerce has a form for it) and that
 FilmCraft draws. Run `python -m tools.prompt_gen --write` after the table changes; tests/test_promote.py fails until you do."""
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from app import convert, ec, ir
 
-PROMPT = Path(__file__).resolve().parents[2] / "docs" / "model-prompt.md"
+PROMPT = Path(__file__).resolve().parents[2] / "docs" / "settings-reference.md"  # not the prompt any more: the name stays so callers and tests keep working
 HEAD = "EFFECT SETTINGS (generated from docs/capability.json by tools/prompt_gen.py, do not edit; ranges and defaults are FilmCraft's own)"
 EC_HEAD = ("EFFECTCRAFT SETTINGS (generated from docs/capability.json by tools/prompt_gen.py, do not edit; EffectCraft's own setting paths, no ranges; "
            "name = a number, name? = true or false, name# = colour, name@ = [x,y] 0..1 of the frame, name a|b = one option; first %d settings of each)")
@@ -51,15 +52,26 @@ def setting(info: dict) -> str:
 
 
 def flat() -> set[str]:
-    """Settings the table says FilmCraft does not draw (effect_param rows with renders false): the model is not taught them."""
+    """Settings the table says FilmCraft does not draw (effect_param rows with renders false): the sampler (tools/synth_reels.py) does not deal them.
+    The prompt no longer uses this: it follows the vocabulary."""
     return {r["id"] for r in json.loads(convert.CAPABILITY.read_text(encoding="utf-8")) if r["field"] == "effect_param" and r["renders"] is False}
 
 
+VOCAB = Path(__file__).resolve().parents[2] / "docs" / "vocabulary.json"
+
+
+def listed() -> set[str]:
+    """The FilmCraft settings the vocabulary holds ("effect.setting"). The vocabulary is the authority (the user, 2026-11-26): the prompt teaches exactly
+    what is in it, whatever the measured table says about whether a setting drew."""
+    rows = json.loads(VOCAB.read_text(encoding="utf-8"))
+    return {r["id"] for r in rows if r["engine"] == "fc" and r["field"] in ("param", "effect_param") and "spec" in r}
+
+
 def lines() -> list[str]:
-    cat, skip = convert.effect_catalogue(), flat()
+    cat, ok = convert.effect_catalogue(), listed()
     out = []
     for ty in ir.EffectType.__args__:
-        s = [setting(i) for i in cat.get(ty, {}).values() if i["type"] in KINDS and f"{ty}.{i['id']}" not in skip]
+        s = [setting(i) for i in cat.get(ty, {}).values() if i["type"] in KINDS and f"{ty}.{i['id']}" in ok]
         if s:
             out.append(f"{ty}: " + "; ".join(s))
     return out
@@ -92,7 +104,7 @@ def write(path: Path = PROMPT) -> str:
     text = path.read_text(encoding="utf-8")
     old = current(text)
     if not old:
-        raise SystemExit("no 'EFFECT SETTINGS (' line in the prompt: add one where the section goes")
+        raise SystemExit("no 'EFFECT SETTINGS (' line in the reference file: add one where the section goes")
     new = section()
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
     return new
@@ -100,7 +112,7 @@ def write(path: Path = PROMPT) -> str:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--write", action="store_true", help="rewrite the section in docs/model-prompt.md")
+    ap.add_argument("--write", action="store_true", help="rewrite the section in docs/settings-reference.md")
     a = ap.parse_args()
     out = write() if a.write else section()
     print(out if not a.write else f"wrote {len(out.splitlines()) - 1} effect lines, {len(out)} chars")
