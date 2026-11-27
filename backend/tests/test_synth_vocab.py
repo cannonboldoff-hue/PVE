@@ -49,6 +49,7 @@ def test_drew_false_rows_are_dealt_and_listed_invisible(monkeypatch):
     row = {"engine": "fc", "field": "param", "id": "brightness_contrast.brightness", "drew": False,
            "spec": {"id": "brightness", "type": "float", "min": -100.0, "max": 100.0, "default": {"Float": 0.0}}}
     monkeypatch.setattr(sv, "rows", lambda: [row])
+    monkeypatch.setattr(sv, "known_values", lambda: {})  # the range point, not a sweep's value
     sv.settings.cache_clear()
     try:
         t = ir.Template(v=1, key="x", n_frames=900, slots=[ir.Slot(id="s01", start=0, end=900)],
@@ -104,6 +105,7 @@ def test_under_covered_counts_every_dealt_row_drew_false_included(monkeypatch):
 
 
 def test_a_row_with_a_companion_is_written_beside_it(monkeypatch):
+    monkeypatch.setattr(sv, "known_values", lambda: {})  # the range point, not a sweep's value
     row = {"engine": "fc", "field": "param", "id": "gaussian_blur.blurriness", "drew": False,
            "spec": {"id": "blurriness", "type": "float", "min": 0.0, "max": 100.0, "default": {"Float": 0.0}}}
     monkeypatch.setattr(sv, "rows", lambda: [row])
@@ -125,7 +127,7 @@ def test_a_row_with_a_companion_is_written_beside_it(monkeypatch):
 
 def test_an_effect_only_the_vocabulary_has_is_dealt_by_swapping_one_effect():
     only = sv.vocab_only()
-    assert "ec.distort.meshwarp" in only and "lumetri" not in only and not set(only) & set(sr.capability()["effect"])
+    assert "ec.noise.matchgrain" in only and "lumetri" not in only and not set(only) & set(sr.capability()["effect"])
     swapped = [e for r in range(0, 10 * VOCAB_ONLY_EVERY, VOCAB_ONLY_EVERY) for e in built(r).effects if e.type.value in only]
     assert len(swapped) == 10 and {e.type.value for e in swapped} <= set(only)  # reels 0, 10, .. 90: one swap each
     assert any(e.params for e in swapped)  # its settings are dealt like any other effect's
@@ -150,3 +152,13 @@ def test_companions_are_the_with_field_of_the_rows(monkeypatch):
     finally:
         monkeypatch.undo()
         sv.companions.cache_clear()
+
+
+def test_a_setting_is_dealt_the_value_a_sweep_saw_draw_and_never_its_default(monkeypatch):
+    known = sv.known_values()
+    assert known["brush_strokes.length"] == 40 and known["color_key.color"] == "#FF0000"  # a sweep's probe: a number, a colour as the template writes it
+    assert all(isinstance(v, (int, float, bool, str)) for v in known.values())
+    row = {"id": "x.length", "spec": {"id": "length", "type": "float", "min": 0.0, "max": 100.0, "default": 25.0}}
+    assert sv.dealt(row, 0) == 75.0 and sv.dealt(row, 1) == 75.0  # k=0 would pick 25 = the default, so the other end
+    monkeypatch.setattr(sv, "known_values", lambda: {"x.length": 40})
+    assert sv.dealt(row, 0) == 40  # a value known to draw wins over the range's point

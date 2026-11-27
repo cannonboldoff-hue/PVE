@@ -1,6 +1,7 @@
 """The one capability table, docs/capability.json, and how the two measuring tools share it.
 
-A row: {field, id, engine, scope, via, writes, renders, probe, note}, and for a spec row also `spec`.
+A row: {field, id, engine, scope, via, writes, renders, probe, note}, and for a spec row also `spec`. A row that draws nothing also carries
+`why` (and `with`, the companion setting that makes it show): it is kept here when `vocab_gen --prune` takes it off the vocabulary.
     via "converter"  measured through app/convert.py (tools/render_check.py): the model's vocabulary, what the converter writes
     via "raw"        measured on an edited project dict (tools/engine_check.py): what the engines draw that the converter does not write yet
     via "sweep"      one setting of an effect moved by one far value and rendered (tools/render_check.py settings through the converter for
@@ -15,7 +16,7 @@ from pathlib import Path
 
 PATH = Path(__file__).resolve().parents[2] / "docs" / "capability.json"
 KEYS = {"field", "id", "engine", "scope", "via", "writes", "renders", "probe", "note"}
-OPTIONAL = {"spec", "assumed"}  # a spec row has `spec`; an `assumed` row is one the user decided draws although a measure saw no change (2026-11-25)
+OPTIONAL = {"spec", "assumed", "why", "with"}  # a spec row has `spec`; an `assumed` row is one the user decided draws although a measure saw no change (2026-11-25)
 VIAS = ("converter", "raw", "sweep", "spec")
 
 
@@ -91,6 +92,8 @@ def write(new: list[dict], via: str, drop=None, path: Path = PATH) -> list[dict]
     old = normalize(read(path), "converter")  # an older file's rows have no `via`: converter rows
     kept = {key(r): r for r in old if r.get("assumed") or r["note"].startswith(REAL)}
     new = [assume(r, kept[key(r)]) if key(r) in kept else r for r in normalize(new, via)]
+    said = {key(r): {k: r[k] for k in ("why", "with") if k in r} for r in old}
+    new = [r if r["renders"] is True else said.get(key(r), {}) | r for r in new]  # a re-measure that still draws nothing keeps the reason
     rows = merge(old, new, via, drop)
     path.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
     return [r for r in rows if r["via"] == via]

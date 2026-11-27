@@ -24,7 +24,7 @@ def ids(field: str) -> set[str]:
 
 
 def test_capability_rows_have_one_shape():
-    assert all(set(r) - {"assumed"} == KEYS for r in ROWS)  # `assumed`: the user decided it draws although a measure saw no change
+    assert all(set(r) - {"assumed", "why", "with"} == KEYS for r in ROWS)  # `assumed`: the user decided it draws; `why`: it draws nothing
     assert len({(r["field"], r["id"]) for r in ROWS}) == len(ROWS)  # no id twice in a field
     assert all(r["via"] == "converter" and r["scope"] == "in" for r in ROWS)
     assert all(r["renders"] in (True, False, None) for r in ROWS)

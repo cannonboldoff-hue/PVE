@@ -144,3 +144,29 @@ def test_template_settings_reach_an_ec_effect_as_prop_set_values():
     assert ec.prop_value({"type": "point2"}, [0.5, 0.25], 270, 480) == [135.0, 120.0]
     assert ec.prop_value({"type": "choice", "options": ["a", "b"]}, "b", 1, 1) == 1 and ec.prop_value({"type": "bool"}, 1, 1, 1) is None
     assert ec.prop_value({"type": "float"}, True, 1, 1) is None
+
+
+def test_a_transition_filter_is_given_the_picture_after_its_window_and_none_at_the_reel_end(tmp_path, monkeypatch):
+    monkeypatch.setattr(ec, "available", lambda: True)
+    calls = Calls(tmp_path, monkeypatch)
+    monkeypatch.setattr(export.ff, "run", lambda args, cwd=None: args[-1].write_bytes(b"x"))
+    got = {}
+    monkeypatch.setattr(ec, "filter_clip", lambda eff, src, frames, w, h, out, params, masks, under: got.__setitem__(src.name, under) or calls.clip)
+    t = template(effects=[fx("e01", "ec.transition.linearwipe", 10, 30), fx("e02", "ec.transition.linearwipe", 150, 180)])
+    end = max(s.end for s in t.slots)
+    assert end == 180  # the second window ends with the reel
+    export.export(t, tmp_path / "out.mp4", effectcraft=tmp_path, work=tmp_path / "w")
+    assert got["shot_e01_10_30.mp4"].name == "next_30.png" and got["shot_e02_150_180.mp4"] is None
+    assert ("next_30.mp4", 30, 31) in calls.exports
+
+
+def test_a_transition_whose_next_picture_cannot_be_made_stays_a_report_row(tmp_path, monkeypatch):
+    monkeypatch.setattr(ec, "available", lambda: True)
+    calls = Calls(tmp_path, monkeypatch)
+
+    def broken(args, cwd=None):
+        raise RuntimeError("decode failed")
+
+    monkeypatch.setattr(export.ff, "run", broken)
+    report = export.export(template(effects=[fx("e01", "ec.transition.linearwipe", 10, 30)]), tmp_path / "out.mp4", effectcraft=tmp_path, work=tmp_path / "w")
+    assert [(r["id"], r["reason"]) for r in report] == [("e01", convert.LOSS_EC_FAILED)] and calls.exports[-1] == ("out.mp4", None, None)

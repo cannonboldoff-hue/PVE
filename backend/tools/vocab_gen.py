@@ -6,11 +6,8 @@ stays as the measured view that `drift` compares the vocabulary with. (Older tex
     .venv\\Scripts\\python -m tools.vocab_gen [--write]
 
 A row is kept when scope is "in", something can write it (the converter writes it, or it is a `via: spec` setting that convert.coerce
-writes) and a render showed it drawing (renders is true; a spec setting needs an `effect_param` sweep row that drew, on an effect that
-draws). The row loses scope, via, writes and renders, and has no flag: a setting that was not rendered, or rendered and drew nothing,
-is left out until a render shows it.
-2026-11-25, at the user's request: a setting a sweep rendered that drew nothing with its one far value stays in, marked `drew: false`
-(absent means it drew), so the model sees it exists; a setting nobody rendered is still left out.
+writes) and something makes it draw (see `derive`). 2026-11-26, the user: a row that draws nothing is not on the menu (`--prune`); this
+replaces the 2026-11-25 rule that kept every such row as `drew: false`. It stays in capability.json with its `why`.
 capability.json stays the one measured source; never edit vocabulary.json by hand.
 2026-11-26: a `drew: false` EffectCraft setting may carry `with` ({"<companion setting>": value}): the setting that makes it show (tools/ec_deps.py finds it,
 tools/synth_vocab.py deals the two together). `drew` set or cleared by `set_flags` drops `with` and `why` from a row that draws."""
@@ -25,23 +22,21 @@ from tools import capfile  # noqa: E402
 OUT = Path(__file__).resolve().parents[2] / "docs" / "vocabulary.json"
 
 
-def good(r: dict) -> bool:
-    """A render showed it drawing, or the user decided it draws (`assumed`: a measure saw no change, 2026-11-25, and the first test was too weak)."""
-    return r["renders"] is True or bool(r.get("assumed"))
+def parent_of(r: dict) -> str:
+    """The effect id of a spec setting row."""
+    return r["id"][: -len(r["spec"]["id"]) - 1]
 
 
 def derive(rows: list[dict]) -> list[dict]:
-    """The rows the model may name. `drew: false` marks a row no render showed drawing: measured flat, or never swept (2026-11-25, at the user's
-    request: nobody knows how to test these, so they stay in and the converter writes them; absent means a render showed it drawing)."""
+    """The rows the model may name: the ones something makes draw (the user, 2026-11-26: a row that draws nothing is off the menu and stays in
+    capability.json with its `why`). That is a row a render showed drawing; a setting that shows once its companion is set (`with`, kept with
+    `drew: false`); and an effect that is flat at its defaults but has such a setting (no flag: with the setting it draws)."""
     # an effect a template can write: a spec setting of any other effect has nowhere to go
     usable = {(r["engine"], r["id"]) for r in rows
-              if r["field"] == "effect" and r["scope"] == "in" and r["writes"] and good(r)}
-    # an effect that rendered and drew nothing, or one the user decided draws (`assumed`), was never swept: its settings stay, marked drew false
-    unsure_fx = {(r["engine"], r["id"]) for r in rows if r["field"] == "effect" and r["scope"] == "in" and r["writes"]
-                 and (r["renders"] is False or r.get("assumed"))}
+              if r["field"] == "effect" and r["scope"] == "in" and r["writes"] and (r["renders"] is not None or r.get("assumed"))}
     # what the setting sweeps found: an effect_param row is "<effect>.<setting>" or "<effect>.<setting>=<option>"
     shown = {(r["engine"], r["id"].split("=")[0]) for r in rows if r["field"] == "effect_param" and r["renders"] is True}
-    weak = {(r["engine"], r["id"].split("=")[0]) for r in rows if r["field"] == "effect_param" and (r["renders"] is False or r.get("assumed"))} - shown
+    live = {(r["engine"], parent_of(r)) for r in rows if "spec" in r and r["scope"] == "in" and ((r["engine"], r["id"]) in shown or r.get("with"))}
     folded = {(r["engine"], r["id"]) for r in rows if r["via"] == "spec"}  # a sweep row of a spec setting lives on that setting's row
     items: dict[tuple[str, str], dict[str, bool]] = {}  # (engine, dropdown setting id) -> {item label: a render showed it drawing}, from the "<setting>=<item>" rows (C11)
     for r in rows:
@@ -54,24 +49,19 @@ def derive(rows: list[dict]) -> list[dict]:
             continue
         if r["scope"] != "in" or not r["writes"] and r["via"] != "spec":
             continue
+        if "spec" in r and (r["engine"], parent_of(r)) not in usable:
+            continue
         v = {"engine": r["engine"], "field": r["field"], "id": r["id"]}
-        if "spec" in r:
-            parent, key = (r["engine"], r["id"][: -len(r["spec"]["id"]) - 1]), (r["engine"], r["id"])
-            if parent not in usable | unsure_fx:
+        key = (r["engine"], r["id"])
+        draws = key in shown if "spec" in r else r["renders"] is True or r["field"] == "effect" and key in live
+        if not draws:
+            if "with" not in r:
                 continue
-            if key in shown:
-                pass
-            elif key in weak or parent in unsure_fx:
-                v["drew"] = False
-            else:
-                continue  # an unswept setting of an effect a render showed drawing: left out until a render shows it
+            v |= {"drew": False, "with": r["with"]}
+        if "spec" in r:
             v["spec"] = r["spec"]
             if key in items and r["spec"]["type"] == "choice":  # the items that drew, in the setting's own order; [] when none did (the sampler then deals any item)
                 v["drew_options"] = [o for o in r["spec"].get("options", []) if items[key].get(o)]
-        elif r["renders"] is False or r.get("assumed"):  # writable, but no render showed it: kept so the model sees it exists
-            v["drew"] = False
-        elif r["renders"] is not True:
-            continue
         if r.get("probe"):
             v["probe"] = r["probe"]  # the setting that made it visible
         out.append(v)
@@ -119,7 +109,7 @@ def add_missing(vocab: list[dict], rows: list[dict]) -> list[dict]:
     for v in derive(rows):
         if (v["engine"], v["field"], v["id"]) in have:
             continue
-        parent = v["id"][: -len(v["spec"]["id"]) - 1] + "." if "spec" in v else None
+        parent = parent_of(v) + "." if "spec" in v else None
         at = max((i for i, o in enumerate(out) if parent and o["engine"] == v["engine"] and o["id"].startswith(parent)), default=len(out) - 1)
         out.insert(at + 1, v)
     return out
@@ -171,6 +161,16 @@ def why_rows(vocab: list[dict], rows: list[dict]) -> list[dict]:
     return out
 
 
+def prune(vocab: list[dict], rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(vocabulary, table): every `drew: false` row's `why` and `with` copied onto its table row, then the rows nothing makes draw taken
+    off the vocabulary. The table loses no row, so nothing about a removed row is lost."""
+    said = {(v["engine"], v["field"], v["id"]): {k: v[k] for k in ("why", "with") if k in v} for v in vocab if v.get("drew") is False}
+    rows = [r | said.get((r["engine"], r["field"], r["id"]), {}) for r in rows]
+    live = keys(derive(rows))
+    kept = [v for v in vocab if v.get("drew") is not False or (v["engine"], v["field"], v["id"]) in live]
+    return set_flags(kept, rows), rows
+
+
 def save(vocab: list[dict]) -> None:
     OUT.write_text(json.dumps(vocab, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8")
 
@@ -180,6 +180,12 @@ if __name__ == "__main__":
     d = drift(vocab, capfile.read())
     print(f"{len(vocab)} vocabulary rows ({sum(1 for v in vocab if v.get('drew') is False)} drew false); the vocabulary is the authority and this tool never writes it unless a flag below is given")
     print({k: len(v) for k, v in d.items()})
+    if "--prune" in sys.argv:  # only after the user says so: take the rows nothing makes draw off the vocabulary (they stay in capability.json)
+        new, table = prune(vocab, capfile.read())
+        capfile.PATH.write_text(json.dumps(table, indent=1) + chr(10), encoding="utf-8")  # the table first: a stop between the two writes loses nothing
+        save(new)
+        print("rows removed:", len(vocab) - len(new))
+        vocab = new
     if "--flags" in sys.argv:  # only after the user says so: set or clear `drew` and `probe` on rows that are already there; never add or remove a row
         vocab = set_flags(vocab, capfile.read())  # kept, so --flags --add apply one after the other
         save(vocab)

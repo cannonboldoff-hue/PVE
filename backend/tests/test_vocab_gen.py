@@ -17,29 +17,50 @@ def sweep(id_, ok):
 def test_keeps_only_rows_a_render_showed_drawing():
     rows = [
         row(id="a"),                                  # drawn, written: kept
-        row(id="b", renders=False),                   # rendered, drew nothing: kept, drew false
+        row(id="b", renders=False),                   # rendered, drew nothing: off the menu
         row(id="c", scope="out: audio"),              # out of scope: out
         row(id="d", writes=False, renders=None),      # nothing writes it: out
         row(id="g", renders=None),                    # not measured: out
+        row(id="u", renders=None, assumed=True),      # assumed, never seen drawing: out
         row(id="f", probe="opacity=0"),
     ]
     got = {v["id"]: v for v in derive(rows)}
-    assert got == {"a": {"engine": "fc", "field": "effect", "id": "a"}, "b": {"engine": "fc", "field": "effect", "id": "b", "drew": False}, "f": {"engine": "fc", "field": "effect", "id": "f", "probe": "opacity=0"}}
+    assert got == {"a": {"engine": "fc", "field": "effect", "id": "a"}, "f": {"engine": "fc", "field": "effect", "id": "f", "probe": "opacity=0"}}
 
 
-def test_a_setting_needs_a_drawing_effect_and_a_drawing_sweep():
+def test_a_setting_is_on_the_menu_when_it_draws_alone_or_with_its_companion():
+    pair = {"mode": "Add"}
     rows = [row(id="e"), setting("e", "hit"), setting("e", "mode"), setting("e", "flat"), setting("e", "never"), setting("lost", "s"),
-            row(id="n", renders=False), setting("n", "s"),
+            setting("e", "paired") | {"with": pair},
+            row(id="n", renders=False), setting("n", "s"),                      # flat at defaults, a setting draws: both stay, no flag
+            row(id="p", renders=False), setting("p", "s") | {"with": pair},     # flat, a setting draws as a pair: both stay, the setting flagged
+            row(id="z", renders=False), setting("z", "s"),                      # nothing draws: both off
             sweep("e.hit", True), sweep("e.mode=Add", False), sweep("e.mode=Mix", True), sweep("e.flat", False),
-            sweep("lost.s", True), sweep("n.s", True)]
-    got = {v["id"] for v in derive(rows) if "spec" in v}
-    assert got == {"e.hit", "e.mode", "e.flat", "n.s"}  # one option drew; flat drew nothing (kept, drew false); never was not rendered; "lost" is out of scope; "n" rendered flat, but a sweep showed its setting drawing, so that setting is plain (an unswept one would be drew false)
-    assert {v["id"]: v.get("drew") for v in derive(rows) if "spec" in v} == {"e.hit": None, "e.mode": None, "e.flat": False, "n.s": None}
-    assert not any(v["field"] == "effect_param" for v in derive(rows))  # the sweep rows live on their spec rows
-    # the user's decision: an `assumed` row stays in as drew false, and so do the settings of an assumed effect that no sweep reached
-    rows = [row(id="u", renders=None, assumed=True), setting("u", "s"), setting("u", "t"), sweep("u.t", True), row(id="w", renders=None, assumed=True, writes=False)]  # w: nothing can write it, so it is out
+            sweep("lost.s", True), sweep("n.s", True), sweep("z.s", False)]
     got = {v["id"]: v.get("drew") for v in derive(rows)}
-    assert got == {"u": False, "u.s": False, "u.t": None}
+    assert got == {"e": None, "e.hit": None, "e.mode": None, "e.paired": False, "n": None, "n.s": None, "p": None, "p.s": False}
+    assert next(v for v in derive(rows) if v["id"] == "e.paired")["with"] == pair
+    assert not any(v["field"] == "effect_param" for v in derive(rows))  # the sweep rows live on their spec rows
+
+
+def test_prune_keeps_the_reason_on_the_table_row_and_takes_the_row_off():
+    from tools.vocab_gen import prune
+    rows = [row(id="a"), row(id="b", renders=False), setting("a", "s")]
+    vocab = [{"engine": "fc", "field": "effect", "id": "a"}, {"engine": "fc", "field": "effect", "id": "b", "drew": False, "why": "nothing"},
+             {"engine": "fc", "field": "param", "id": "a.s", "drew": False, "why": "pair", "with": {"m": 1}, "spec": {"id": "s", "type": "float"}}]
+    kept, table = prune(vocab, rows)
+    assert [v["id"] for v in kept] == ["a", "a.s"] and kept[1]["with"] == {"m": 1}
+    assert len(table) == len(rows) and table[1]["why"] == "nothing" and table[2]["with"] == {"m": 1}
+
+
+def test_a_new_measure_keeps_the_reason_until_the_row_draws(tmp_path):
+    from tools import capfile
+    path = tmp_path / "capability.json"
+    capfile.write([row(id="b", renders=False) | {"why": "nothing"}], "converter", path=path)
+    capfile.write([row(id="b", renders=False)], "converter", path=path)
+    assert capfile.read(path)[0]["why"] == "nothing"
+    capfile.write([row(id="b", renders=True)], "converter", path=path)
+    assert "why" not in capfile.read(path)[0]
 
 
 def test_the_real_file_is_consistent():
@@ -52,7 +73,7 @@ def test_the_real_file_is_consistent():
     assert all((r["engine"], r["id"].split("=")[0]) in spec for r in sweeps)  # every sweep row names a real setting
     vocab = vocab_gen.derive(rows)
     assert len({(v["engine"], v["field"], v["id"]) for v in vocab}) == len(vocab)
-    assert all(set(v) <= {"engine", "field", "id", "probe", "spec", "drew", "drew_options"} for v in vocab)  # no bookkeeping column leaks
+    assert all(set(v) <= {"engine", "field", "id", "probe", "spec", "drew", "drew_options", "with"} for v in vocab)  # no bookkeeping column leaks
     # the vocabulary is the authority (the user, 2026-11-26): it is not derived from the table, but every row in it needs a row in the table
     # (its evidence), and nothing here may analyse audio. `python -m tools.vocab_gen` prints the drift; only `--flags` writes, and only flags.
     if vocab_gen.OUT.exists():

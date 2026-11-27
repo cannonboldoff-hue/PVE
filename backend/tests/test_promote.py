@@ -162,7 +162,7 @@ def test_the_settings_lines_state_each_settings_range_default_and_options():
     assert "look None|Teal & Orange|Warm Film" in got["lumetri"] and "hsl_hue_shift -180..180 =0" in got["lumetri"]
     assert "blurriness 0..3000 =0; dimensions Horizontal and Vertical|Horizontal|Vertical =Horizontal and Vertical; repeat_edge bool =false" in got["gaussian_blur"]
     assert "color color =#000000" in got["vignette"] and "key_color color =#00CC33" in got["ultra_key"]
-    assert "hsl_denoise" in got["lumetri"] and "hdr_white" in got["lumetri"]  # C8: measured flat, then assumed to draw by the user's decision: taught
+    assert "hsl_denoise" in got["lumetri"] and "hdr_white" not in got["lumetri"]  # 2026-11-26: a pair (with a companion) is taught, a flat setting is not
     assert "curve_luma [[x,y],..] 0..1 =straight line" in got["lumetri"] and "wheel_shadows [x,y] -1..1 =[0,0]" in got["lumetri"]
     assert "input_lut" not in got["lumetri"]  # a LUT path has no form
 
@@ -280,7 +280,9 @@ def test_the_vocabulary_has_a_row_for_every_id_ir_accepts():
     missing = [(f, i) for f, vocab, ident in (("transition", ir.TransitionType, str), ("effect", ir.EffectType, str), ("text_preset", ir.TextAnim, str),
                                               ("blend", ir.BlendMode, str), ("mask", ir.MaskMode, lambda m: f"mode={m}"))
                for i in map(ident, vocab.__args__) if i not in ("other", "none", "cut", "normal", "mode=add") and (f, i) not in have]
-    assert missing == []
+    table = json.loads((Path(convert.__file__).resolve().parents[2] / "docs" / "capability.json").read_text(encoding="utf-8"))
+    flat = {(r["field"], r["id"]) for r in table if "why" in r}  # ir still accepts it (old templates load); it draws nothing, so it is not taught
+    assert [m for m in missing if m not in flat] == []
 
 
 def test_a_box_may_be_written_as_a_list():

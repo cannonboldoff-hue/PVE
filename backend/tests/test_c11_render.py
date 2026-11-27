@@ -30,8 +30,8 @@ def test_a_keyer_turns_the_key_colour_black_and_leaves_the_subject(effect, tmp_p
     assert box[0] > 240 and box[1] < 8 and box[2] < 8, (effect, box)  # the subject is still red
 
 
-# These four reveal a second picture, and the only picture the converter has is the shot itself (ec.filter_ops points every layer setting at it): they
-# move across the window and end on the shot again. Measured peaks: cardwipe 43.2, cctwister 78.4, ccglasswipe 4.7, ccwarpomatic 5.5 (the last two are faint).
+# These four reveal a second picture. With no `under` (the reel's end) that picture is the shot itself (ec.filter_ops points every layer setting at it):
+# they move across the window and end on the shot again. Measured peaks: cardwipe 43.2, cctwister 78.4, ccglasswipe 4.7, ccwarpomatic 5.5 (the last two are faint).
 REVEALS_THE_SHOT = ("ec.transition.cardwipe", "ec.transition.ccglasswipe", "ec.transition.cctwister", "ec.transition.ccwarpomatic")
 
 
@@ -101,3 +101,39 @@ def test_a_matte_tool_that_needs_an_edge_draws_only_on_a_masked_clip(tmp_path):
     ops_on, ops_off = ec.filter_ops("ec.matte.refinesoft", fill, 30, rc.W, rc.H), ec.filter_ops("", fill, 30, rc.W, rc.H)
     assert ops_on != ops_off
     assert peak((), "plain") <= rc.CHANGED and peak((mask,), "masked") > rc.CHANGED
+
+
+@pytest.mark.parametrize("effect", sorted(ec.PROGRESS))
+def test_a_transition_with_a_next_picture_ends_on_it(effect, tmp_path):
+    """`under` is what plays after the window: the clip starts as the shot and ends as that picture, for a plain wipe and for one with a layer picker."""
+    from app.clients import ff
+    fill, red = rc.fill_clip(tmp_path), tmp_path / "red.png"
+    ff.run(["-f", "lavfi", "-i", f"color=c=red:size={rc.W}x{rc.H}", "-frames:v", "1", red])
+    out = ec.filter_clip(effect, fill, 60, rc.W, rc.H, tmp_path / "t", under=red)
+    assert out is not None
+    frames = rc.decode_rgba(out)
+    assert len(frames) == 60
+    assert rc.diff(frames[:1], rc.decode_rgba(fill)[:1])[0] < NOISE
+    last = frames[59][..., :3].reshape(-1, 3).mean(axis=0)
+    assert last[0] > 200 and last[1] < 40 and last[2] < 40, (effect, last)
+
+
+def test_an_exported_wipe_ends_on_the_slot_that_follows(tmp_path):
+    """The whole route: two slots with their own pictures, a wipe ending at the cut, and the project beside the video holds the wiped clip."""
+    from app import export
+    from app.clients import ff
+    clips = []
+    for name, colour in (("a", "blue"), ("b", "red")):
+        clips.append(tmp_path / f"{name}.mp4")
+        ff.run(["-f", "lavfi", "-i", f"color=c={colour}:size={rc.W}x{rc.H}:rate=30", "-t", "3", "-pix_fmt", "yuv420p", clips[-1]])
+    t = ir.Template(v=1, key="wipe", n_frames=60, narrative={"source": {"width": rc.W, "height": rc.H}},
+                    slots=[ir.Slot(id="s01", start=0, end=30), ir.Slot(id="s02", start=30, end=60)],
+                    effects=[ir.Effect(id="e01", type=ir.F[ir.EffectType](value="ec.transition.linearwipe"), start=0, end=30)])
+    out = tmp_path / "out.mp4"
+    report = export.export(t, out, fill=clips, effectcraft=tmp_path / "ec", work=tmp_path / "w")
+    assert report == []
+    means = [f[..., :3].reshape(-1, 3).mean(axis=0) for f in rc.decode_rgba(out)]
+    assert means[0][2] > 200 and means[0][0] < 40, means[0]    # starts on slot 1, blue
+    assert means[29][0] > 200 and means[29][2] < 40, means[29]  # the wipe has landed on slot 2, red
+    assert means[40][0] > 200, means[40]
+    assert "Fx e01" in out.with_suffix(".fcproj").read_text(encoding="utf-8")

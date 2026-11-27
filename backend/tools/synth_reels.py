@@ -148,8 +148,8 @@ def drawing_settings() -> dict[str, set[str]]:
 
 def pick_settings(ty: str, rng: random.Random) -> dict:
     """1 to 3 of an effect's own settings at a value away from FilmCraft's default, inside its range, so the model learns that settings exist."""
-    cat, flat = convert.effect_catalogue().get(ty, {}), prompt_gen.flat()
-    names = [k for k, i in cat.items() if i["type"] in SETTING_KINDS and not k.endswith("_on") and f"{ty}.{k}" not in flat]
+    cat, flat, menu = convert.effect_catalogue().get(ty, {}), prompt_gen.flat(), prompt_gen.listed()
+    names = [k for k, i in cat.items() if i["type"] in SETTING_KINDS and not k.endswith("_on") and f"{ty}.{k}" not in flat and f"{ty}.{k}" in menu]  # only what the vocabulary offers
     drew = drawing_settings().get(ty)  # C7: when a one-setting sweep measured this effect, deal only the settings it saw draw
     names = [k for k in names if k in drew] if drew else names
     out = {}

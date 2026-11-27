@@ -119,16 +119,14 @@ def test_the_graded_green_clip_has_shades_near_the_key_colour_and_a_skin_coloure
 
 def test_every_flat_row_names_the_resweep_or_the_named_reason_it_could_not_be_swept():
     """D1 of C11: all 589 rows that drew nothing were tried again with the fixed sweep. A setting says so (or says it had no option to try); an effect or a
-    FilmCraft layer row keeps its own named reason."""
-    import json
-
+    FilmCraft layer row keeps its own named reason. The reasons live on the table rows (rows off the menu are only there)."""
     from tools import capfile, vocab_gen
-    voc = json.loads(vocab_gen.OUT.read_text(encoding="utf-8"))
+    said = [r for r in capfile.read() if "why" in r]
     named = {vocab_gen.NO_INPUT, vocab_gen.EMPTY_ENUM, *vocab_gen.WHY_NAMED.values()}
-    probed = lambda v: v["field"] == "effect" and "ec_probe --c11" in v["why"]  # noqa: E731  a C11 effect: the probe of four routes is its re-test
-    bad = [v["id"] for v in voc if v.get("drew") is False and capfile.RESWEEP not in v["why"] and v["why"] not in named and not probed(v)]
+    probed = lambda r: r["field"] == "effect" and "ec_probe --c11" in r["why"]  # noqa: E731  a C11 effect: the probe of four routes is its re-test
+    bad = [r["id"] for r in said if capfile.RESWEEP not in r["why"] and r["why"] not in named and not probed(r)]
     assert bad == []
-    assert sum(capfile.RESWEEP in v.get("why", "") for v in voc) >= 550  # the 561 settings of the run, give or take a later re-measure
+    assert sum(capfile.RESWEEP in r["why"] for r in said) >= 550  # the 561 settings of the run, give or take a later re-measure
 
 
 def test_every_companion_a_sweep_found_is_on_its_row():

@@ -14,7 +14,7 @@ gaussian_blur: blurriness 0..3000 =0; dimensions Horizontal and Vertical|Horizon
 directional_blur: direction =0; length 0..1000 =0
 bokeh_blur: amount 0..500 =10; shape Circle|Triangle|Square|Pentagon|Hexagon|Octagon =Hexagon; rotation =0; highlight 0..100 =50; threshold 0..100 =80
 focus_blur: shape Radial|Linear =Radial; center [x,y] 0..1 of the frame; angle =0; size 0..4000 =200; feather 0..4000 =200; amount 0..500 =20; show bool =false
-channel_blur: red 0..1000 =0; green 0..1000 =0; blue 0..1000 =0; alpha 0..1000 =0; repeat_edge bool =false; dimensions Horizontal and Vertical|Horizontal|Vertical =Horizontal and Vertical
+channel_blur: red 0..1000 =0; green 0..1000 =0; blue 0..1000 =0; repeat_edge bool =false; dimensions Horizontal and Vertical|Horizontal|Vertical =Horizontal and Vertical
 vignette: amount -100..100 =-50; midpoint 0..100 =50; roundness -100..100 =0; feather 0..100 =50; color color =#000000
 tint: black color =#000000; white color =#FFFFFF; amount 0..100 =100
 invert: channel RGB|Red|Green|Blue|Alpha =RGB; blend 0..100 =0
@@ -26,55 +26,54 @@ mirror: center [x,y] 0..1 of the frame; angle =0
 spherize: radius 0..2500 =0; center [x,y] 0..1 of the frame
 twirl: angle =50; radius 0..100 =30; center [x,y] 0..1 of the frame
 wave_warp: height -4000..4000 =10; width 1..4000 =40; direction =90; speed -100..100 =1
-turbulent_displace: displacement Turbulent|Bulge|Twist|Turbulent Smoother|Bulge Smoother|Twist Smoother|Vertical Displacement|Horizontal Displacement|Cross Displacement =Turbulent; amount -1000..1000 =50; size 2..1000 =100; offset [x,y] 0..1 of the frame; complexity 1..10 =1; evolution =0; cycle bool =false; cycle_revs 1..100 =1; seed 0..10000 =0; pinning None|Pin All|Pin Horizontal|Pin Vertical =Pin All; antialias Low|High =Low
+turbulent_displace: displacement Turbulent|Bulge|Twist|Turbulent Smoother|Bulge Smoother|Twist Smoother|Vertical Displacement|Horizontal Displacement|Cross Displacement =Turbulent; amount -1000..1000 =50; size 2..1000 =100; offset [x,y] 0..1 of the frame; complexity 1..10 =1; evolution =0; cycle bool =false; seed 0..10000 =0; pinning None|Pin All|Pin Horizontal|Pin Vertical =Pin All
 strobe: color color =#FFFFFF; blend 0..100 =0; duration 0..30 =0.05; period 0..30 =0.5
-mosaic: horizontal 1..4000 =10; vertical 1..4000 =10; sharp bool =false; softness 0..100 =0
+mosaic: horizontal 1..4000 =10; vertical 1..4000 =10; softness 0..100 =0
 posterize: levels 2..255 =7
 find_edges: invert bool =false; blend 0..100 =0
 roughen_edges: edge_type Roughen|Roughen Color|Cut|Spiky|Rusty|Rusty Color|Photocopy|Photocopy Color =Roughen; edge_color color =#CC8033; border 0..500 =8; sharpness 0..10 =1; influence 0..1 =1; scale 10..1000 =100; stretch -10..10 =0; offset [x,y] 0..1 of the frame; complexity 1..10 =2; evolution =0; seed 0..10000 =0
 brush_strokes: angle =135; size 0..5 =2; length 0..40 =10; density 0..2 =1; randomness 0..2 =1; surface Paint On Original Image|Paint On Transparent|Paint On White|Paint On Black =Paint On Original Image; blend 0..100 =0
-noise: amount 0..100 =0; color bool =true; clip bool =true; grain_size 1..10 =1
+noise: amount 0..100 =0; color bool =true; grain_size 1..10 =1
 posterize_time: rate 0.1..99 =12
 camera_shake: amount 0..1000 =20; rotation 0..45 =1; zoom 0..100 =5; frequency 0.1..60 =4; complexity 1..6 =3; motion_blur 0..100 =0; seed 0..10000 =0
 wiggle: frequency 0..60 =2; amount 0..2000 =20; rotation 0..180 =0; scale 0..100 =0; dimensions Horizontal and Vertical|Horizontal|Vertical =Horizontal and Vertical; seed 0..10000 =0
 spin: amount -36000..36000 =360; center [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Ease In and Out; scale 1..1000 =100
-rotate_3d: rot_x =0; rot_y =0; rot_z =0; perspective 0..100 =50; z -10000..10000 =0; hide_back bool =false
-lumetri: basic_on bool =true; temperature -100..100 =0; tint -100..100 =0; exposure -5..5 =0; contrast -100..100 =0; highlights -100..100 =0; shadows -100..100 =0; whites -100..100 =0; blacks -100..100 =0; saturation 0..200 =100; hdr_white 100..10000 =1000; hdr_specular -100..100 =0; creative_on bool =true; look None|Teal & Orange|Warm Film|Cool Blue|Bleach Bypass|Faded Matte|Monochrome|Golden Hour|Night =None; look_intensity 0..200 =100; faded_film 0..100 =0; sharpen -100..100 =0; vibrance -100..100 =0; creative_sat 0..200 =100; shadow_tint color =#808080; highlight_tint color =#808080; curves_on bool =true; curve_luma [[x,y],..] 0..1 =straight line; curve_red [[x,y],..] 0..1 =straight line; curve_green [[x,y],..] 0..1 =straight line; curve_blue [[x,y],..] 0..1 =straight line; hue_vs_sat [[x,y],..] 0..1 =none; hue_vs_hue [[x,y],..] 0..1 =none; hue_vs_luma [[x,y],..] 0..1 =none; luma_vs_sat [[x,y],..] 0..1 =none; sat_vs_sat [[x,y],..] 0..1 =none; curves_hdr_range 100..10000 =1000; wheels_on bool =true; wheel_shadows [x,y] -1..1 =[0,0]; wheel_shadows_l -100..100 =0; wheel_midtones [x,y] -1..1 =[0,0]; wheel_midtones_l -100..100 =0; wheel_highlights [x,y] -1..1 =[0,0]; wheel_highlights_l -100..100 =0; hsl_hue 0..360 =0; hsl_hue_range 1..180 =30; hsl_sat_min 0..100 =10; hsl_luma_min 0..100 =5; hsl_luma_max 0..100 =95; hsl_soft 0..100 =20; hsl_show_mask Off|Color/Gray|Color/Black|White/Black =Off; hsl_denoise 0..100 =0; hsl_blur 0..100 =0; hsl_temp -100..100 =0; hsl_tint -100..100 =0; hsl_sat 0..200 =100; hsl_hue_shift -180..180 =0; vignette_on bool =true; vignette_amount -5..5 =0; vignette_midpoint 0..100 =50; vignette_roundness -100..100 =0; vignette_feather 0..100 =50
+rotate_3d: rot_x =0; rot_y =0; rot_z =0; perspective 0..100 =50; z -10000..10000 =0
+lumetri: temperature -100..100 =0; tint -100..100 =0; exposure -5..5 =0; contrast -100..100 =0; highlights -100..100 =0; shadows -100..100 =0; whites -100..100 =0; blacks -100..100 =0; saturation 0..200 =100; creative_on bool =true; look None|Teal & Orange|Warm Film|Cool Blue|Bleach Bypass|Faded Matte|Monochrome|Golden Hour|Night =None; look_intensity 0..200 =100; faded_film 0..100 =0; sharpen -100..100 =0; vibrance -100..100 =0; creative_sat 0..200 =100; shadow_tint color =#808080; highlight_tint color =#808080; curve_luma [[x,y],..] 0..1 =straight line; curve_red [[x,y],..] 0..1 =straight line; curve_green [[x,y],..] 0..1 =straight line; curve_blue [[x,y],..] 0..1 =straight line; hue_vs_sat [[x,y],..] 0..1 =none; hue_vs_hue [[x,y],..] 0..1 =none; hue_vs_luma [[x,y],..] 0..1 =none; luma_vs_sat [[x,y],..] 0..1 =none; sat_vs_sat [[x,y],..] 0..1 =none; wheel_shadows [x,y] -1..1 =[0,0]; wheel_shadows_l -100..100 =0; wheel_midtones [x,y] -1..1 =[0,0]; wheel_midtones_l -100..100 =0; wheel_highlights [x,y] -1..1 =[0,0]; wheel_highlights_l -100..100 =0; hsl_hue 0..360 =0; hsl_hue_range 1..180 =30; hsl_sat_min 0..100 =10; hsl_luma_min 0..100 =5; hsl_luma_max 0..100 =95; hsl_soft 0..100 =20; hsl_show_mask Off|Color/Gray|Color/Black|White/Black =Off; hsl_denoise 0..100 =0; hsl_blur 0..100 =0; hsl_temp -100..100 =0; hsl_tint -100..100 =0; hsl_sat 0..200 =100; hsl_hue_shift -180..180 =0; vignette_amount -5..5 =0; vignette_midpoint 0..100 =50; vignette_roundness -100..100 =0; vignette_feather 0..100 =50
 levels: in_black 0..255 =0; in_white 0..255 =255; out_black 0..255 =0; out_white 0..255 =255; gamma 10..1000 =100
 proc_amp: brightness -100..100 =0; contrast 0..200 =100; hue =0; saturation 0..200 =100
 gamma_correction: gamma 1..28 =10
 asc_cdl: r_slope 0..10 =1; r_offset -1..1 =0; r_power 0..10 =1; g_slope 0..10 =1; g_offset -1..1 =0; g_power 0..10 =1; b_slope 0..10 =1; b_offset -1..1 =0; b_power 0..10 =1; saturation 0..10 =1
 channel_mix: rr -200..200 =100; rg -200..200 =0; rb -200..200 =0; rc -200..200 =0; gr -200..200 =0; gg -200..200 =100; gb -200..200 =0; gc -200..200 =0; br -200..200 =0; bg -200..200 =0; bb -200..200 =100; bc -200..200 =0; monochrome bool =false
-color_replace: similarity 0..100 =10; solid bool =false; target color =#FF0000; replace color =#0000FF
+color_replace: similarity 0..100 =10; target color =#FF0000; replace color =#0000FF
 extract: black 0..255 =0; white 0..255 =255; softness 0..100 =0; invert bool =false
 sharpen: amount 0..4000 =0
 unsharp_mask: amount 0..500 =50; radius 0.1..250 =1; threshold 0..255 =0
-compound_blur: layer None|Video 1|Video 2|Video 3|Video 4|Video 5|Video 6|Video 7|Video 8 =None; max 0..500 =20; stretch bool =true; invert bool =false
+compound_blur: max 0..500 =20; invert bool =false
 color_emboss: direction =45; relief 0..10 =1; contrast 0..500 =100; blend 0..100 =0
-four_color_gradient: p1 [x,y] 0..1 of the frame; c1 color =#FFFF00; p2 [x,y] 0..1 of the frame; c2 color =#00FF00; p3 [x,y] 0..1 of the frame; c3 color =#FF00FF; p4 [x,y] 0..1 of the frame; c4 color =#0000FF; blend 1..1000 =100; opacity 0..100 =100
+four_color_gradient: c1 color =#FFFF00; c2 color =#00FF00; c3 color =#FF00FF; c4 color =#0000FF; opacity 0..100 =100
 gradient: start [x,y] 0..1 of the frame; start_color color =#000000; end [x,y] 0..1 of the frame; end_color color =#FFFFFF; shape Linear|Radial|Reflected|Diamond =Linear; scatter 0..100 =0; midpoint 0..100 =50; blend 0..100 =0
 lens_flare: center [x,y] 0..1 of the frame; brightness 0..300 =100; blend 0..100 =0; lens_type 50-300mm Zoom|35mm Prime|105mm Prime|Anamorphic =50-300mm Zoom; color color =#FFE5BF; size 10..400 =100; ghosts 0..8 =3
-lighting_effects: l1_type None|Directional|Omni|Spotlight =Spotlight; l1_color color =#FFFFFF; l1_center [x,y] 0..1 of the frame; l1_major 0..100 =20; l1_minor 0..100 =20; l1_angle =0; l1_intensity -100..100 =20; l1_focus 0..100 =50; l2_type None|Directional|Omni|Spotlight =None; l2_color color =#FFFFFF; l2_center [x,y] 0..1 of the frame; l2_major 0..100 =20; l2_minor 0..100 =20; l2_angle =0; l2_intensity -100..100 =20; l2_focus 0..100 =50; l3_type None|Directional|Omni|Spotlight =None; l3_color color =#FFFFFF; l3_center [x,y] 0..1 of the frame; l3_major 0..100 =20; l3_minor 0..100 =20; l3_angle =0; l3_intensity -100..100 =20; l3_focus 0..100 =50; l4_type None|Directional|Omni|Spotlight =None; l4_color color =#FFFFFF; l4_center [x,y] 0..1 of the frame; l4_major 0..100 =20; l4_minor 0..100 =20; l4_angle =0; l4_intensity -100..100 =20; l4_focus 0..100 =50; l5_type None|Directional|Omni|Spotlight =None; l5_color color =#FFFFFF; l5_center [x,y] 0..1 of the frame; l5_major 0..100 =20; l5_minor 0..100 =20; l5_angle =0; l5_intensity -100..100 =20; l5_focus 0..100 =50; ambient_color color =#FFFFFF; ambient -100..100 =20; gloss -100..100 =0; material -100..100 =0; exposure -100..100 =0; bump_height -100..100 =0; white_high bool =true
-rounded_crop: left 0..100 =0; top 0..100 =0; right 0..100 =0; bottom 0..100 =0; radius 0..2000 =40; feather 0..500 =0; border 0..500 =0; border_color color =#FFFFFF
+lighting_effects: l1_type None|Directional|Omni|Spotlight =Spotlight; l1_color color =#FFFFFF; l1_center [x,y] 0..1 of the frame; l1_major 0..100 =20; l1_minor 0..100 =20; l1_intensity -100..100 =20; l1_focus 0..100 =50; l2_type None|Directional|Omni|Spotlight =None; l2_color color =#FFFFFF; l2_center [x,y] 0..1 of the frame; l2_major 0..100 =20; l2_minor 0..100 =20; l2_intensity -100..100 =20; l2_focus 0..100 =50; l3_type None|Directional|Omni|Spotlight =None; l3_color color =#FFFFFF; l3_center [x,y] 0..1 of the frame; l3_major 0..100 =20; l3_minor 0..100 =20; l3_intensity -100..100 =20; l3_focus 0..100 =50; l4_type None|Directional|Omni|Spotlight =None; l4_color color =#FFFFFF; l4_center [x,y] 0..1 of the frame; l4_major 0..100 =20; l4_minor 0..100 =20; l4_intensity -100..100 =20; l4_focus 0..100 =50; l5_type None|Directional|Omni|Spotlight =None; l5_color color =#FFFFFF; l5_center [x,y] 0..1 of the frame; l5_major 0..100 =20; l5_minor 0..100 =20; l5_intensity -100..100 =20; l5_focus 0..100 =50; ambient_color color =#FFFFFF; ambient -100..100 =20; gloss -100..100 =0; exposure -100..100 =0; bump_height -100..100 =0
+rounded_crop: left 0..100 =0; top 0..100 =0; right 0..100 =0; bottom 0..100 =0; radius 0..2000 =40; feather 0..500 =0; border 0..500 =0
 basic_3d: swivel =0; tilt =0; distance -10000..10000 =0
-transform: anchor [x,y] 0..1 of the frame; position [x,y] 0..1 of the frame; uniform_scale bool =true; scale_height 0..10000 =100; scale_width 0..10000 =100; skew -70..70 =0; skew_axis =0; rotation =0; opacity 0..100 =100; shutter_override bool =false; shutter_angle 0..360 =180
+transform: anchor [x,y] 0..1 of the frame; position [x,y] 0..1 of the frame; scale_height 0..10000 =100; scale_width 0..10000 =100; skew -70..70 =0; rotation =0; opacity 0..100 =100
 luma_key: threshold 0..100 =0; cutoff 0..100 =0; invert bool =false
 simple_text: position [x,y] 0..1 of the frame; size 1..1000 =64; font Inter|JetBrains Mono =Inter; alignment Left|Center|Right =Center; color color =#FFFFFF; bg_opacity 0..100 =0
 reduce_interlace_flicker: softness 0..10 =0
-alpha_adjust: opacity 0..100 =100; ignore bool =false; invert bool =false; mask_only bool =false
-grow: from 1..1000 =100; to 1..1000 =120; center [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Linear
-shrink: from 1..1000 =120; to 1..1000 =100; center [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Linear
-move: from [x,y] 0..1 of the frame; to [x,y] 0..1 of the frame; easing Linear|Ease In|Ease Out|Ease In and Out =Ease In and Out; motion_blur 0..100 =0
-spacer: left 0..4000 =40; top 0..4000 =40; right 0..4000 =40; bottom 0..4000 =40; uniform bool =true; radius 0..2000 =0; fill bool =false; color color =#000000
+alpha_adjust: opacity 0..100 =100; invert bool =false; mask_only bool =false
+grow: from 1..1000 =100; center [x,y] 0..1 of the frame
+shrink: from 1..1000 =120; center [x,y] 0..1 of the frame
+move: from [x,y] 0..1 of the frame
+spacer: left 0..4000 =40; top 0..4000 =40; right 0..4000 =40; bottom 0..4000 =40; radius 0..2000 =0; color color =#000000
 cineon_converter: conversion Log to Linear|Linear to Log|Log to Log =Log to Linear; black10 0..1023 =95; black_internal 0..255 =0; white10 0..1023 =685; white_internal 0..255 =255; gamma 0.1..5 =1.7; rolloff 0..255 =20
 clone: columns 1..16 =2; rows 1..16 =1; gap 0..1000 =0; mirror bool =false
 stroke: color color =#FFFFFF; width 0..500 =4; position Outside|Center|Inside =Outside; opacity 0..100 =100; only bool =false
-ultra_key: key_color color =#00CC33; output Composite|Alpha Channel|Color Channel =Composite; setting Default|Relaxed|Aggressive|Custom =Default; transparency 0..100 =45; highlight 0..100 =10; shadow 0..100 =50; tolerance 0..100 =50; pedestal 0..100 =10; choke 0..100 =0; soften 0..100 =0; spill 0..100 =50; contrast 0..100 =0; mid_point 0..100 =50; desaturate 0..100 =25; range 0..100 =50; spill_luma 0..100 =50; cc_saturation 0..200 =100; cc_hue =0; cc_luminance 0..200 =100
-color_key: color color =#0000FF; tolerance 0..255 =0; thin -5..5 =0; feather 0..50 =0
+ultra_key: key_color color =#00CC33; output Composite|Alpha Channel|Color Channel =Composite; setting Default|Relaxed|Aggressive|Custom =Default; transparency 0..100 =45; highlight 0..100 =10; tolerance 0..100 =50; range 0..100 =50; cc_saturation 0..200 =100; cc_hue =0; cc_luminance 0..200 =100
+color_key: color color =#0000FF; tolerance 0..255 =0; feather 0..50 =0
 offset: shift [x,y] 0..1 of the frame; blend 0..100 =0
-track_matte: matte None|Video 1|Video 2|Video 3|Video 4|Video 5|Video 6|Video 7|Video 8 =None; composite Matte Alpha|Matte Luma =Matte Alpha; reverse bool =false
 corner_pin: upper_left [x,y] 0..1 of the frame; upper_right [x,y] 0..1 of the frame; lower_left [x,y] 0..1 of the frame; lower_right [x,y] 0..1 of the frame
-drop_shadow: color color =#000000; opacity 0..100 =50; direction =135; distance 0..4000 =5; softness 0..1000 =0; only bool =false
-long_shadow: angle =135; length 0..4000 =100; color color =#000000; opacity 0..100 =50; fade bool =true; only bool =false
-video_limiter: clip_level 100 IRE|101 IRE|102 IRE|103 IRE|104 IRE|105 IRE|106 IRE|107 IRE|108 IRE|109 IRE =100 IRE; compression None|3%|5%|10%|20% =3%; axis Luma|Chroma|Luma and Chroma|Smart Limit =Smart Limit; gamut_warning bool =false; warning_color color =#FF0000
+drop_shadow: color color =#000000; opacity 0..100 =50; direction =135; distance 0..4000 =5; softness 0..1000 =0
+long_shadow: length 0..4000 =100; color color =#000000
+video_limiter: clip_level 100 IRE|101 IRE|102 IRE|103 IRE|104 IRE|105 IRE|106 IRE|107 IRE|108 IRE|109 IRE =100 IRE; compression None|3%|5%|10%|20% =3%; axis Luma|Chroma|Luma and Chroma|Smart Limit =Smart Limit; warning_color color =#FF0000
 

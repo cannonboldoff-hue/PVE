@@ -29,6 +29,7 @@ def test_drew_options_lists_the_items_a_render_showed_in_the_settings_own_order(
 
 def test_a_dropdown_where_no_item_drew_has_an_empty_list_and_a_plain_setting_has_none():
     rows = [row(), spec_row(), item("b", False), item("c", None, assumed=True), spec_row("size", {"id": "size", "type": "float"}),
+            row(field="effect_param", id="ec.x.mode", via="sweep", renders=True),  # the setting itself drew, so it is on the menu
             row(field="effect_param", id="ec.x.size", via="sweep", renders=True)]
     got = {v["id"]: v for v in derive(rows)}
     assert got["ec.x.mode"]["drew_options"] == [] and "drew_options" not in got["ec.x.size"]

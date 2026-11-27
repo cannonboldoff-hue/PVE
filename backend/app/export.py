@@ -5,6 +5,8 @@ digital glitch, echo) change the shot under them, so they are drawn here, at exp
     2. EffectCraft applies the filter to that clip (ec.filter_clip)
     3. the project is rebuilt with the filtered clip over the slots and under every FilmCraft effect, then exported
 
+A transition filter (ec.PROGRESS) also gets the frame that follows its window, so it wipes to what plays next.
+
 A filter that cannot be made stays a report row and the export goes on. The video has no audio: the reference reel's own
 audio is added where the product exports (T4), never analysed."""
 import json
@@ -13,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 from app import convert, ec, ir
+from app.clients import ff
 
 ROOT = Path(__file__).resolve().parents[2]
 TIMEOUT = 600  # seconds per FilmCraft export: a full-size reel renders at about 6 frames per second
@@ -63,6 +66,18 @@ def filter_jobs(t: ir.Template) -> list[tuple[ir.Effect, tuple[int, int]]]:
     return jobs
 
 
+def next_picture(slots: dict, frame: int, work: Path) -> Path | None:
+    """Frame `frame` of the slots-only project as a PNG; None when it could not be made."""
+    shot, still = work / f"next_{frame}.mp4", work / f"next_{frame}.png"
+    if not run_export(slots, shot, start=frame, end=frame + 1):
+        return None
+    try:
+        ff.run(["-i", shot, "-frames:v", "1", still])  # decoding one frame, not rendering output
+    except RuntimeError:
+        return None
+    return still
+
+
 def export(t: ir.Template, out: Path, *, fill: Path | list[Path] | None = None, effectcraft: Path, work: Path) -> list[dict]:
     """Draw `t` to `out` and return the loss report. fill is the moving clip under every slot (as in convert.to_project);
     effectcraft is the folder for EffectCraft's clips; work holds the slots-only renders. Raises when the final export fails."""
@@ -73,9 +88,13 @@ def export(t: ir.Template, out: Path, *, fill: Path | list[Path] | None = None, 
     clips: dict[str, Path] = {}
     if (jobs or cuts) and ec.available():
         slots = convert.to_project(t, slots_only=True, fill=fill)[0]
+        last = max((s.end for s in t.slots), default=0)
         for e, (a, b) in jobs:
             shot = work / f"shot_{e.id}_{a}_{b}.mp4"
-            clip = ec.filter_clip(e.type.value, shot, b - a, w, h, effectcraft, e.params, e.masks) if run_export(slots, shot, start=a, end=b) else None
+            wipes = e.type.value in ec.PROGRESS and b < last  # at the end of the reel there is nothing to reveal: black
+            under = next_picture(slots, b, work) if wipes else None
+            made = run_export(slots, shot, start=a, end=b) and (under is not None or not wipes)
+            clip = ec.filter_clip(e.type.value, shot, b - a, w, h, effectcraft, e.params, e.masks, under) if made else None
             if clip:
                 clips[e.id] = clip
         for s in cuts:  # the subject of the user's shot, cut out by Roto Brush from the slot's own frames

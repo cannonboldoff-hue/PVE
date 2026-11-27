@@ -1,0 +1,7007 @@
+{
+ "alpha_adjust.invert": {
+  "peak": 125.65
+ },
+ "alpha_adjust.mask_only": {
+  "peak": 129.72
+ },
+ "alpha_adjust.opacity": {
+  "peak": 58.87
+ },
+ "asc_cdl.b_offset": {
+  "peak": 22.4
+ },
+ "asc_cdl.b_power": {
+  "peak": 2.1
+ },
+ "asc_cdl.b_slope": {
+  "peak": 2.58
+ },
+ "asc_cdl.g_offset": {
+  "peak": 23.29
+ },
+ "asc_cdl.g_power": {
+  "peak": 2.88
+ },
+ "asc_cdl.g_slope": {
+  "peak": 4.17
+ },
+ "asc_cdl.r_offset": {
+  "peak": 22.7
+ },
+ "asc_cdl.r_power": {
+  "peak": 3.13
+ },
+ "asc_cdl.r_slope": {
+  "peak": 4.23
+ },
+ "asc_cdl.saturation": {
+  "peak": 4.12
+ },
+ "basic_3d.distance": {
+  "peak": 125.6
+ },
+ "basic_3d.swivel": {
+  "peak": 68.69
+ },
+ "basic_3d.tilt": {
+  "peak": 58.76
+ },
+ "bokeh_blur.amount": {
+  "peak": 84.32
+ },
+ "bokeh_blur.highlight": {
+  "peak": 1.23
+ },
+ "bokeh_blur.rotation": {
+  "peak": 0.7
+ },
+ "bokeh_blur.shape": {
+  "peak": 2.07
+ },
+ "bokeh_blur.threshold": {
+  "peak": 7.87
+ },
+ "brightness_contrast.brightness": {
+  "peak": 55.02
+ },
+ "brightness_contrast.contrast": {
+  "peak": 37.77
+ },
+ "brush_strokes.angle": {
+  "peak": 7.17
+ },
+ "brush_strokes.blend": {
+  "peak": 2.14
+ },
+ "brush_strokes.density": {
+  "peak": 5.01
+ },
+ "brush_strokes.length": {
+  "peak": 21.76
+ },
+ "brush_strokes.randomness": {
+  "peak": 2.46
+ },
+ "brush_strokes.size": {
+  "peak": 1.58
+ },
+ "brush_strokes.surface": {
+  "peak": 7.33
+ },
+ "camera_shake.amount": {
+  "peak": 146.57
+ },
+ "camera_shake.complexity": {
+  "peak": 14.24
+ },
+ "camera_shake.frequency": {
+  "peak": 57.8
+ },
+ "camera_shake.motion_blur": {
+  "peak": 1.95
+ },
+ "camera_shake.rotation": {
+  "peak": 56.4
+ },
+ "camera_shake.seed": {
+  "peak": 38.07
+ },
+ "camera_shake.zoom": {
+  "peak": 29.42
+ },
+ "channel_blur.blue": {
+  "peak": 27.62
+ },
+ "channel_blur.dimensions": {
+  "peak": 11.83
+ },
+ "channel_blur.green": {
+  "peak": 18.34
+ },
+ "channel_blur.red": {
+  "peak": 18.51
+ },
+ "channel_blur.repeat_edge": {
+  "peak": 15.71
+ },
+ "channel_mix.bb": {
+  "peak": 42.07
+ },
+ "channel_mix.bc": {
+  "peak": 42.07
+ },
+ "channel_mix.bg": {
+  "peak": 16.22
+ },
+ "channel_mix.br": {
+  "peak": 14.89
+ },
+ "channel_mix.gb": {
+  "peak": 17.1
+ },
+ "channel_mix.gc": {
+  "peak": 43.08
+ },
+ "channel_mix.gg": {
+  "peak": 43.08
+ },
+ "channel_mix.gr": {
+  "peak": 17.17
+ },
+ "channel_mix.monochrome": {
+  "peak": 109.43
+ },
+ "channel_mix.rb": {
+  "peak": 15.11
+ },
+ "channel_mix.rc": {
+  "peak": 42.44
+ },
+ "channel_mix.rg": {
+  "peak": 16.41
+ },
+ "channel_mix.rr": {
+  "peak": 42.44
+ },
+ "cineon_converter.black10": {
+  "peak": 0.62
+ },
+ "cineon_converter.black_internal": {
+  "peak": 32.1
+ },
+ "cineon_converter.conversion": {
+  "peak": 53.45
+ },
+ "cineon_converter.gamma": {
+  "peak": 0.95
+ },
+ "cineon_converter.rolloff": {
+  "peak": 3.06
+ },
+ "cineon_converter.white10": {
+  "peak": 7.91
+ },
+ "cineon_converter.white_internal": {
+  "peak": 6.5
+ },
+ "clone.columns": {
+  "peak": 62.31
+ },
+ "clone.gap": {
+  "peak": 62.89
+ },
+ "clone.mirror": {
+  "peak": 58.08
+ },
+ "clone.rows": {
+  "peak": 84.12
+ },
+ "color_emboss.blend": {
+  "peak": 1.68
+ },
+ "color_emboss.contrast": {
+  "peak": 1.18
+ },
+ "color_emboss.direction": {
+  "peak": 5.98
+ },
+ "color_emboss.relief": {
+  "peak": 7.53
+ },
+ "color_key.color": {
+  "peak": 13.1
+ },
+ "color_key.feather": {
+  "peak": 1.01
+ },
+ "color_key.tolerance": {
+  "peak": 2.3
+ },
+ "color_pass.color": {
+  "peak": 19.49
+ },
+ "color_pass.reverse": {
+  "peak": 108.7
+ },
+ "color_pass.similarity": {
+  "peak": 49.42
+ },
+ "color_replace.replace": {
+  "peak": 26.69
+ },
+ "color_replace.similarity": {
+  "peak": 0.62
+ },
+ "color_replace.target": {
+  "peak": 26.16
+ },
+ "compound_blur.invert": {
+  "peak": 19.05
+ },
+ "compound_blur.max": {
+  "peak": 59.24
+ },
+ "corner_pin.lower_left": {
+  "peak": 61.58
+ },
+ "corner_pin.lower_right": {
+  "peak": 125.6
+ },
+ "corner_pin.upper_left": {
+  "peak": 0.0
+ },
+ "corner_pin.upper_right": {
+  "peak": 110.97
+ },
+ "directional_blur.direction": {
+  "peak": 26.12
+ },
+ "directional_blur.length": {
+  "peak": 19.03
+ },
+ "drop_shadow.color": {
+  "peak": 0.0
+ },
+ "drop_shadow.direction": {
+  "peak": 0.0
+ },
+ "drop_shadow.distance": {
+  "peak": 0.0
+ },
+ "drop_shadow.opacity": {
+  "peak": 0.0
+ },
+ "drop_shadow.softness": {
+  "peak": 0.0
+ },
+ "ec.blur.bilateral.colorize": {
+  "peak": 104.6
+ },
+ "ec.blur.bilateral.radius": {
+  "peak": 104.45
+ },
+ "ec.blur.bilateral.threshold": {
+  "peak": 1.51
+ },
+ "ec.blur.cameralens.blurMap/blurFocalDistance": {
+  "peak": 1.85
+ },
+ "ec.blur.cameralens.blurMap/channel": {
+  "peak": 9.41
+ },
+ "ec.blur.cameralens.blurMap/invertBlurMap": {
+  "peak": 10.43
+ },
+ "ec.blur.cameralens.blurMap/placement": {
+  "peak": 0.0
+ },
+ "ec.blur.cameralens.blurRadius": {
+  "peak": 24.08
+ },
+ "ec.blur.cameralens.highlight/highlightSaturation": {
+  "peak": 0.0
+ },
+ "ec.blur.cameralens.highlight/specularBrightness": {
+  "peak": 0.0
+ },
+ "ec.blur.cameralens.highlight/specularThreshold": {
+  "peak": 0.0
+ },
+ "ec.blur.cameralens.irisProperties/diffractionFringe": {
+  "peak": 0.67
+ },
+ "ec.blur.cameralens.irisProperties/irisAspectRatio": {
+  "peak": 20.37
+ },
+ "ec.blur.cameralens.irisProperties/irisRotation": {
+  "peak": 0.44
+ },
+ "ec.blur.cameralens.irisProperties/irisRoundness": {
+  "peak": 0.84
+ },
+ "ec.blur.cameralens.irisProperties/irisShape": {
+  "peak": 2.43
+ },
+ "ec.blur.cameralens.repeatEdge": {
+  "peak": 1.83
+ },
+ "ec.blur.cameralens.useLinear": {
+  "peak": 4.8
+ },
+ "ec.blur.camerashakedeblur.blurDuration": {
+  "peak": 9.69
+ },
+ "ec.blur.camerashakedeblur.deblurMethod": {
+  "peak": 2.87
+ },
+ "ec.blur.camerashakedeblur.patchSize": {
+  "peak": 5.44
+ },
+ "ec.blur.camerashakedeblur.searchRange": {
+  "peak": 3.79
+ },
+ "ec.blur.camerashakedeblur.shakeSensitivity": {
+  "peak": 2.14
+ },
+ "ec.blur.camerashakedeblur.showBlurryFrames": {
+  "peak": 11.68
+ },
+ "ec.blur.camerashakedeblur.strength": {
+  "peak": 3.76
+ },
+ "ec.blur.camerashakedeblur.threshold": {
+  "peak": 1.91
+ },
+ "ec.blur.cccross.radiusX": {
+  "peak": 28.53
+ },
+ "ec.blur.cccross.radiusY": {
+  "peak": 6.93
+ },
+ "ec.blur.cccross.transferMode": {
+  "peak": 24.63
+ },
+ "ec.blur.ccradial.amount": {
+  "peak": 12.86
+ },
+ "ec.blur.ccradial.center": {
+  "peak": 5.97
+ },
+ "ec.blur.ccradial.quality": {
+  "peak": 0.53
+ },
+ "ec.blur.ccradial.type": {
+  "peak": 3.01
+ },
+ "ec.blur.ccradialfast.amount": {
+  "peak": 26.78
+ },
+ "ec.blur.ccradialfast.center": {
+  "peak": 34.2
+ },
+ "ec.blur.ccradialfast.zoom": {
+  "peak": 37.01
+ },
+ "ec.blur.ccvector.amount": {
+  "peak": 6.3
+ },
+ "ec.blur.ccvector.angleOffset": {
+  "peak": 5.85
+ },
+ "ec.blur.ccvector.mapSoftness": {
+  "peak": 2.55
+ },
+ "ec.blur.ccvector.type": {
+  "peak": 3.45
+ },
+ "ec.blur.channel.alphaBlurriness": {
+  "peak": 14.32
+ },
+ "ec.blur.channel.blueBlurriness": {
+  "peak": 8.68
+ },
+ "ec.blur.channel.dimensions": {
+  "peak": 2.71
+ },
+ "ec.blur.channel.greenBlurriness": {
+  "peak": 22.01
+ },
+ "ec.blur.channel.redBlurriness": {
+  "peak": 29.64
+ },
+ "ec.blur.compound.invertBlur": {
+  "peak": 19.65
+ },
+ "ec.blur.compound.maximumBlur": {
+  "peak": 36.8
+ },
+ "ec.blur.compound.stretchMapToFit": {
+  "peak": 0.0
+ },
+ "ec.blur.directional.direction": {
+  "peak": 30.58
+ },
+ "ec.blur.directional.length": {
+  "peak": 13.47
+ },
+ "ec.blur.fastbox.dimensions": {
+  "peak": 13.16
+ },
+ "ec.blur.fastbox.iterations": {
+  "peak": 30.3
+ },
+ "ec.blur.fastbox.radius": {
+  "peak": 91.15
+ },
+ "ec.blur.fastbox.repeatEdge": {
+  "peak": 28.7
+ },
+ "ec.blur.gaussian.blurriness": {
+  "peak": 65.64
+ },
+ "ec.blur.gaussian.dimensions": {
+  "peak": 10.58
+ },
+ "ec.blur.gaussian.repeatEdge": {
+  "peak": 14.66
+ },
+ "ec.blur.radial.amount": {
+  "peak": 40.98
+ },
+ "ec.blur.radial.center": {
+  "peak": 14.8
+ },
+ "ec.blur.radial.type": {
+  "peak": 15.32
+ },
+ "ec.blur.sharpen.amount": {
+  "peak": 1.46
+ },
+ "ec.blur.smart.mode": {
+  "peak": 126.67
+ },
+ "ec.blur.smart.radius": {
+  "peak": 6.39
+ },
+ "ec.blur.smart.threshold": {
+  "peak": 3.31
+ },
+ "ec.blur.unsharp.amount": {
+  "peak": 3.24
+ },
+ "ec.blur.unsharp.radius": {
+  "peak": 3.36
+ },
+ "ec.blur.unsharp.threshold": {
+  "peak": 3.01
+ },
+ "ec.channel.arithmetic.blueValue": {
+  "peak": 9.4
+ },
+ "ec.channel.arithmetic.greenValue": {
+  "peak": 9.37
+ },
+ "ec.channel.arithmetic.operator": {
+  "peak": 127.25
+ },
+ "ec.channel.arithmetic.redValue": {
+  "peak": 9.86
+ },
+ "ec.channel.calculations.blendingMode": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.inputChannel": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.invertInput": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.invertSecondLayer": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.preserveTransparency": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.secondLayerChannel": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.secondLayerOpacity": {
+  "peak": 0.0
+ },
+ "ec.channel.calculations.stretchSecondLayerToFit": {
+  "peak": 0.0
+ },
+ "ec.channel.cccomposite.compositeOriginal": {
+  "peak": 0.0
+ },
+ "ec.channel.cccomposite.opacity": {
+  "peak": 0.0
+ },
+ "ec.channel.combiner.from": {
+  "peak": 62.92
+ },
+ "ec.channel.combiner.invert": {
+  "peak": 11.2
+ },
+ "ec.channel.combiner.solidAlpha": {
+  "peak": 0.0
+ },
+ "ec.channel.combiner.to": {
+  "peak": 84.81
+ },
+ "ec.channel.combiner.useSecondLayer": {
+  "peak": 0.0
+ },
+ "ec.channel.compoundarithmetic.blendWithOriginal": {
+  "peak": 4.31
+ },
+ "ec.channel.compoundarithmetic.operateOnChannels": {
+  "peak": 0.0
+ },
+ "ec.channel.compoundarithmetic.operator": {
+  "peak": 0.0
+ },
+ "ec.channel.compoundarithmetic.overflowBehavior": {
+  "peak": 11.62
+ },
+ "ec.channel.invert.blend": {
+  "peak": 119.91
+ },
+ "ec.channel.invert.channel": {
+  "peak": 162.29
+ },
+ "ec.channel.minimax.channel": {
+  "peak": 117.33
+ },
+ "ec.channel.minimax.direction": {
+  "peak": 11.67
+ },
+ "ec.channel.minimax.dontShrinkEdges": {
+  "peak": 9.96
+ },
+ "ec.channel.minimax.operation": {
+  "peak": 239.47
+ },
+ "ec.channel.minimax.radius": {
+  "peak": 117.33
+ },
+ "ec.channel.setchannels.setAlphaTo": {
+  "peak": 81.75
+ },
+ "ec.channel.setchannels.setBlueTo": {
+  "peak": 55.24
+ },
+ "ec.channel.setchannels.setGreenTo": {
+  "peak": 53.94
+ },
+ "ec.channel.setchannels.setRedTo": {
+  "peak": 0.0
+ },
+ "ec.channel.setmatte.compositeMatteWithOriginal": {
+  "peak": 0.0
+ },
+ "ec.channel.setmatte.invertMatte": {
+  "peak": 116.31
+ },
+ "ec.channel.setmatte.premultiplyMatteLayer": {
+  "peak": 0.0
+ },
+ "ec.channel.setmatte.stretchMatteToFit": {
+  "peak": 0.0
+ },
+ "ec.channel.setmatte.takeMatteFrom": {
+  "peak": 0.0
+ },
+ "ec.channel.shiftchannels.takeAlphaFrom": {
+  "peak": 0.0
+ },
+ "ec.channel.shiftchannels.takeBlueFrom": {
+  "peak": 28.5
+ },
+ "ec.channel.shiftchannels.takeGreenFrom": {
+  "peak": 27.78
+ },
+ "ec.channel.shiftchannels.takeRedFrom": {
+  "peak": 2.84
+ },
+ "ec.channel.solidcomposite.blendingMode": {
+  "peak": 0.0
+ },
+ "ec.channel.solidcomposite.color": {
+  "peak": 67.79
+ },
+ "ec.channel.solidcomposite.opacity": {
+  "peak": 128.37
+ },
+ "ec.channel.solidcomposite.sourceOpacity": {
+  "peak": 0.0
+ },
+ "ec.color.autocolor.blackClip": {
+  "peak": 0.0
+ },
+ "ec.color.autocolor.blend": {
+  "peak": 0.17
+ },
+ "ec.color.autocolor.sceneDetect": {
+  "peak": 0.0
+ },
+ "ec.color.autocolor.snapNeutralMidtones": {
+  "peak": 0.18
+ },
+ "ec.color.autocolor.temporalSmoothing": {
+  "peak": 0.0
+ },
+ "ec.color.autocolor.whiteClip": {
+  "peak": 0.0
+ },
+ "ec.color.autocontrast.blackClip": {
+  "peak": 0.0
+ },
+ "ec.color.autocontrast.blend": {
+  "peak": 0.0
+ },
+ "ec.color.autocontrast.temporalSmoothing": {
+  "peak": 0.0
+ },
+ "ec.color.autocontrast.whiteClip": {
+  "peak": 0.0
+ },
+ "ec.color.autolevels.blackClip": {
+  "peak": 0.0
+ },
+ "ec.color.autolevels.blend": {
+  "peak": 0.0
+ },
+ "ec.color.autolevels.temporalSmoothing": {
+  "peak": 0.0
+ },
+ "ec.color.autolevels.whiteClip": {
+  "peak": 0.0
+ },
+ "ec.color.blackwhite.blues": {
+  "peak": 24.33
+ },
+ "ec.color.blackwhite.cyans": {
+  "peak": 18.63
+ },
+ "ec.color.blackwhite.greens": {
+  "peak": 24.57
+ },
+ "ec.color.blackwhite.magentas": {
+  "peak": 11.16
+ },
+ "ec.color.blackwhite.reds": {
+  "peak": 25.92
+ },
+ "ec.color.blackwhite.tint": {
+  "peak": 25.12
+ },
+ "ec.color.blackwhite.tintColor": {
+  "peak": 0.0
+ },
+ "ec.color.blackwhite.yellows": {
+  "peak": 20.04
+ },
+ "ec.color.brightnesscontrast.brightness": {
+  "peak": 4.18
+ },
+ "ec.color.brightnesscontrast.contrast": {
+  "peak": 1.43
+ },
+ "ec.color.brightnesscontrast.useLegacy": {
+  "peak": 64.66
+ },
+ "ec.color.broadcast.howToMakeSafe": {
+  "peak": 15.13
+ },
+ "ec.color.broadcast.maxSignal": {
+  "peak": 5.15
+ },
+ "ec.color.cccolorneutralizer.blendWOriginal": {
+  "peak": 3.86
+ },
+ "ec.color.cccolorneutralizer.brights": {
+  "peak": 5.63
+ },
+ "ec.color.cccolorneutralizer.contrast": {
+  "peak": 8.82
+ },
+ "ec.color.cccolorneutralizer.darks": {
+  "peak": 7.33
+ },
+ "ec.color.cccolorneutralizer.highlightsBalance": {
+  "peak": 27.76
+ },
+ "ec.color.cccolorneutralizer.highlightsUnbalance": {
+  "peak": 15.67
+ },
+ "ec.color.cccolorneutralizer.midtonesBalance": {
+  "peak": 22.46
+ },
+ "ec.color.cccolorneutralizer.midtonesUnbalance": {
+  "peak": 19.37
+ },
+ "ec.color.cccolorneutralizer.shadowsBalance": {
+  "peak": 22.02
+ },
+ "ec.color.cccolorneutralizer.shadowsUnbalance": {
+  "peak": 19.94
+ },
+ "ec.color.cccoloroffset.bluePhase": {
+  "peak": 40.12
+ },
+ "ec.color.cccoloroffset.greenPhase": {
+  "peak": 41.26
+ },
+ "ec.color.cccoloroffset.overflow": {
+  "peak": 29.09
+ },
+ "ec.color.cccoloroffset.redPhase": {
+  "peak": 32.72
+ },
+ "ec.color.cckernel.k1": {
+  "peak": 23.61
+ },
+ "ec.color.cckernel.k2": {
+  "peak": 12.36
+ },
+ "ec.color.cckernel.k3": {
+  "peak": 14.41
+ },
+ "ec.color.cckernel.k4": {
+  "peak": 10.95
+ },
+ "ec.color.cckernel.k5": {
+  "peak": 2.0
+ },
+ "ec.color.cckernel.k6": {
+  "peak": 14.53
+ },
+ "ec.color.cckernel.k7": {
+  "peak": 11.68
+ },
+ "ec.color.cckernel.k8": {
+  "peak": 13.15
+ },
+ "ec.color.cckernel.k9": {
+  "peak": 14.81
+ },
+ "ec.color.cckernel.offset": {
+  "peak": 101.73
+ },
+ "ec.color.cckernel.scale": {
+  "peak": 25.39
+ },
+ "ec.color.cctoner.blend": {
+  "peak": 52.66
+ },
+ "ec.color.cctoner.brights": {
+  "peak": 31.36
+ },
+ "ec.color.cctoner.darktones": {
+  "peak": 24.95
+ },
+ "ec.color.cctoner.highlights": {
+  "peak": 40.38
+ },
+ "ec.color.cctoner.midtones": {
+  "peak": 25.7
+ },
+ "ec.color.cctoner.shadows": {
+  "peak": 37.12
+ },
+ "ec.color.cctoner.tones": {
+  "peak": 12.05
+ },
+ "ec.color.changecolor.colorToChange": {
+  "peak": 21.83
+ },
+ "ec.color.changecolor.hueTransform": {
+  "peak": 11.28
+ },
+ "ec.color.changecolor.invertColorCorrectionMask": {
+  "peak": 67.34
+ },
+ "ec.color.changecolor.lightnessTransform": {
+  "peak": 9.38
+ },
+ "ec.color.changecolor.matchColors": {
+  "peak": 11.44
+ },
+ "ec.color.changecolor.matchingSoftness": {
+  "peak": 14.29
+ },
+ "ec.color.changecolor.matchingTolerance": {
+  "peak": 23.35
+ },
+ "ec.color.changecolor.saturationTransform": {
+  "peak": 9.0
+ },
+ "ec.color.changecolor.view": {
+  "peak": 130.15
+ },
+ "ec.color.changetocolor.change": {
+  "peak": 1.57
+ },
+ "ec.color.changetocolor.changeBy": {
+  "peak": 32.28
+ },
+ "ec.color.changetocolor.from": {
+  "peak": 2.11
+ },
+ "ec.color.changetocolor.softness": {
+  "peak": 26.44
+ },
+ "ec.color.changetocolor.to": {
+  "peak": 60.42
+ },
+ "ec.color.changetocolor.toleranceGroup/hue": {
+  "peak": 18.37
+ },
+ "ec.color.changetocolor.toleranceGroup/lightness": {
+  "peak": 0.71
+ },
+ "ec.color.changetocolor.toleranceGroup/saturation": {
+  "peak": 0.06
+ },
+ "ec.color.changetocolor.viewCorrectionMatte": {
+  "peak": 116.96
+ },
+ "ec.color.channelmixer.bb": {
+  "peak": 2.59
+ },
+ "ec.color.channelmixer.bc": {
+  "peak": 22.77
+ },
+ "ec.color.channelmixer.bg": {
+  "peak": 14.41
+ },
+ "ec.color.channelmixer.br": {
+  "peak": 14.85
+ },
+ "ec.color.channelmixer.gb": {
+  "peak": 14.7
+ },
+ "ec.color.channelmixer.gc": {
+  "peak": 23.19
+ },
+ "ec.color.channelmixer.gg": {
+  "peak": 3.64
+ },
+ "ec.color.channelmixer.gr": {
+  "peak": 14.78
+ },
+ "ec.color.channelmixer.monochrome": {
+  "peak": 109.6
+ },
+ "ec.color.channelmixer.rb": {
+  "peak": 13.77
+ },
+ "ec.color.channelmixer.rc": {
+  "peak": 21.03
+ },
+ "ec.color.channelmixer.rg": {
+  "peak": 13.4
+ },
+ "ec.color.channelmixer.rr": {
+  "peak": 41.97
+ },
+ "ec.color.colorama.blend": {
+  "peak": 68.01
+ },
+ "ec.color.colorama.inputPhase/addMode": {
+  "peak": 82.4
+ },
+ "ec.color.colorama.inputPhase/addPhaseFrom": {
+  "peak": 97.27
+ },
+ "ec.color.colorama.inputPhase/mode": {
+  "peak": 97.27
+ },
+ "ec.color.colorama.inputPhase/phaseShift": {
+  "peak": 70.46
+ },
+ "ec.color.colorama.masking/compositeOverLayer": {
+  "peak": 0.0
+ },
+ "ec.color.colorama.masking/maskingMode": {
+  "peak": 83.88
+ },
+ "ec.color.colorama.modify/changeEmptyPixels": {
+  "peak": 0.0
+ },
+ "ec.color.colorama.modify/modify": {
+  "peak": 96.6
+ },
+ "ec.color.colorama.modify/modifyAlpha": {
+  "peak": 0.0
+ },
+ "ec.color.colorama.outputCycle/cycles": {
+  "peak": 156.97
+ },
+ "ec.color.colorama.outputCycle/interpolatePalette": {
+  "peak": 43.28
+ },
+ "ec.color.colorama.outputCycle/usePresetPalette": {
+  "peak": 100.91
+ },
+ "ec.color.colorama.pixelSelection/matchingColor": {
+  "peak": 0.0
+ },
+ "ec.color.colorama.pixelSelection/matchingMode": {
+  "peak": 136.35
+ },
+ "ec.color.colorama.pixelSelection/matchingSoftness": {
+  "peak": 0.0
+ },
+ "ec.color.colorama.pixelSelection/matchingTolerance": {
+  "peak": 0.0
+ },
+ "ec.color.colorbalance.hiBlue": {
+  "peak": 4.6
+ },
+ "ec.color.colorbalance.hiGreen": {
+  "peak": 0.57
+ },
+ "ec.color.colorbalance.hiRed": {
+  "peak": 3.75
+ },
+ "ec.color.colorbalance.midBlue": {
+  "peak": 5.15
+ },
+ "ec.color.colorbalance.midGreen": {
+  "peak": 5.49
+ },
+ "ec.color.colorbalance.midRed": {
+  "peak": 5.34
+ },
+ "ec.color.colorbalance.preserveLuminosity": {
+  "peak": 1.9
+ },
+ "ec.color.colorbalance.shadowBlue": {
+  "peak": 2.85
+ },
+ "ec.color.colorbalance.shadowGreen": {
+  "peak": 6.67
+ },
+ "ec.color.colorbalance.shadowRed": {
+  "peak": 3.72
+ },
+ "ec.color.colorbalancehls.hue": {
+  "peak": 66.04
+ },
+ "ec.color.colorbalancehls.lightness": {
+  "peak": 65.36
+ },
+ "ec.color.colorbalancehls.saturation": {
+  "peak": 1.89
+ },
+ "ec.color.colorlink.blendingMode": {
+  "peak": 68.28
+ },
+ "ec.color.colorlink.clip": {
+  "peak": 18.0
+ },
+ "ec.color.colorlink.opacity": {
+  "peak": 119.03
+ },
+ "ec.color.colorlink.sampleSource": {
+  "peak": 18.67
+ },
+ "ec.color.colorstabilizer.blackPoint": {
+  "peak": 0.0
+ },
+ "ec.color.colorstabilizer.midPoint": {
+  "peak": 7.93
+ },
+ "ec.color.colorstabilizer.referenceFrame": {
+  "peak": 0.0
+ },
+ "ec.color.colorstabilizer.sampleSize": {
+  "peak": 16.14
+ },
+ "ec.color.colorstabilizer.stabilize": {
+  "peak": 7.07
+ },
+ "ec.color.colorstabilizer.whitePoint": {
+  "peak": 7.07
+ },
+ "ec.color.equalize.amount": {
+  "peak": 51.08
+ },
+ "ec.color.equalize.style": {
+  "peak": 56.94
+ },
+ "ec.color.exposure.blue/blueExposure": {
+  "peak": 18.85
+ },
+ "ec.color.exposure.blue/blueGamma": {
+  "peak": 6.85
+ },
+ "ec.color.exposure.blue/blueOffset": {
+  "peak": 43.56
+ },
+ "ec.color.exposure.channels": {
+  "peak": 63.41
+ },
+ "ec.color.exposure.green/greenExposure": {
+  "peak": 15.25
+ },
+ "ec.color.exposure.green/greenGamma": {
+  "peak": 6.81
+ },
+ "ec.color.exposure.green/greenOffset": {
+  "peak": 43.64
+ },
+ "ec.color.exposure.master/exposure": {
+  "peak": 59.08
+ },
+ "ec.color.exposure.master/offset": {
+  "peak": 72.64
+ },
+ "ec.color.exposure.red/redExposure": {
+  "peak": 31.73
+ },
+ "ec.color.exposure.red/redGamma": {
+  "peak": 11.09
+ },
+ "ec.color.exposure.red/redOffset": {
+  "peak": 43.43
+ },
+ "ec.color.gammapedestalgain.blackStretch": {
+  "peak": 1.24
+ },
+ "ec.color.gammapedestalgain.blueGain": {
+  "peak": 3.92
+ },
+ "ec.color.gammapedestalgain.blueGamma": {
+  "peak": 3.49
+ },
+ "ec.color.gammapedestalgain.bluePedestal": {
+  "peak": 43.52
+ },
+ "ec.color.gammapedestalgain.greenGain": {
+  "peak": 6.01
+ },
+ "ec.color.gammapedestalgain.greenGamma": {
+  "peak": 4.1
+ },
+ "ec.color.gammapedestalgain.greenPedestal": {
+  "peak": 43.5
+ },
+ "ec.color.gammapedestalgain.redGain": {
+  "peak": 4.62
+ },
+ "ec.color.gammapedestalgain.redGamma": {
+  "peak": 25.33
+ },
+ "ec.color.gammapedestalgain.redPedestal": {
+  "peak": 48.36
+ },
+ "ec.color.huesaturation.bluesEndFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.bluesHue": {
+  "peak": 11.36
+ },
+ "ec.color.huesaturation.bluesLightness": {
+  "peak": 9.19
+ },
+ "ec.color.huesaturation.bluesRangeEnd": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.bluesRangeStart": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.bluesSaturation": {
+  "peak": 8.99
+ },
+ "ec.color.huesaturation.bluesStartFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.channelControl": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.colorize": {
+  "peak": 105.65
+ },
+ "ec.color.huesaturation.colorizeHue": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.colorizeLightness": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.colorizeSaturation": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.cyansEndFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.cyansHue": {
+  "peak": 11.37
+ },
+ "ec.color.huesaturation.cyansLightness": {
+  "peak": 12.91
+ },
+ "ec.color.huesaturation.cyansRangeEnd": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.cyansRangeStart": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.cyansSaturation": {
+  "peak": 8.96
+ },
+ "ec.color.huesaturation.cyansStartFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.greensEndFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.greensHue": {
+  "peak": 10.76
+ },
+ "ec.color.huesaturation.greensLightness": {
+  "peak": 8.94
+ },
+ "ec.color.huesaturation.greensRangeEnd": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.greensRangeStart": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.greensSaturation": {
+  "peak": 8.17
+ },
+ "ec.color.huesaturation.greensStartFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.hue": {
+  "peak": 66.04
+ },
+ "ec.color.huesaturation.lightness": {
+  "peak": 65.36
+ },
+ "ec.color.huesaturation.magentasEndFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.magentasHue": {
+  "peak": 10.77
+ },
+ "ec.color.huesaturation.magentasLightness": {
+  "peak": 11.85
+ },
+ "ec.color.huesaturation.magentasRangeEnd": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.magentasRangeStart": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.magentasSaturation": {
+  "peak": 8.16
+ },
+ "ec.color.huesaturation.magentasStartFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.redsEndFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.redsHue": {
+  "peak": 11.48
+ },
+ "ec.color.huesaturation.redsLightness": {
+  "peak": 9.48
+ },
+ "ec.color.huesaturation.redsRangeEnd": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.redsRangeStart": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.redsSaturation": {
+  "peak": 9.02
+ },
+ "ec.color.huesaturation.redsStartFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.saturation": {
+  "peak": 0.68
+ },
+ "ec.color.huesaturation.yellowsEndFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.yellowsHue": {
+  "peak": 11.89
+ },
+ "ec.color.huesaturation.yellowsLightness": {
+  "peak": 13.65
+ },
+ "ec.color.huesaturation.yellowsRangeEnd": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.yellowsRangeStart": {
+  "peak": 0.0
+ },
+ "ec.color.huesaturation.yellowsSaturation": {
+  "peak": 9.55
+ },
+ "ec.color.huesaturation.yellowsStartFalloff": {
+  "peak": 0.0
+ },
+ "ec.color.leavecolor.amount": {
+  "peak": 43.35
+ },
+ "ec.color.leavecolor.color": {
+  "peak": 7.73
+ },
+ "ec.color.leavecolor.edgeSoftness": {
+  "peak": 3.12
+ },
+ "ec.color.leavecolor.matchColors": {
+  "peak": 0.4
+ },
+ "ec.color.leavecolor.tolerance": {
+  "peak": 18.35
+ },
+ "ec.color.levels.blueInBlack": {
+  "peak": 42.33
+ },
+ "ec.color.levels.blueOutBlack": {
+  "peak": 84.67
+ },
+ "ec.color.levels.blueOutWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levels.greenInBlack": {
+  "peak": 42.34
+ },
+ "ec.color.levels.greenOutBlack": {
+  "peak": 84.67
+ },
+ "ec.color.levels.greenOutWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levels.inBlack": {
+  "peak": 189.84
+ },
+ "ec.color.levels.outBlack": {
+  "peak": 254.99
+ },
+ "ec.color.levels.outWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levels.redInBlack": {
+  "peak": 42.0
+ },
+ "ec.color.levels.redOutBlack": {
+  "peak": 84.67
+ },
+ "ec.color.levels.redOutWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levelsic.blue/blueInWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levelsic.green/greenInWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levelsic.red/redInWhite": {
+  "peak": 0.0
+ },
+ "ec.color.levelsic.rgb/rgbInBlack": {
+  "peak": 189.84
+ },
+ "ec.color.levelsic.rgb/rgbOutBlack": {
+  "peak": 254.99
+ },
+ "ec.color.lumetri.basicCorrection/inputLut": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.basicCorrection/saturation": {
+  "peak": 10.14
+ },
+ "ec.color.lumetri.basicCorrection/tone/blacks": {
+  "peak": 7.15
+ },
+ "ec.color.lumetri.basicCorrection/tone/contrast": {
+  "peak": 7.59
+ },
+ "ec.color.lumetri.basicCorrection/tone/exposure": {
+  "peak": 50.98
+ },
+ "ec.color.lumetri.basicCorrection/tone/hdrSpecular": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.basicCorrection/tone/hdrWhite": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.basicCorrection/tone/highlights": {
+  "peak": 5.23
+ },
+ "ec.color.lumetri.basicCorrection/tone/shadows": {
+  "peak": 8.18
+ },
+ "ec.color.lumetri.basicCorrection/tone/whites": {
+  "peak": 5.02
+ },
+ "ec.color.lumetri.basicCorrection/whiteBalance/temperature": {
+  "peak": 5.99
+ },
+ "ec.color.lumetri.basicCorrection/whiteBalance/tint": {
+  "peak": 5.76
+ },
+ "ec.color.lumetri.colorWheels/highlightsWheel": {
+  "peak": 8.17
+ },
+ "ec.color.lumetri.colorWheels/midtonesWheel": {
+  "peak": 10.6
+ },
+ "ec.color.lumetri.colorWheels/shadowsWheel": {
+  "peak": 6.7
+ },
+ "ec.color.lumetri.creative/adjustments/creativeSaturation": {
+  "peak": 10.14
+ },
+ "ec.color.lumetri.creative/adjustments/fadedFilm": {
+  "peak": 11.84
+ },
+ "ec.color.lumetri.creative/adjustments/highlightTint": {
+  "peak": 8.17
+ },
+ "ec.color.lumetri.creative/adjustments/shadowTint": {
+  "peak": 6.7
+ },
+ "ec.color.lumetri.creative/adjustments/sharpen": {
+  "peak": 2.0
+ },
+ "ec.color.lumetri.creative/adjustments/tintBalance": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.creative/adjustments/vibrance": {
+  "peak": 0.83
+ },
+ "ec.color.lumetri.creative/look": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.creative/lookIntensity": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.curves/curveBlueHighlights": {
+  "peak": 3.25
+ },
+ "ec.color.lumetri.curves/curveBlueMidtones": {
+  "peak": 0.38
+ },
+ "ec.color.lumetri.curves/curveBlueShadows": {
+  "peak": 0.4
+ },
+ "ec.color.lumetri.curves/curveGreenHighlights": {
+  "peak": 0.51
+ },
+ "ec.color.lumetri.curves/curveGreenMidtones": {
+  "peak": 0.62
+ },
+ "ec.color.lumetri.curves/curveGreenShadows": {
+  "peak": 0.74
+ },
+ "ec.color.lumetri.curves/curveMasterHighlights": {
+  "peak": 4.0
+ },
+ "ec.color.lumetri.curves/curveMasterMidtones": {
+  "peak": 1.29
+ },
+ "ec.color.lumetri.curves/curveMasterShadows": {
+  "peak": 1.47
+ },
+ "ec.color.lumetri.curves/curveRedHighlights": {
+  "peak": 0.59
+ },
+ "ec.color.lumetri.curves/curveRedMidtones": {
+  "peak": 0.55
+ },
+ "ec.color.lumetri.curves/curveRedShadows": {
+  "peak": 0.6
+ },
+ "ec.color.lumetri.highDynamicRange": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/correction/contrast": {
+  "peak": 7.59
+ },
+ "ec.color.lumetri.hslSecondary/correction/correctionWheel": {
+  "peak": 24.95
+ },
+ "ec.color.lumetri.hslSecondary/correction/saturation": {
+  "peak": 10.14
+ },
+ "ec.color.lumetri.hslSecondary/correction/sharpen": {
+  "peak": 2.0
+ },
+ "ec.color.lumetri.hslSecondary/correction/temperature": {
+  "peak": 5.62
+ },
+ "ec.color.lumetri.hslSecondary/correction/tint": {
+  "peak": 5.76
+ },
+ "ec.color.lumetri.hslSecondary/key/hueCenter": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/hueEnabled": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/hueRange": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/hueSoftness": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/invertMask": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/lightnessEnabled": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/lightnessHigh": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/lightnessLow": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/lightnessSoftness": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/maskStyle": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/saturationEnabled": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/saturationHigh": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/saturationLow": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/saturationSoftness": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/key/showMask": {
+  "peak": 0.07
+ },
+ "ec.color.lumetri.hslSecondary/refine/blur": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.hslSecondary/refine/denoise": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.vignette/vignetteAmount": {
+  "peak": 51.71
+ },
+ "ec.color.lumetri.vignette/vignetteFeather": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.vignette/vignetteMidpoint": {
+  "peak": 0.0
+ },
+ "ec.color.lumetri.vignette/vignetteRoundness": {
+  "peak": 0.0
+ },
+ "ec.color.ociocdl.direction": {
+  "peak": 6.93
+ },
+ "ec.color.ociocdl.offsetBlue": {
+  "peak": 43.51
+ },
+ "ec.color.ociocdl.offsetGreen": {
+  "peak": 43.53
+ },
+ "ec.color.ociocdl.offsetRed": {
+  "peak": 38.44
+ },
+ "ec.color.ociocdl.powerBlue": {
+  "peak": 3.49
+ },
+ "ec.color.ociocdl.powerGreen": {
+  "peak": 4.08
+ },
+ "ec.color.ociocdl.powerRed": {
+  "peak": 2.03
+ },
+ "ec.color.ociocdl.saturation": {
+  "peak": 5.83
+ },
+ "ec.color.ociocdl.slopeBlue": {
+  "peak": 3.87
+ },
+ "ec.color.ociocdl.slopeGreen": {
+  "peak": 5.77
+ },
+ "ec.color.ociocdl.slopeRed": {
+  "peak": 6.26
+ },
+ "ec.color.ociocolorspace.config": {
+  "peak": 9.91
+ },
+ "ec.color.ociocolorspace.destination": {
+  "peak": 45.7
+ },
+ "ec.color.ociocolorspace.direction": {
+  "peak": 16.91
+ },
+ "ec.color.ociocolorspace.source": {
+  "peak": 7.75
+ },
+ "ec.color.ociodisplay.config": {
+  "peak": 9.91
+ },
+ "ec.color.ociodisplay.direction": {
+  "peak": 16.91
+ },
+ "ec.color.ociodisplay.display": {
+  "peak": 3.05
+ },
+ "ec.color.ociodisplay.source": {
+  "peak": 7.75
+ },
+ "ec.color.ociodisplay.view": {
+  "peak": 32.61
+ },
+ "ec.color.ociolook.destination": {
+  "peak": 15.65
+ },
+ "ec.color.ociolook.direction": {
+  "peak": 26.73
+ },
+ "ec.color.ociolook.look": {
+  "peak": 0.0
+ },
+ "ec.color.ociolook.source": {
+  "peak": 1.98
+ },
+ "ec.color.photofilter.color": {
+  "peak": 0.0
+ },
+ "ec.color.photofilter.density": {
+  "peak": 25.74
+ },
+ "ec.color.photofilter.filter": {
+  "peak": 0.56
+ },
+ "ec.color.photofilter.preserveLuminosity": {
+  "peak": 11.08
+ },
+ "ec.color.psarbitrarymap.applyPhaseMapToAlpha": {
+  "peak": 47.78
+ },
+ "ec.color.psarbitrarymap.phase": {
+  "peak": 78.43
+ },
+ "ec.color.selectivecolor.details/blacks/blacksBlack": {
+  "peak": 0.51
+ },
+ "ec.color.selectivecolor.details/blacks/blacksCyan": {
+  "peak": 0.21
+ },
+ "ec.color.selectivecolor.details/blacks/blacksMagenta": {
+  "peak": 0.36
+ },
+ "ec.color.selectivecolor.details/blacks/blacksYellow": {
+  "peak": 0.1
+ },
+ "ec.color.selectivecolor.details/blues/bluesBlack": {
+  "peak": 0.92
+ },
+ "ec.color.selectivecolor.details/blues/bluesCyan": {
+  "peak": 0.74
+ },
+ "ec.color.selectivecolor.details/blues/bluesMagenta": {
+  "peak": 0.82
+ },
+ "ec.color.selectivecolor.details/blues/bluesYellow": {
+  "peak": 6.83
+ },
+ "ec.color.selectivecolor.details/cyans/cyansBlack": {
+  "peak": 13.88
+ },
+ "ec.color.selectivecolor.details/cyans/cyansCyan": {
+  "peak": 0.48
+ },
+ "ec.color.selectivecolor.details/cyans/cyansMagenta": {
+  "peak": 7.03
+ },
+ "ec.color.selectivecolor.details/cyans/cyansYellow": {
+  "peak": 6.85
+ },
+ "ec.color.selectivecolor.details/greens/greensBlack": {
+  "peak": 7.01
+ },
+ "ec.color.selectivecolor.details/greens/greensCyan": {
+  "peak": 0.52
+ },
+ "ec.color.selectivecolor.details/greens/greensMagenta": {
+  "peak": 6.6
+ },
+ "ec.color.selectivecolor.details/greens/greensYellow": {
+  "peak": 0.36
+ },
+ "ec.color.selectivecolor.details/magentas/magentasBlack": {
+  "peak": 12.8
+ },
+ "ec.color.selectivecolor.details/magentas/magentasCyan": {
+  "peak": 6.38
+ },
+ "ec.color.selectivecolor.details/magentas/magentasMagenta": {
+  "peak": 0.63
+ },
+ "ec.color.selectivecolor.details/magentas/magentasYellow": {
+  "peak": 6.38
+ },
+ "ec.color.selectivecolor.details/neutrals/neutralsBlack": {
+  "peak": 3.26
+ },
+ "ec.color.selectivecolor.details/neutrals/neutralsCyan": {
+  "peak": 1.3
+ },
+ "ec.color.selectivecolor.details/neutrals/neutralsMagenta": {
+  "peak": 1.57
+ },
+ "ec.color.selectivecolor.details/neutrals/neutralsYellow": {
+  "peak": 0.99
+ },
+ "ec.color.selectivecolor.details/reds/redsBlack": {
+  "peak": 0.47
+ },
+ "ec.color.selectivecolor.details/reds/redsCyan": {
+  "peak": 0.65
+ },
+ "ec.color.selectivecolor.details/reds/redsMagenta": {
+  "peak": 0.37
+ },
+ "ec.color.selectivecolor.details/reds/redsYellow": {
+  "peak": 0.2
+ },
+ "ec.color.selectivecolor.details/whites/whitesBlack": {
+  "peak": 0.11
+ },
+ "ec.color.selectivecolor.details/whites/whitesCyan": {
+  "peak": 0.11
+ },
+ "ec.color.selectivecolor.details/whites/whitesMagenta": {
+  "peak": 0.13
+ },
+ "ec.color.selectivecolor.details/whites/whitesYellow": {
+  "peak": 0.06
+ },
+ "ec.color.selectivecolor.details/yellows/yellowsBlack": {
+  "peak": 0.73
+ },
+ "ec.color.selectivecolor.details/yellows/yellowsCyan": {
+  "peak": 0.64
+ },
+ "ec.color.selectivecolor.details/yellows/yellowsMagenta": {
+  "peak": 0.25
+ },
+ "ec.color.selectivecolor.details/yellows/yellowsYellow": {
+  "peak": 0.35
+ },
+ "ec.color.selectivecolor.method": {
+  "peak": 13.38
+ },
+ "ec.color.shadowhighlight.autoAmounts": {
+  "peak": 6.05
+ },
+ "ec.color.shadowhighlight.blend": {
+  "peak": 2.85
+ },
+ "ec.color.shadowhighlight.highlightAmount": {
+  "peak": 0.0
+ },
+ "ec.color.shadowhighlight.moreOptions/blackClip": {
+  "peak": 0.93
+ },
+ "ec.color.shadowhighlight.moreOptions/colorCorrection": {
+  "peak": 2.98
+ },
+ "ec.color.shadowhighlight.moreOptions/highlightRadius": {
+  "peak": 0.0
+ },
+ "ec.color.shadowhighlight.moreOptions/highlightTonalWidth": {
+  "peak": 0.0
+ },
+ "ec.color.shadowhighlight.moreOptions/midtoneContrast": {
+  "peak": 21.95
+ },
+ "ec.color.shadowhighlight.moreOptions/shadowRadius": {
+  "peak": 7.06
+ },
+ "ec.color.shadowhighlight.moreOptions/shadowTonalWidth": {
+  "peak": 5.83
+ },
+ "ec.color.shadowhighlight.moreOptions/whiteClip": {
+  "peak": 0.55
+ },
+ "ec.color.shadowhighlight.sceneDetect": {
+  "peak": 0.0
+ },
+ "ec.color.shadowhighlight.shadowAmount": {
+  "peak": 0.0
+ },
+ "ec.color.shadowhighlight.temporalSmoothing": {
+  "peak": 0.19
+ },
+ "ec.color.tint.amount": {
+  "peak": 94.26
+ },
+ "ec.color.tint.black": {
+  "peak": 59.91
+ },
+ "ec.color.tint.white": {
+  "peak": 67.77
+ },
+ "ec.color.tritone.blend": {
+  "peak": 52.61
+ },
+ "ec.color.tritone.highlights": {
+  "peak": 30.15
+ },
+ "ec.color.tritone.midtones": {
+  "peak": 37.07
+ },
+ "ec.color.tritone.shadows": {
+  "peak": 27.85
+ },
+ "ec.color.vibrance.saturation": {
+  "peak": 1.27
+ },
+ "ec.color.vibrance.vibrance": {
+  "peak": 0.58
+ },
+ "ec.color.videolimiter.clipLevel": {
+  "peak": 14.78
+ },
+ "ec.color.videolimiter.clipMethod": {
+  "peak": 22.88
+ },
+ "ec.color.videolimiter.compressionBeforeClipping": {
+  "peak": 1.93
+ },
+ "ec.color.videolimiter.gamutWarning": {
+  "peak": 120.43
+ },
+ "ec.color.videolimiter.gamutWarningColor": {
+  "peak": 0.0
+ },
+ "ec.distort.bulge.center": {
+  "peak": 19.99
+ },
+ "ec.distort.bulge.height": {
+  "peak": 30.15
+ },
+ "ec.distort.bulge.hradius": {
+  "peak": 4.4
+ },
+ "ec.distort.bulge.pinAllEdges": {
+  "peak": 1.59
+ },
+ "ec.distort.bulge.taperRadius": {
+  "peak": 5.09
+ },
+ "ec.distort.bulge.vradius": {
+  "peak": 32.23
+ },
+ "ec.distort.ccbender.amount": {
+  "peak": 78.13
+ },
+ "ec.distort.ccbender.base": {
+  "peak": 33.64
+ },
+ "ec.distort.ccbender.style": {
+  "peak": 58.71
+ },
+ "ec.distort.ccbender.top": {
+  "peak": 79.53
+ },
+ "ec.distort.ccbendit.bend": {
+  "peak": 80.85
+ },
+ "ec.distort.ccbendit.end": {
+  "peak": 11.43
+ },
+ "ec.distort.ccbendit.renderPrestart": {
+  "peak": 24.74
+ },
+ "ec.distort.ccbendit.start": {
+  "peak": 95.38
+ },
+ "ec.distort.ccblobbylize.ambient": {
+  "peak": 8.53
+ },
+ "ec.distort.ccblobbylize.cutAway": {
+  "peak": 77.0
+ },
+ "ec.distort.ccblobbylize.diffuse": {
+  "peak": 6.41
+ },
+ "ec.distort.ccblobbylize.lightColor": {
+  "peak": 36.46
+ },
+ "ec.distort.ccblobbylize.lightDirection": {
+  "peak": 4.24
+ },
+ "ec.distort.ccblobbylize.lightHeight": {
+  "peak": 4.98
+ },
+ "ec.distort.ccblobbylize.lightIntensity": {
+  "peak": 7.57
+ },
+ "ec.distort.ccblobbylize.lightPosition": {
+  "peak": 3.34
+ },
+ "ec.distort.ccblobbylize.lightType": {
+  "peak": 3.64
+ },
+ "ec.distort.ccblobbylize.metal": {
+  "peak": 11.0
+ },
+ "ec.distort.ccblobbylize.property": {
+  "peak": 85.52
+ },
+ "ec.distort.ccblobbylize.roughness": {
+  "peak": 65.72
+ },
+ "ec.distort.ccblobbylize.softness": {
+  "peak": 50.71
+ },
+ "ec.distort.ccblobbylize.specular": {
+  "peak": 1.43
+ },
+ "ec.distort.ccflomotion.amount1": {
+  "peak": 28.2
+ },
+ "ec.distort.ccflomotion.amount2": {
+  "peak": 75.49
+ },
+ "ec.distort.ccflomotion.antialiasing": {
+  "peak": 0.52
+ },
+ "ec.distort.ccflomotion.falloff": {
+  "peak": 43.12
+ },
+ "ec.distort.ccflomotion.knot1": {
+  "peak": 32.02
+ },
+ "ec.distort.ccflomotion.knot2": {
+  "peak": 46.73
+ },
+ "ec.distort.ccflomotion.tileEdges": {
+  "peak": 2.09
+ },
+ "ec.distort.ccgriddler.cutTiles": {
+  "peak": 19.32
+ },
+ "ec.distort.ccgriddler.horizontalScale": {
+  "peak": 111.81
+ },
+ "ec.distort.ccgriddler.rotation": {
+  "peak": 10.94
+ },
+ "ec.distort.ccgriddler.tileSize": {
+  "peak": 66.52
+ },
+ "ec.distort.ccgriddler.verticalScale": {
+  "peak": 8.27
+ },
+ "ec.distort.cclens.center": {
+  "peak": 58.65
+ },
+ "ec.distort.cclens.convergence": {
+  "peak": 16.24
+ },
+ "ec.distort.cclens.size": {
+  "peak": 89.66
+ },
+ "ec.distort.ccpageturn.backPageOpacity": {
+  "peak": 2.48
+ },
+ "ec.distort.ccpageturn.foldDirection": {
+  "peak": 119.42
+ },
+ "ec.distort.ccpageturn.foldPosition": {
+  "peak": 57.94
+ },
+ "ec.distort.ccpageturn.foldRadius": {
+  "peak": 26.73
+ },
+ "ec.distort.ccpageturn.paperColor": {
+  "peak": 3.23
+ },
+ "ec.distort.ccpageturn.render": {
+  "peak": 89.05
+ },
+ "ec.distort.ccpowerpin.bottomLeft": {
+  "peak": 47.94
+ },
+ "ec.distort.ccpowerpin.bottomRight": {
+  "peak": 83.8
+ },
+ "ec.distort.ccpowerpin.expandBottom": {
+  "peak": 48.59
+ },
+ "ec.distort.ccpowerpin.expandLeft": {
+  "peak": 65.21
+ },
+ "ec.distort.ccpowerpin.expandRight": {
+  "peak": 83.44
+ },
+ "ec.distort.ccpowerpin.expandTop": {
+  "peak": 52.68
+ },
+ "ec.distort.ccpowerpin.perspective": {
+  "peak": 0.0
+ },
+ "ec.distort.ccpowerpin.topLeft": {
+  "peak": 53.95
+ },
+ "ec.distort.ccpowerpin.topRight": {
+  "peak": 99.41
+ },
+ "ec.distort.ccpowerpin.unstretch": {
+  "peak": 57.25
+ },
+ "ec.distort.ccripplepulse.amplitude": {
+  "peak": 18.95
+ },
+ "ec.distort.ccripplepulse.center": {
+  "peak": 10.91
+ },
+ "ec.distort.ccripplepulse.pulseLevel": {
+  "peak": 6.93
+ },
+ "ec.distort.ccripplepulse.renderBump": {
+  "peak": 19.43
+ },
+ "ec.distort.ccripplepulse.timeSpan": {
+  "peak": 7.51
+ },
+ "ec.distort.ccslant.floor": {
+  "peak": 94.49
+ },
+ "ec.distort.ccslant.height": {
+  "peak": 6.48
+ },
+ "ec.distort.ccslant.slant": {
+  "peak": 114.19
+ },
+ "ec.distort.ccslant.stretching": {
+  "peak": 16.7
+ },
+ "ec.distort.ccsmear.from": {
+  "peak": 6.87
+ },
+ "ec.distort.ccsmear.radius": {
+  "peak": 25.04
+ },
+ "ec.distort.ccsmear.reach": {
+  "peak": 4.49
+ },
+ "ec.distort.ccsmear.to": {
+  "peak": 7.92
+ },
+ "ec.distort.ccsplit.pointA": {
+  "peak": 21.5
+ },
+ "ec.distort.ccsplit.pointB": {
+  "peak": 13.82
+ },
+ "ec.distort.ccsplit.split": {
+  "peak": 18.99
+ },
+ "ec.distort.ccsplit2.pointA": {
+  "peak": 21.5
+ },
+ "ec.distort.ccsplit2.pointB": {
+  "peak": 13.82
+ },
+ "ec.distort.ccsplit2.split1": {
+  "peak": 9.98
+ },
+ "ec.distort.ccsplit2.split2": {
+  "peak": 9.83
+ },
+ "ec.distort.cctiler.blendWithOriginal": {
+  "peak": 51.12
+ },
+ "ec.distort.cctiler.center": {
+  "peak": 139.07
+ },
+ "ec.distort.cctiler.scale": {
+  "peak": 126.51
+ },
+ "ec.distort.displacementmap.displacementMapBehavior": {
+  "peak": 0.0
+ },
+ "ec.distort.displacementmap.expandOutput": {
+  "peak": 0.0
+ },
+ "ec.distort.displacementmap.maxHorizontal": {
+  "peak": 66.53
+ },
+ "ec.distort.displacementmap.maxVertical": {
+  "peak": 15.49
+ },
+ "ec.distort.displacementmap.useForHorizontal": {
+  "peak": 22.8
+ },
+ "ec.distort.displacementmap.useForVertical": {
+  "peak": 8.5
+ },
+ "ec.distort.displacementmap.wrapPixelsAround": {
+  "peak": 1.5
+ },
+ "ec.distort.liquify.distortionMeshOffset": {
+  "peak": 17.47
+ },
+ "ec.distort.liquify.meshColor": {
+  "peak": 12.2
+ },
+ "ec.distort.liquify.viewMesh": {
+  "peak": 16.76
+ },
+ "ec.distort.magnify.blendingMode": {
+  "peak": 95.15
+ },
+ "ec.distort.magnify.center": {
+  "peak": 27.53
+ },
+ "ec.distort.magnify.feather": {
+  "peak": 7.44
+ },
+ "ec.distort.magnify.link": {
+  "peak": 53.24
+ },
+ "ec.distort.magnify.magnification": {
+  "peak": 16.07
+ },
+ "ec.distort.magnify.opacity": {
+  "peak": 12.12
+ },
+ "ec.distort.magnify.scaling": {
+  "peak": 0.84
+ },
+ "ec.distort.magnify.shape": {
+  "peak": 7.07
+ },
+ "ec.distort.magnify.size": {
+  "peak": 76.63
+ },
+ "ec.distort.mirror.angle": {
+  "peak": 98.32
+ },
+ "ec.distort.mirror.center": {
+  "peak": 71.39
+ },
+ "ec.distort.offset.blend": {
+  "peak": 0.0
+ },
+ "ec.distort.offset.shift": {
+  "peak": 138.99
+ },
+ "ec.distort.opticscompensation.fieldOfView": {
+  "peak": 29.35
+ },
+ "ec.distort.opticscompensation.fovOrientation": {
+  "peak": 31.38
+ },
+ "ec.distort.opticscompensation.optimalPixels": {
+  "peak": 50.96
+ },
+ "ec.distort.opticscompensation.resize": {
+  "peak": 0.0
+ },
+ "ec.distort.opticscompensation.reverseLensDistortion": {
+  "peak": 36.04
+ },
+ "ec.distort.opticscompensation.viewCenter": {
+  "peak": 48.89
+ },
+ "ec.distort.polar.conversion": {
+  "peak": 51.56
+ },
+ "ec.distort.polar.interpolation": {
+  "peak": 139.59
+ },
+ "ec.distort.ripple.center": {
+  "peak": 5.39
+ },
+ "ec.distort.ripple.conversion": {
+  "peak": 1.6
+ },
+ "ec.distort.ripple.phase": {
+  "peak": 2.45
+ },
+ "ec.distort.ripple.radius": {
+  "peak": 7.48
+ },
+ "ec.distort.ripple.speed": {
+  "peak": 4.94
+ },
+ "ec.distort.ripple.waveHeight": {
+  "peak": 8.19
+ },
+ "ec.distort.ripple.waveWidth": {
+  "peak": 3.87
+ },
+ "ec.distort.spherize.center": {
+  "peak": 16.03
+ },
+ "ec.distort.spherize.radius": {
+  "peak": 7.07
+ },
+ "ec.distort.transform.anchor": {
+  "peak": 140.7
+ },
+ "ec.distort.transform.opacity": {
+  "peak": 117.18
+ },
+ "ec.distort.transform.position": {
+  "peak": 77.07
+ },
+ "ec.distort.transform.rotation": {
+  "peak": 120.94
+ },
+ "ec.distort.transform.sampling": {
+  "peak": 0.59
+ },
+ "ec.distort.transform.scaleHeight": {
+  "peak": 47.9
+ },
+ "ec.distort.transform.scaleWidth": {
+  "peak": 0.0
+ },
+ "ec.distort.transform.shutterAngle": {
+  "peak": 0.0
+ },
+ "ec.distort.transform.skew": {
+  "peak": 19.08
+ },
+ "ec.distort.transform.skewAxis": {
+  "peak": 0.0
+ },
+ "ec.distort.transform.uniform": {
+  "peak": 69.15
+ },
+ "ec.distort.transform.useCompositionShutterAngle": {
+  "peak": 0.0
+ },
+ "ec.distort.turbulentdisplace.amount": {
+  "peak": 90.15
+ },
+ "ec.distort.turbulentdisplace.complexity": {
+  "peak": 20.15
+ },
+ "ec.distort.turbulentdisplace.displacement": {
+  "peak": 37.85
+ },
+ "ec.distort.turbulentdisplace.evolution": {
+  "peak": 8.01
+ },
+ "ec.distort.turbulentdisplace.evolutionOptions/randomSeed": {
+  "peak": 50.22
+ },
+ "ec.distort.turbulentdisplace.offset": {
+  "peak": 44.25
+ },
+ "ec.distort.turbulentdisplace.pinning": {
+  "peak": 11.2
+ },
+ "ec.distort.turbulentdisplace.size": {
+  "peak": 50.47
+ },
+ "ec.distort.twirl.angle": {
+  "peak": 11.95
+ },
+ "ec.distort.twirl.center": {
+  "peak": 22.97
+ },
+ "ec.distort.twirl.radius": {
+  "peak": 110.59
+ },
+ "ec.distort.twirllegacy.angle": {
+  "peak": 1.48
+ },
+ "ec.distort.upscale.detail": {
+  "peak": 0.92
+ },
+ "ec.distort.upscale.reduceNoise": {
+  "peak": 72.48
+ },
+ "ec.distort.upscale.scale": {
+  "peak": 48.52
+ },
+ "ec.distort.warp.bend": {
+  "peak": 44.35
+ },
+ "ec.distort.warp.horizontalDistortion": {
+  "peak": 45.11
+ },
+ "ec.distort.warp.verticalDistortion": {
+  "peak": 28.28
+ },
+ "ec.distort.warp.warpAxis": {
+  "peak": 126.39
+ },
+ "ec.distort.warp.warpStyle": {
+  "peak": 25.45
+ },
+ "ec.distort.wavewarp.direction": {
+  "peak": 30.25
+ },
+ "ec.distort.wavewarp.height": {
+  "peak": 21.55
+ },
+ "ec.distort.wavewarp.phase": {
+  "peak": 8.35
+ },
+ "ec.distort.wavewarp.pinning": {
+  "peak": 7.23
+ },
+ "ec.distort.wavewarp.speed": {
+  "peak": 15.72
+ },
+ "ec.distort.wavewarp.waveType": {
+  "peak": 6.0
+ },
+ "ec.distort.wavewarp.width": {
+  "peak": 11.02
+ },
+ "ec.generate.advancedlightning.alphaObstacle": {
+  "peak": 5.87
+ },
+ "ec.generate.advancedlightning.compositeOnOriginal": {
+  "peak": 5.65
+ },
+ "ec.generate.advancedlightning.conductivityState": {
+  "peak": 7.71
+ },
+ "ec.generate.advancedlightning.coreSettings/coreColor": {
+  "peak": 2.29
+ },
+ "ec.generate.advancedlightning.coreSettings/coreOpacity": {
+  "peak": 1.02
+ },
+ "ec.generate.advancedlightning.coreSettings/coreRadius": {
+  "peak": 12.95
+ },
+ "ec.generate.advancedlightning.decay": {
+  "peak": 6.0
+ },
+ "ec.generate.advancedlightning.decayMainCore": {
+  "peak": 1.43
+ },
+ "ec.generate.advancedlightning.direction": {
+  "peak": 16.87
+ },
+ "ec.generate.advancedlightning.expertSettings/complexity": {
+  "peak": 8.86
+ },
+ "ec.generate.advancedlightning.expertSettings/coreDrain": {
+  "peak": 0.66
+ },
+ "ec.generate.advancedlightning.expertSettings/forkStrength": {
+  "peak": 3.07
+ },
+ "ec.generate.advancedlightning.expertSettings/forkVariation": {
+  "peak": 5.61
+ },
+ "ec.generate.advancedlightning.expertSettings/fractalType": {
+  "peak": 6.43
+ },
+ "ec.generate.advancedlightning.expertSettings/mainCoreCollisionOnly": {
+  "peak": 0.0
+ },
+ "ec.generate.advancedlightning.expertSettings/minForkDistance": {
+  "peak": 7.98
+ },
+ "ec.generate.advancedlightning.expertSettings/terminationThreshold": {
+  "peak": 2.37
+ },
+ "ec.generate.advancedlightning.forking": {
+  "peak": 13.63
+ },
+ "ec.generate.advancedlightning.glowSettings/glowColor": {
+  "peak": 4.97
+ },
+ "ec.generate.advancedlightning.glowSettings/glowOpacity": {
+  "peak": 4.14
+ },
+ "ec.generate.advancedlightning.glowSettings/glowRadius": {
+  "peak": 4.61
+ },
+ "ec.generate.advancedlightning.lightningType": {
+  "peak": 8.15
+ },
+ "ec.generate.advancedlightning.origin": {
+  "peak": 9.33
+ },
+ "ec.generate.advancedlightning.turbulence": {
+  "peak": 24.38
+ },
+ "ec.generate.beam.compositeOnOriginal": {
+  "peak": 125.47
+ },
+ "ec.generate.beam.endPoint": {
+  "peak": 0.73
+ },
+ "ec.generate.beam.endThickness": {
+  "peak": 1.02
+ },
+ "ec.generate.beam.length": {
+  "peak": 1.18
+ },
+ "ec.generate.beam.startPoint": {
+  "peak": 1.03
+ },
+ "ec.generate.beam.startThickness": {
+  "peak": 1.02
+ },
+ "ec.generate.beam.time": {
+  "peak": 0.91
+ },
+ "ec.generate.ccgluegun.brushPosition": {
+  "peak": 7.52
+ },
+ "ec.generate.ccgluegun.density": {
+  "peak": 2.25
+ },
+ "ec.generate.ccgluegun.reflection": {
+  "peak": 1.15
+ },
+ "ec.generate.ccgluegun.strength": {
+  "peak": 3.43
+ },
+ "ec.generate.ccgluegun.strokeWidth": {
+  "peak": 30.43
+ },
+ "ec.generate.ccgluegun.style": {
+  "peak": 117.88
+ },
+ "ec.generate.cclightburst.burst": {
+  "peak": 51.6
+ },
+ "ec.generate.cclightburst.center": {
+  "peak": 82.88
+ },
+ "ec.generate.cclightburst.color": {
+  "peak": 0.0
+ },
+ "ec.generate.cclightburst.intensity": {
+  "peak": 27.36
+ },
+ "ec.generate.cclightburst.rayLength": {
+  "peak": 48.16
+ },
+ "ec.generate.cclightburst.setColor": {
+  "peak": 95.37
+ },
+ "ec.generate.cclightrays.center": {
+  "peak": 14.66
+ },
+ "ec.generate.cclightrays.color": {
+  "peak": 0.0
+ },
+ "ec.generate.cclightrays.colorFromSource": {
+  "peak": 13.5
+ },
+ "ec.generate.cclightrays.intensity": {
+  "peak": 8.1
+ },
+ "ec.generate.cclightrays.radius": {
+  "peak": 39.86
+ },
+ "ec.generate.cclightrays.shape": {
+  "peak": 3.4
+ },
+ "ec.generate.cclightrays.transferMode": {
+  "peak": 1.33
+ },
+ "ec.generate.cclightrays.warpSoftness": {
+  "peak": 24.95
+ },
+ "ec.generate.cclightsweep.center": {
+  "peak": 10.57
+ },
+ "ec.generate.cclightsweep.direction": {
+  "peak": 9.97
+ },
+ "ec.generate.cclightsweep.lightColor": {
+  "peak": 3.78
+ },
+ "ec.generate.cclightsweep.lightReceptionMode": {
+  "peak": 5.75
+ },
+ "ec.generate.cclightsweep.shape": {
+  "peak": 0.9
+ },
+ "ec.generate.cclightsweep.sweepIntensity": {
+  "peak": 12.04
+ },
+ "ec.generate.cclightsweep.width": {
+  "peak": 17.42
+ },
+ "ec.generate.ccthreads.center": {
+  "peak": 48.06
+ },
+ "ec.generate.ccthreads.coverage": {
+  "peak": 13.85
+ },
+ "ec.generate.ccthreads.direction": {
+  "peak": 42.68
+ },
+ "ec.generate.ccthreads.height": {
+  "peak": 30.98
+ },
+ "ec.generate.ccthreads.overlaps": {
+  "peak": 12.6
+ },
+ "ec.generate.ccthreads.shadowing": {
+  "peak": 12.46
+ },
+ "ec.generate.ccthreads.texture": {
+  "peak": 5.67
+ },
+ "ec.generate.ccthreads.width": {
+  "peak": 52.49
+ },
+ "ec.generate.cellpattern.cellPattern": {
+  "peak": 33.54
+ },
+ "ec.generate.cellpattern.contrast": {
+  "peak": 26.8
+ },
+ "ec.generate.cellpattern.disperse": {
+  "peak": 17.87
+ },
+ "ec.generate.cellpattern.evolution": {
+  "peak": 12.52
+ },
+ "ec.generate.cellpattern.evolutionOptions/cycle": {
+  "peak": 0.0
+ },
+ "ec.generate.cellpattern.evolutionOptions/cycleEvolution": {
+  "peak": 0.0
+ },
+ "ec.generate.cellpattern.evolutionOptions/randomSeed": {
+  "peak": 39.3
+ },
+ "ec.generate.cellpattern.invert": {
+  "peak": 54.56
+ },
+ "ec.generate.cellpattern.offset": {
+  "peak": 35.81
+ },
+ "ec.generate.cellpattern.overflow": {
+  "peak": 3.44
+ },
+ "ec.generate.cellpattern.size": {
+  "peak": 37.61
+ },
+ "ec.generate.cellpattern.tilingOptions/cellsHorizontal": {
+  "peak": 0.0
+ },
+ "ec.generate.cellpattern.tilingOptions/cellsVertical": {
+  "peak": 0.0
+ },
+ "ec.generate.cellpattern.tilingOptions/enableTiling": {
+  "peak": 27.75
+ },
+ "ec.generate.checkerboard.anchor": {
+  "peak": 82.53
+ },
+ "ec.generate.checkerboard.blendingMode": {
+  "peak": 0.02
+ },
+ "ec.generate.checkerboard.color": {
+  "peak": 35.25
+ },
+ "ec.generate.checkerboard.corner": {
+  "peak": 65.33
+ },
+ "ec.generate.checkerboard.feather/featherHeight": {
+  "peak": 31.49
+ },
+ "ec.generate.checkerboard.feather/featherWidth": {
+  "peak": 31.66
+ },
+ "ec.generate.checkerboard.height": {
+  "peak": 68.67
+ },
+ "ec.generate.checkerboard.opacity": {
+  "peak": 44.15
+ },
+ "ec.generate.checkerboard.sizeFrom": {
+  "peak": 65.4
+ },
+ "ec.generate.checkerboard.width": {
+  "peak": 65.76
+ },
+ "ec.generate.circle.blendingMode": {
+  "peak": 0.09
+ },
+ "ec.generate.circle.center": {
+  "peak": 36.17
+ },
+ "ec.generate.circle.color": {
+  "peak": 9.5
+ },
+ "ec.generate.circle.edge": {
+  "peak": 0.0
+ },
+ "ec.generate.circle.edgeRadius": {
+  "peak": 0.0
+ },
+ "ec.generate.circle.feather/feather": {
+  "peak": 7.93
+ },
+ "ec.generate.circle.feather/featherInner": {
+  "peak": 0.0
+ },
+ "ec.generate.circle.invert": {
+  "peak": 129.53
+ },
+ "ec.generate.circle.opacity": {
+  "peak": 11.65
+ },
+ "ec.generate.circle.radius": {
+  "peak": 112.33
+ },
+ "ec.generate.circle.thickness": {
+  "peak": 0.0
+ },
+ "ec.generate.ellipse.center": {
+  "peak": 9.43
+ },
+ "ec.generate.ellipse.compositeOnOriginal": {
+  "peak": 122.72
+ },
+ "ec.generate.ellipse.height": {
+  "peak": 15.12
+ },
+ "ec.generate.ellipse.insideColor": {
+  "peak": 1.7
+ },
+ "ec.generate.ellipse.outsideColor": {
+  "peak": 2.08
+ },
+ "ec.generate.ellipse.softness": {
+  "peak": 0.94
+ },
+ "ec.generate.ellipse.thickness": {
+  "peak": 14.15
+ },
+ "ec.generate.ellipse.width": {
+  "peak": 10.38
+ },
+ "ec.generate.eyedropperfill.blendWithOriginal": {
+  "peak": 62.4
+ },
+ "ec.generate.eyedropperfill.samplePoint": {
+  "peak": 105.34
+ },
+ "ec.generate.eyedropperfill.sampleRadius": {
+  "peak": 94.0
+ },
+ "ec.generate.fill.allMasks": {
+  "peak": 0.0
+ },
+ "ec.generate.fill.color": {
+  "peak": 17.95
+ },
+ "ec.generate.fill.fillMask": {
+  "peak": 0.0
+ },
+ "ec.generate.fill.horizontalFeather": {
+  "peak": 0.0
+ },
+ "ec.generate.fill.invert": {
+  "peak": 43.53
+ },
+ "ec.generate.fill.opacity": {
+  "peak": 29.07
+ },
+ "ec.generate.fill.verticalFeather": {
+  "peak": 0.0
+ },
+ "ec.generate.fourcolor.blend": {
+  "peak": 22.71
+ },
+ "ec.generate.fourcolor.blendingMode": {
+  "peak": 0.0
+ },
+ "ec.generate.fourcolor.jitter": {
+  "peak": 0.73
+ },
+ "ec.generate.fourcolor.opacity": {
+  "peak": 44.78
+ },
+ "ec.generate.fourcolor.positionsColors/color1": {
+  "peak": 11.72
+ },
+ "ec.generate.fourcolor.positionsColors/color2": {
+  "peak": 21.6
+ },
+ "ec.generate.fourcolor.positionsColors/color3": {
+  "peak": 14.63
+ },
+ "ec.generate.fourcolor.positionsColors/color4": {
+  "peak": 20.45
+ },
+ "ec.generate.fourcolor.positionsColors/point1": {
+  "peak": 20.96
+ },
+ "ec.generate.fourcolor.positionsColors/point2": {
+  "peak": 20.55
+ },
+ "ec.generate.fourcolor.positionsColors/point3": {
+  "peak": 6.87
+ },
+ "ec.generate.fourcolor.positionsColors/point4": {
+  "peak": 9.56
+ },
+ "ec.generate.fractal.equation": {
+  "peak": 3.61
+ },
+ "ec.generate.fractal.fractalColor/cycleOffset": {
+  "peak": 12.54
+ },
+ "ec.generate.fractal.fractalColor/cycleSteps": {
+  "peak": 5.93
+ },
+ "ec.generate.fractal.fractalColor/edgeHighlight": {
+  "peak": 5.78
+ },
+ "ec.generate.fractal.fractalColor/hue": {
+  "peak": 4.86
+ },
+ "ec.generate.fractal.fractalColor/overlay": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.fractalColor/palette": {
+  "peak": 50.49
+ },
+ "ec.generate.fractal.fractalColor/transparency": {
+  "peak": 0.12
+ },
+ "ec.generate.fractal.highQualitySettings/samplingFactor": {
+  "peak": 0.52
+ },
+ "ec.generate.fractal.highQualitySettings/samplingMethod": {
+  "peak": 0.1
+ },
+ "ec.generate.fractal.julia/juliaEscapeLimit": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.julia/juliaMagnification": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.julia/juliaX": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.julia/juliaY": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.mandelbrot/mandelbrotEscapeLimit": {
+  "peak": 3.06
+ },
+ "ec.generate.fractal.mandelbrot/mandelbrotMagnification": {
+  "peak": 119.16
+ },
+ "ec.generate.fractal.mandelbrot/mandelbrotX": {
+  "peak": 5.7
+ },
+ "ec.generate.fractal.mandelbrot/mandelbrotY": {
+  "peak": 5.94
+ },
+ "ec.generate.fractal.postInversionOffset/postInversionX": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.postInversionOffset/postInversionY": {
+  "peak": 0.0
+ },
+ "ec.generate.fractal.setChoice": {
+  "peak": 8.52
+ },
+ "ec.generate.gradientramp.blend": {
+  "peak": 32.32
+ },
+ "ec.generate.gradientramp.end": {
+  "peak": 15.86
+ },
+ "ec.generate.gradientramp.endColor": {
+  "peak": 34.35
+ },
+ "ec.generate.gradientramp.scatter": {
+  "peak": 3.11
+ },
+ "ec.generate.gradientramp.shape": {
+  "peak": 5.17
+ },
+ "ec.generate.gradientramp.start": {
+  "peak": 45.01
+ },
+ "ec.generate.gradientramp.startColor": {
+  "peak": 31.18
+ },
+ "ec.generate.grid.anchor": {
+  "peak": 19.27
+ },
+ "ec.generate.grid.blendingMode": {
+  "peak": 0.05
+ },
+ "ec.generate.grid.border": {
+  "peak": 23.56
+ },
+ "ec.generate.grid.color": {
+  "peak": 5.49
+ },
+ "ec.generate.grid.corner": {
+  "peak": 0.0
+ },
+ "ec.generate.grid.feather/featherHeight": {
+  "peak": 49.02
+ },
+ "ec.generate.grid.feather/featherWidth": {
+  "peak": 49.39
+ },
+ "ec.generate.grid.height": {
+  "peak": 0.0
+ },
+ "ec.generate.grid.invertGrid": {
+  "peak": 126.27
+ },
+ "ec.generate.grid.opacity": {
+  "peak": 6.22
+ },
+ "ec.generate.grid.sizeFrom": {
+  "peak": 19.97
+ },
+ "ec.generate.grid.width": {
+  "peak": 6.89
+ },
+ "ec.generate.lensflare.blendWithOriginal": {
+  "peak": 5.01
+ },
+ "ec.generate.lensflare.flareBrightness": {
+  "peak": 16.64
+ },
+ "ec.generate.lensflare.flareCenter": {
+  "peak": 12.42
+ },
+ "ec.generate.lensflare.lensType": {
+  "peak": 5.16
+ },
+ "ec.generate.paintbucket.fillPoint": {
+  "peak": 3.2
+ },
+ "ec.generate.paintbucket.fillSelector": {
+  "peak": 254.93
+ },
+ "ec.generate.paintbucket.tolerance": {
+  "peak": 0.34
+ },
+ "ec.generate.paintbucket.viewThreshold": {
+  "peak": 125.71
+ },
+ "ec.generate.radiowaves.imageContour/contour": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.imageContour/invertInput": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.imageContour/preBlur": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.imageContour/sourceCenter": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.imageContour/tolerance": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.imageContour/valueChannel": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.imageContour/valueThreshold": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.parametersAreSetAt": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.polygon/sides": {
+  "peak": 5.7
+ },
+ "ec.generate.radiowaves.polygon/star": {
+  "peak": 19.31
+ },
+ "ec.generate.radiowaves.polygon/starDepth": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.producerPoint": {
+  "peak": 5.8
+ },
+ "ec.generate.radiowaves.renderQuality": {
+  "peak": 0.44
+ },
+ "ec.generate.radiowaves.waveMask/mask": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.waveMotion/direction": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.waveMotion/expansion": {
+  "peak": 5.31
+ },
+ "ec.generate.radiowaves.waveMotion/frequency": {
+  "peak": 4.64
+ },
+ "ec.generate.radiowaves.waveMotion/lifespan": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.waveMotion/orientation": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.waveMotion/reflection": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.waveMotion/spin": {
+  "peak": 0.0
+ },
+ "ec.generate.radiowaves.waveMotion/velocity": {
+  "peak": 5.26
+ },
+ "ec.generate.radiowaves.waveStroke/color": {
+  "peak": 1.8
+ },
+ "ec.generate.radiowaves.waveStroke/endWidth": {
+  "peak": 4.67
+ },
+ "ec.generate.radiowaves.waveStroke/fadeInTime": {
+  "peak": 3.17
+ },
+ "ec.generate.radiowaves.waveStroke/fadeOutTime": {
+  "peak": 3.17
+ },
+ "ec.generate.radiowaves.waveStroke/opacity": {
+  "peak": 3.2
+ },
+ "ec.generate.radiowaves.waveStroke/profile": {
+  "peak": 1.71
+ },
+ "ec.generate.radiowaves.waveStroke/startWidth": {
+  "peak": 4.98
+ },
+ "ec.generate.radiowaves.waveType": {
+  "peak": 3.22
+ },
+ "ec.generate.scribble.composite": {
+  "peak": 125.67
+ },
+ "ec.generate.stroke.paintStyle": {
+  "peak": 0.0
+ },
+ "ec.generate.vegas.blendMode": {
+  "peak": 122.52
+ },
+ "ec.generate.vegas.channel": {
+  "peak": 3.82
+ },
+ "ec.generate.vegas.color": {
+  "peak": 4.37
+ },
+ "ec.generate.vegas.endOpacity": {
+  "peak": 1.17
+ },
+ "ec.generate.vegas.hardness": {
+  "peak": 1.52
+ },
+ "ec.generate.vegas.ifLayerSizesDiffer": {
+  "peak": 0.0
+ },
+ "ec.generate.vegas.invertInput": {
+  "peak": 1.17
+ },
+ "ec.generate.vegas.length": {
+  "peak": 0.85
+ },
+ "ec.generate.vegas.midpointOpacity": {
+  "peak": 0.93
+ },
+ "ec.generate.vegas.midpointPosition": {
+  "peak": 0.74
+ },
+ "ec.generate.vegas.path": {
+  "peak": 0.0
+ },
+ "ec.generate.vegas.preBlur": {
+  "peak": 3.75
+ },
+ "ec.generate.vegas.randomPhase": {
+  "peak": 1.52
+ },
+ "ec.generate.vegas.randomSeed": {
+  "peak": 1.64
+ },
+ "ec.generate.vegas.renderMode": {
+  "peak": 3.25
+ },
+ "ec.generate.vegas.rotation": {
+  "peak": 1.64
+ },
+ "ec.generate.vegas.segmentDistribution": {
+  "peak": 1.35
+ },
+ "ec.generate.vegas.segments": {
+  "peak": 1.76
+ },
+ "ec.generate.vegas.selectedContour": {
+  "peak": 0.0
+ },
+ "ec.generate.vegas.shorterContoursHave": {
+  "peak": 2.47
+ },
+ "ec.generate.vegas.startOpacity": {
+  "peak": 1.74
+ },
+ "ec.generate.vegas.stroke": {
+  "peak": 3.55
+ },
+ "ec.generate.vegas.threshold": {
+  "peak": 3.55
+ },
+ "ec.generate.vegas.tolerance": {
+  "peak": 3.88
+ },
+ "ec.generate.vegas.width": {
+  "peak": 9.68
+ },
+ "ec.generate.writeon.brushHardness": {
+  "peak": 1.96
+ },
+ "ec.generate.writeon.brushOpacity": {
+  "peak": 5.49
+ },
+ "ec.generate.writeon.brushPosition": {
+  "peak": 13.11
+ },
+ "ec.generate.writeon.brushSize": {
+  "peak": 5.78
+ },
+ "ec.generate.writeon.color": {
+  "peak": 6.37
+ },
+ "ec.generate.writeon.paintStyle": {
+  "peak": 119.85
+ },
+ "ec.key.advancedspill.method": {
+  "peak": 35.3
+ },
+ "ec.key.advancedspill.suppression": {
+  "peak": 7.57
+ },
+ "ec.key.advancedspill.ultraSettings/keyColor": {
+  "peak": 30.52
+ },
+ "ec.key.advancedspill.ultraSettings/lumaCorrection": {
+  "peak": 5.56
+ },
+ "ec.key.advancedspill.ultraSettings/spillRange": {
+  "peak": 6.82
+ },
+ "ec.key.ccsimplewireremoval.thickness": {
+  "peak": 2.13
+ },
+ "ec.key.colordifference.colorMatchingAccuracy": {
+  "peak": 3.77
+ },
+ "ec.key.colordifference.gamma": {
+  "peak": 4.99
+ },
+ "ec.key.colordifference.keyColor": {
+  "peak": 28.12
+ },
+ "ec.key.colordifference.partialAGamma": {
+  "peak": 24.38
+ },
+ "ec.key.colordifference.partialAInWhite": {
+  "peak": 0.0
+ },
+ "ec.key.colordifference.partialAOutWhite": {
+  "peak": 0.0
+ },
+ "ec.key.colordifference.partialBGamma": {
+  "peak": 18.17
+ },
+ "ec.key.colordifference.partialBInWhite": {
+  "peak": 0.0
+ },
+ "ec.key.colordifference.partialBOutWhite": {
+  "peak": 0.0
+ },
+ "ec.key.colordifference.view": {
+  "peak": 14.36
+ },
+ "ec.key.colordifference.whiteLevel": {
+  "peak": 0.0
+ },
+ "ec.key.colorrange.fuzziness": {
+  "peak": 43.32
+ },
+ "ec.key.colorrange.maxA": {
+  "peak": 41.45
+ },
+ "ec.key.colorrange.minB": {
+  "peak": 28.13
+ },
+ "ec.key.differencematte.view": {
+  "peak": 125.67
+ },
+ "ec.key.extract.blackPoint": {
+  "peak": 13.28
+ },
+ "ec.key.extract.blackSoftness": {
+  "peak": 7.96
+ },
+ "ec.key.extract.channel": {
+  "peak": 39.49
+ },
+ "ec.key.extract.invert": {
+  "peak": 125.59
+ },
+ "ec.key.extract.whitePoint": {
+  "peak": 112.63
+ },
+ "ec.key.extract.whiteSoftness": {
+  "peak": 0.0
+ },
+ "ec.key.linearcolor.keyColor": {
+  "peak": 29.14
+ },
+ "ec.key.linearcolor.keyOperation": {
+  "peak": 125.23
+ },
+ "ec.key.linearcolor.matchColors": {
+  "peak": 3.02
+ },
+ "ec.key.linearcolor.softness": {
+  "peak": 1.66
+ },
+ "ec.key.linearcolor.tolerance": {
+  "peak": 4.79
+ },
+ "ec.key.linearcolor.view": {
+  "peak": 12.49
+ },
+ "ec.key.screen.clipBlack": {
+  "peak": 4.77
+ },
+ "ec.key.screen.clipWhite": {
+  "peak": 0.0
+ },
+ "ec.key.screen.edgeColor": {
+  "peak": 0.45
+ },
+ "ec.key.screen.screenBalance": {
+  "peak": 50.03
+ },
+ "ec.key.screen.screenColor": {
+  "peak": 75.9
+ },
+ "ec.key.screen.screenGain": {
+  "peak": 10.51
+ },
+ "ec.key.screen.screenPreblur": {
+  "peak": 44.4
+ },
+ "ec.key.screen.screenShrinkGrow": {
+  "peak": 37.92
+ },
+ "ec.key.screen.screenSoftness": {
+  "peak": 55.71
+ },
+ "ec.key.screen.view": {
+  "peak": 80.67
+ },
+ "ec.key.unmult.backgroundColor": {
+  "peak": 6.45
+ },
+ "ec.key.unmult.blackLevel": {
+  "peak": 4.7
+ },
+ "ec.key.unmult.clipHdrResults": {
+  "peak": 0.0
+ },
+ "ec.key.unmult.removeColorMatting": {
+  "peak": 2.46
+ },
+ "ec.key.unmult.softness": {
+  "peak": 3.6
+ },
+ "ec.key.unmult.whiteLevel": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.alphaBias": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.despillBias": {
+  "peak": 14.43
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeBrightness": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeColourBalanceHue": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeColourBalanceSaturation": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeColourSuppression": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeContrast": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeGrow": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeHardness": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeSaturation": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeSoftness": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeSuppressionAmount": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/edgeSuppressionBalance": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.edgeColourCorrection/enableEdgeColourCorrection": {
+  "peak": 0.01
+ },
+ "ec.keying.keylight.foregroundColourCorrection/brightness": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/colourBalanceHue": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/colourBalanceSaturation": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/colourSuppression": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/contrast": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/enableColourCorrection": {
+  "peak": 0.01
+ },
+ "ec.keying.keylight.foregroundColourCorrection/saturation": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/suppressionAmount": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.foregroundColourCorrection/suppressionBalance": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.insideMask/insideMask": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.insideMask/insideMaskSoftness": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.insideMask/insideReplaceColour": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.insideMask/insideReplaceMethod": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.insideMask/invertInsideMask": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.insideMask/sourceAlpha": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.lockBiasesTogether": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.outsideMask/invertOutsideMask": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.outsideMask/outsideMask": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.outsideMask/outsideMaskSoftness": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.screenBalance": {
+  "peak": 27.98
+ },
+ "ec.keying.keylight.screenColour": {
+  "peak": 58.83
+ },
+ "ec.keying.keylight.screenGain": {
+  "peak": 27.89
+ },
+ "ec.keying.keylight.screenMatte/clipBlack": {
+  "peak": 27.81
+ },
+ "ec.keying.keylight.screenMatte/clipRollback": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.screenMatte/clipWhite": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.screenMatte/replaceColour": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.screenMatte/replaceMethod": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.screenMatte/screenDespotBlack": {
+  "peak": 63.32
+ },
+ "ec.keying.keylight.screenMatte/screenDespotWhite": {
+  "peak": 38.82
+ },
+ "ec.keying.keylight.screenMatte/screenShrinkGrow": {
+  "peak": 63.32
+ },
+ "ec.keying.keylight.screenMatte/screenSoftness": {
+  "peak": 24.15
+ },
+ "ec.keying.keylight.screenPreblur": {
+  "peak": 7.9
+ },
+ "ec.keying.keylight.sourceCrops/cropBottom": {
+  "peak": 44.15
+ },
+ "ec.keying.keylight.sourceCrops/cropLeft": {
+  "peak": 30.25
+ },
+ "ec.keying.keylight.sourceCrops/cropRight": {
+  "peak": 57.14
+ },
+ "ec.keying.keylight.sourceCrops/cropTop": {
+  "peak": 43.14
+ },
+ "ec.keying.keylight.sourceCrops/edgeColour": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.sourceCrops/edgeColourAlpha": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.sourceCrops/xMethod": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.sourceCrops/yMethod": {
+  "peak": 0.0
+ },
+ "ec.keying.keylight.unpremultiplyResult": {
+  "peak": 8.32
+ },
+ "ec.keying.keylight.view": {
+  "peak": 39.92
+ },
+ "ec.matte.mattechoker.choke1": {
+  "peak": 3.57
+ },
+ "ec.matte.mattechoker.choke2": {
+  "peak": 12.06
+ },
+ "ec.matte.mattechoker.geometricSoftness1": {
+  "peak": 3.57
+ },
+ "ec.matte.mattechoker.geometricSoftness2": {
+  "peak": 15.13
+ },
+ "ec.matte.mattechoker.grayLevelSoftness1": {
+  "peak": 2.35
+ },
+ "ec.matte.mattechoker.grayLevelSoftness2": {
+  "peak": 0.65
+ },
+ "ec.matte.mattechoker.iterations": {
+  "peak": 13.4
+ },
+ "ec.matte.refinehard.alphaContrast": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.choke": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.decontaminate": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.decontaminationAmount": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.extendWhereSmoothed": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.feather": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.increaseDecontaminationRadius": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.invert": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.motionBlur/higherQuality": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.motionBlur/motionBlurSamples": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.motionBlur/shutterAngle": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.radius": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.reduceChatter": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.smooth": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.useMotionBlur": {
+  "peak": 0.0
+ },
+ "ec.matte.refinehard.viewDecontaminationMap": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.calculateEdgeDetails": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.choke": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.contrast": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.decontaminate": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.decontamination/decontaminationAmount": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.decontamination/extendWhereSmoothed": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.decontamination/increaseDecontaminationRadius": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.decontamination/viewDecontaminationMap": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.feather": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.invert": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.motionBlur/higherQuality": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.motionBlur/motionBlurSamples": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.motionBlur/shutterAngle": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.radius": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.reduceChatter": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.shiftEdge": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.smooth": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.useMotionBlur": {
+  "peak": 0.0
+ },
+ "ec.matte.refinesoft.viewEdgeRegion": {
+  "peak": 0.0
+ },
+ "ec.matte.simplechoker.view": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.animation/animateSmoothly": {
+  "peak": 4.54
+ },
+ "ec.noise.addgrain.animation/animationSpeed": {
+  "peak": 4.71
+ },
+ "ec.noise.addgrain.animation/randomSeed": {
+  "peak": 4.71
+ },
+ "ec.noise.addgrain.application/blendingMode": {
+  "peak": 5.21
+ },
+ "ec.noise.addgrain.application/highlights": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.application/midpoint": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.application/midtones": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.application/shadows": {
+  "peak": 16.46
+ },
+ "ec.noise.addgrain.color/blueBalance": {
+  "peak": 6.36
+ },
+ "ec.noise.addgrain.color/greenBalance": {
+  "peak": 9.45
+ },
+ "ec.noise.addgrain.color/monochromatic": {
+  "peak": 4.46
+ },
+ "ec.noise.addgrain.color/redBalance": {
+  "peak": 6.97
+ },
+ "ec.noise.addgrain.color/saturation": {
+  "peak": 12.98
+ },
+ "ec.noise.addgrain.color/tintAmount": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.color/tintColor": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.preset": {
+  "peak": 4.54
+ },
+ "ec.noise.addgrain.previewRegion/boxColor": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.previewRegion/center": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.previewRegion/height": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.previewRegion/showBox": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.previewRegion/width": {
+  "peak": 0.0
+ },
+ "ec.noise.addgrain.tweaking/aspectRatio": {
+  "peak": 4.73
+ },
+ "ec.noise.addgrain.tweaking/channelIntensities/blueIntensity": {
+  "peak": 6.36
+ },
+ "ec.noise.addgrain.tweaking/channelIntensities/greenIntensity": {
+  "peak": 9.45
+ },
+ "ec.noise.addgrain.tweaking/channelIntensities/redIntensity": {
+  "peak": 6.97
+ },
+ "ec.noise.addgrain.tweaking/channelSize/blueSize": {
+  "peak": 2.67
+ },
+ "ec.noise.addgrain.tweaking/channelSize/greenSize": {
+  "peak": 3.75
+ },
+ "ec.noise.addgrain.tweaking/channelSize/redSize": {
+  "peak": 2.92
+ },
+ "ec.noise.addgrain.tweaking/intensity": {
+  "peak": 16.46
+ },
+ "ec.noise.addgrain.tweaking/size": {
+  "peak": 4.98
+ },
+ "ec.noise.addgrain.tweaking/softness": {
+  "peak": 5.19
+ },
+ "ec.noise.addgrain.viewingMode": {
+  "peak": 5.96
+ },
+ "ec.noise.curlnoise.complexity": {
+  "peak": 17.4
+ },
+ "ec.noise.curlnoise.displacementAmount": {
+  "peak": 54.74
+ },
+ "ec.noise.curlnoise.edgeBehavior": {
+  "peak": 4.48
+ },
+ "ec.noise.curlnoise.evolution": {
+  "peak": 24.36
+ },
+ "ec.noise.curlnoise.offset": {
+  "peak": 33.11
+ },
+ "ec.noise.curlnoise.randomSeed": {
+  "peak": 31.57
+ },
+ "ec.noise.curlnoise.rotation": {
+  "peak": 31.2
+ },
+ "ec.noise.curlnoise.scale": {
+  "peak": 35.77
+ },
+ "ec.noise.curlnoise.steps": {
+  "peak": 1.97
+ },
+ "ec.noise.curlnoise.view": {
+  "peak": 117.86
+ },
+ "ec.noise.dustscratches.radius": {
+  "peak": 86.16
+ },
+ "ec.noise.dustscratches.threshold": {
+  "peak": 0.68
+ },
+ "ec.noise.fractal.blend": {
+  "peak": 28.63
+ },
+ "ec.noise.fractal.blendingMode": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.brightness": {
+  "peak": 63.49
+ },
+ "ec.noise.fractal.complexity": {
+  "peak": 1.96
+ },
+ "ec.noise.fractal.contrast": {
+  "peak": 27.82
+ },
+ "ec.noise.fractal.evolution": {
+  "peak": 2.84
+ },
+ "ec.noise.fractal.evolutionOptions/cycle": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.evolutionOptions/cycleEvolution": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.evolutionOptions/seed": {
+  "peak": 14.35
+ },
+ "ec.noise.fractal.fractalType": {
+  "peak": 51.89
+ },
+ "ec.noise.fractal.invert": {
+  "peak": 22.42
+ },
+ "ec.noise.fractal.noiseType": {
+  "peak": 12.89
+ },
+ "ec.noise.fractal.opacity": {
+  "peak": 51.17
+ },
+ "ec.noise.fractal.overflow": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.subSettings/centerSubscale": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.subSettings/subInfluence": {
+  "peak": 5.55
+ },
+ "ec.noise.fractal.subSettings/subOffset": {
+  "peak": 8.93
+ },
+ "ec.noise.fractal.subSettings/subRotation": {
+  "peak": 9.35
+ },
+ "ec.noise.fractal.subSettings/subScaling": {
+  "peak": 9.05
+ },
+ "ec.noise.fractal.transform/offset": {
+  "peak": 11.83
+ },
+ "ec.noise.fractal.transform/perspectiveOffset": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.transform/rotation": {
+  "peak": 12.75
+ },
+ "ec.noise.fractal.transform/scale": {
+  "peak": 13.75
+ },
+ "ec.noise.fractal.transform/scaleHeight": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.transform/scaleWidth": {
+  "peak": 0.0
+ },
+ "ec.noise.fractal.transform/uniformScaling": {
+  "peak": 0.0
+ },
+ "ec.noise.matchgrain.application/midtones": {
+  "peak": 0.27
+ },
+ "ec.noise.matchgrain.color/blueBalance": {
+  "peak": 0.19
+ },
+ "ec.noise.matchgrain.color/greenBalance": {
+  "peak": 0.25
+ },
+ "ec.noise.matchgrain.color/saturation": {
+  "peak": 0.44
+ },
+ "ec.noise.matchgrain.sampling/sampleSize": {
+  "peak": 1.23
+ },
+ "ec.noise.matchgrain.tweaking/channelIntensities/blueIntensity": {
+  "peak": 0.19
+ },
+ "ec.noise.matchgrain.tweaking/channelIntensities/greenIntensity": {
+  "peak": 0.25
+ },
+ "ec.noise.matchgrain.tweaking/intensity": {
+  "peak": 0.23
+ },
+ "ec.noise.matchgrain.viewingMode": {
+  "peak": 1.82
+ },
+ "ec.noise.median.radius": {
+  "peak": 53.97
+ },
+ "ec.noise.medianlegacy.radius": {
+  "peak": 86.16
+ },
+ "ec.noise.noise.amount": {
+  "peak": 19.01
+ },
+ "ec.noise.noise.clip": {
+  "peak": 105.83
+ },
+ "ec.noise.noise.color": {
+  "peak": 17.15
+ },
+ "ec.noise.noisealpha.amount": {
+  "peak": 20.6
+ },
+ "ec.noise.noisehls.grainSize": {
+  "peak": 79.28
+ },
+ "ec.noise.noisehls.hue": {
+  "peak": 68.24
+ },
+ "ec.noise.noisehls.lightness": {
+  "peak": 64.03
+ },
+ "ec.noise.noisehls.noise": {
+  "peak": 28.85
+ },
+ "ec.noise.noisehls.noisePhase": {
+  "peak": 14.8
+ },
+ "ec.noise.noisehls.saturation": {
+  "peak": 21.6
+ },
+ "ec.noise.noisehlsauto.grainSize": {
+  "peak": 77.07
+ },
+ "ec.noise.noisehlsauto.hue": {
+  "peak": 67.81
+ },
+ "ec.noise.noisehlsauto.lightness": {
+  "peak": 62.71
+ },
+ "ec.noise.noisehlsauto.noise": {
+  "peak": 29.35
+ },
+ "ec.noise.noisehlsauto.noiseAnimationSpeed": {
+  "peak": 56.89
+ },
+ "ec.noise.noisehlsauto.saturation": {
+  "peak": 22.41
+ },
+ "ec.noise.removegrain.fineTuning/texture": {
+  "peak": 3.19
+ },
+ "ec.noise.removegrain.noiseReductionSettings/mode": {
+  "peak": 3.03
+ },
+ "ec.noise.removegrain.noiseReductionSettings/noiseReduction": {
+  "peak": 1.93
+ },
+ "ec.noise.removegrain.noiseReductionSettings/passes": {
+  "peak": 1.1
+ },
+ "ec.noise.removegrain.previewRegion/boxColor": {
+  "peak": 1.8
+ },
+ "ec.noise.removegrain.previewRegion/center": {
+  "peak": 4.22
+ },
+ "ec.noise.removegrain.previewRegion/height": {
+  "peak": 3.86
+ },
+ "ec.noise.removegrain.previewRegion/showBox": {
+  "peak": 1.82
+ },
+ "ec.noise.removegrain.previewRegion/width": {
+  "peak": 1.27
+ },
+ "ec.noise.removegrain.sampling/numberOfSamples": {
+  "peak": 4.02
+ },
+ "ec.noise.removegrain.sampling/sampleBoxColor": {
+  "peak": 1.23
+ },
+ "ec.noise.removegrain.sampling/sampleSize": {
+  "peak": 1.93
+ },
+ "ec.noise.removegrain.unsharpMask/amount": {
+  "peak": 1.28
+ },
+ "ec.noise.removegrain.viewingMode": {
+  "peak": 3.76
+ },
+ "ec.noise.turbulent.blend": {
+  "peak": 51.93
+ },
+ "ec.noise.turbulent.blendingMode": {
+  "peak": 0.0
+ },
+ "ec.noise.turbulent.brightness": {
+  "peak": 26.69
+ },
+ "ec.noise.turbulent.complexity": {
+  "peak": 2.08
+ },
+ "ec.noise.turbulent.contrast": {
+  "peak": 23.92
+ },
+ "ec.noise.turbulent.evolution": {
+  "peak": 4.94
+ },
+ "ec.noise.turbulent.evolutionOptions/randomSeed": {
+  "peak": 15.03
+ },
+ "ec.noise.turbulent.evolutionOptions/turbulenceFactor": {
+  "peak": 0.0
+ },
+ "ec.noise.turbulent.fractalType": {
+  "peak": 47.38
+ },
+ "ec.noise.turbulent.invert": {
+  "peak": 78.82
+ },
+ "ec.noise.turbulent.noiseType": {
+  "peak": 15.56
+ },
+ "ec.noise.turbulent.opacity": {
+  "peak": 93.18
+ },
+ "ec.noise.turbulent.overflow": {
+  "peak": 5.53
+ },
+ "ec.noise.turbulent.subSettings/subInfluence": {
+  "peak": 6.95
+ },
+ "ec.noise.turbulent.subSettings/subScaling": {
+  "peak": 6.9
+ },
+ "ec.noise.turbulent.transform/offset": {
+  "peak": 15.35
+ },
+ "ec.noise.turbulent.transform/perspectiveOffset": {
+  "peak": 0.0
+ },
+ "ec.noise.turbulent.transform/rotation": {
+  "peak": 14.51
+ },
+ "ec.noise.turbulent.transform/scale": {
+  "peak": 15.03
+ },
+ "ec.noise.turbulent.transform/scaleHeight": {
+  "peak": 0.0
+ },
+ "ec.noise.turbulent.transform/scaleWidth": {
+  "peak": 0.0
+ },
+ "ec.noise.turbulent.transform/uniformScaling": {
+  "peak": 0.0
+ },
+ "ec.paint.paint.on_transparent": {
+  "peak": 125.67
+ },
+ "ec.perspective.3dglasses.balance": {
+  "peak": 27.3
+ },
+ "ec.perspective.3dglasses.sceneConvergence": {
+  "peak": 82.25
+ },
+ "ec.perspective.3dglasses.verticalAlignment": {
+  "peak": 19.54
+ },
+ "ec.perspective.3dglasses.view3d": {
+  "peak": 121.42
+ },
+ "ec.perspective.bevelalpha.edgeThickness": {
+  "peak": 0.0
+ },
+ "ec.perspective.bevelalpha.lightAngle": {
+  "peak": 0.0
+ },
+ "ec.perspective.bevelalpha.lightColor": {
+  "peak": 0.0
+ },
+ "ec.perspective.bevelalpha.lightIntensity": {
+  "peak": 0.0
+ },
+ "ec.perspective.beveledges.edgeThickness": {
+  "peak": 19.58
+ },
+ "ec.perspective.beveledges.lightAngle": {
+  "peak": 13.56
+ },
+ "ec.perspective.beveledges.lightColor": {
+  "peak": 1.56
+ },
+ "ec.perspective.beveledges.lightIntensity": {
+  "peak": 21.42
+ },
+ "ec.perspective.cccylinder.ambient": {
+  "peak": 9.95
+ },
+ "ec.perspective.cccylinder.diffuse": {
+  "peak": 6.86
+ },
+ "ec.perspective.cccylinder.lightColor": {
+  "peak": 11.78
+ },
+ "ec.perspective.cccylinder.lightDirection": {
+  "peak": 8.59
+ },
+ "ec.perspective.cccylinder.lightHeight": {
+  "peak": 8.97
+ },
+ "ec.perspective.cccylinder.lightIntensity": {
+  "peak": 10.71
+ },
+ "ec.perspective.cccylinder.position": {
+  "peak": 54.08
+ },
+ "ec.perspective.cccylinder.radius": {
+  "peak": 83.3
+ },
+ "ec.perspective.cccylinder.render": {
+  "peak": 34.86
+ },
+ "ec.perspective.cccylinder.rotation": {
+  "peak": 33.89
+ },
+ "ec.perspective.cccylinder.rotationX": {
+  "peak": 14.8
+ },
+ "ec.perspective.cccylinder.rotationY": {
+  "peak": 28.6
+ },
+ "ec.perspective.cccylinder.rotationZ": {
+  "peak": 48.51
+ },
+ "ec.perspective.cccylinder.roughness": {
+  "peak": 6.27
+ },
+ "ec.perspective.cccylinder.specular": {
+  "peak": 3.86
+ },
+ "ec.perspective.ccenvironment.filterEnvironment": {
+  "peak": 7.39
+ },
+ "ec.perspective.ccenvironment.height": {
+  "peak": 9.69
+ },
+ "ec.perspective.ccenvironment.mapping": {
+  "peak": 120.45
+ },
+ "ec.perspective.ccsphere.ambient": {
+  "peak": 14.38
+ },
+ "ec.perspective.ccsphere.diffuse": {
+  "peak": 8.76
+ },
+ "ec.perspective.ccsphere.lightColor": {
+  "peak": 11.06
+ },
+ "ec.perspective.ccsphere.lightDirection": {
+  "peak": 18.44
+ },
+ "ec.perspective.ccsphere.lightHeight": {
+  "peak": 10.48
+ },
+ "ec.perspective.ccsphere.lightIntensity": {
+  "peak": 12.43
+ },
+ "ec.perspective.ccsphere.offset": {
+  "peak": 46.99
+ },
+ "ec.perspective.ccsphere.radius": {
+  "peak": 92.96
+ },
+ "ec.perspective.ccsphere.render": {
+  "peak": 34.78
+ },
+ "ec.perspective.ccsphere.rotationX": {
+  "peak": 7.65
+ },
+ "ec.perspective.ccsphere.rotationY": {
+  "peak": 28.01
+ },
+ "ec.perspective.ccsphere.rotationZ": {
+  "peak": 18.82
+ },
+ "ec.perspective.ccsphere.roughness": {
+  "peak": 5.9
+ },
+ "ec.perspective.ccsphere.specular": {
+  "peak": 2.39
+ },
+ "ec.perspective.ccspotlight.color": {
+  "peak": 17.89
+ },
+ "ec.perspective.ccspotlight.coneAngle": {
+  "peak": 93.64
+ },
+ "ec.perspective.ccspotlight.edgeSoftness": {
+  "peak": 20.72
+ },
+ "ec.perspective.ccspotlight.from": {
+  "peak": 15.1
+ },
+ "ec.perspective.ccspotlight.height": {
+  "peak": 93.61
+ },
+ "ec.perspective.ccspotlight.intensity": {
+  "peak": 10.11
+ },
+ "ec.perspective.ccspotlight.render": {
+  "peak": 31.46
+ },
+ "ec.perspective.ccspotlight.to": {
+  "peak": 44.95
+ },
+ "ec.perspective.dropshadow.color": {
+  "peak": 58.78
+ },
+ "ec.perspective.dropshadow.shadowOnly": {
+  "peak": 125.67
+ },
+ "ec.perspective.radialshadow.color": {
+  "peak": 60.0
+ },
+ "ec.perspective.radialshadow.colorInfluence": {
+  "peak": 30.67
+ },
+ "ec.perspective.radialshadow.shadowOnly": {
+  "peak": 125.67
+ },
+ "ec.sim.carddance.columns": {
+  "peak": 55.64
+ },
+ "ec.sim.carddance.rows": {
+  "peak": 0.0
+ },
+ "ec.sim.carddance.xPosition/xPosMultiplier": {
+  "peak": 0.0
+ },
+ "ec.sim.carddance.xPosition/xPosOffset": {
+  "peak": 108.96
+ },
+ "ec.sim.carddance.xScale/xScaleOffset": {
+  "peak": 116.86
+ },
+ "ec.sim.carddance.zPosition/zPosOffset": {
+  "peak": 1.05
+ },
+ "ec.sim.caustics.bottom/blur": {
+  "peak": 2.81
+ },
+ "ec.sim.caustics.bottom/scaling": {
+  "peak": 0.0
+ },
+ "ec.sim.caustics.lighting/ambientLight": {
+  "peak": 25.54
+ },
+ "ec.sim.caustics.lighting/lightColor": {
+  "peak": 4.54
+ },
+ "ec.sim.caustics.lighting/lightHeight": {
+  "peak": 23.47
+ },
+ "ec.sim.caustics.lighting/lightIntensity": {
+  "peak": 84.33
+ },
+ "ec.sim.caustics.lighting/lightPosition": {
+  "peak": 14.99
+ },
+ "ec.sim.caustics.lighting/lightType": {
+  "peak": 8.92
+ },
+ "ec.sim.caustics.material/diffuse": {
+  "peak": 7.05
+ },
+ "ec.sim.caustics.material/highlightSharpness": {
+  "peak": 8.21
+ },
+ "ec.sim.caustics.material/specular": {
+  "peak": 30.55
+ },
+ "ec.sim.caustics.sky/convergence": {
+  "peak": 0.0
+ },
+ "ec.sim.caustics.sky/intensity": {
+  "peak": 0.0
+ },
+ "ec.sim.caustics.sky/scaling": {
+  "peak": 0.0
+ },
+ "ec.sim.caustics.water/smoothing": {
+  "peak": 0.0
+ },
+ "ec.sim.caustics.water/surfaceColor": {
+  "peak": 18.18
+ },
+ "ec.sim.caustics.water/surfaceOpacity": {
+  "peak": 79.35
+ },
+ "ec.sim.caustics.water/waveHeight": {
+  "peak": 0.0
+ },
+ "ec.sim.ccballaction.ballSize": {
+  "peak": 97.76
+ },
+ "ec.sim.ccballaction.gridSpacing": {
+  "peak": 18.51
+ },
+ "ec.sim.ccballaction.rotation": {
+  "peak": 17.88
+ },
+ "ec.sim.ccballaction.scatter": {
+  "peak": 17.82
+ },
+ "ec.sim.ccballaction.twistAngle": {
+  "peak": 17.23
+ },
+ "ec.sim.ccbubbles.bubbleAmount": {
+  "peak": 56.4
+ },
+ "ec.sim.ccbubbles.bubbleSize": {
+  "peak": 109.73
+ },
+ "ec.sim.ccbubbles.bubbleSpeed": {
+  "peak": 42.02
+ },
+ "ec.sim.ccbubbles.reflectionType": {
+  "peak": 7.33
+ },
+ "ec.sim.ccbubbles.shadingType": {
+  "peak": 6.6
+ },
+ "ec.sim.ccbubbles.wobbleAmplitude": {
+  "peak": 28.72
+ },
+ "ec.sim.ccbubbles.wobbleFrequency": {
+  "peak": 21.98
+ },
+ "ec.sim.ccdrizzle.displacement": {
+  "peak": 6.07
+ },
+ "ec.sim.ccdrizzle.dripRate": {
+  "peak": 8.34
+ },
+ "ec.sim.ccdrizzle.light/lightColor": {
+  "peak": 0.85
+ },
+ "ec.sim.ccdrizzle.light/lightDirection": {
+  "peak": 1.86
+ },
+ "ec.sim.ccdrizzle.light/lightHeight": {
+  "peak": 5.58
+ },
+ "ec.sim.ccdrizzle.light/lightIntensity": {
+  "peak": 3.12
+ },
+ "ec.sim.ccdrizzle.longevity": {
+  "peak": 4.28
+ },
+ "ec.sim.ccdrizzle.rippleHeight": {
+  "peak": 7.39
+ },
+ "ec.sim.ccdrizzle.rippling": {
+  "peak": 7.09
+ },
+ "ec.sim.ccdrizzle.shading/ambient": {
+  "peak": 5.74
+ },
+ "ec.sim.ccdrizzle.shading/diffuse": {
+  "peak": 3.73
+ },
+ "ec.sim.ccdrizzle.shading/roughness": {
+  "peak": 20.17
+ },
+ "ec.sim.ccdrizzle.shading/specular": {
+  "peak": 3.12
+ },
+ "ec.sim.ccdrizzle.spreading": {
+  "peak": 6.49
+ },
+ "ec.sim.cchair.density": {
+  "peak": 12.19
+ },
+ "ec.sim.cchair.hairColor/brightness": {
+  "peak": 15.89
+ },
+ "ec.sim.cchair.hairColor/colorInheritance": {
+  "peak": 3.22
+ },
+ "ec.sim.cchair.hairColor/hairColor": {
+  "peak": 6.33
+ },
+ "ec.sim.cchair.hairColor/opacity": {
+  "peak": 6.18
+ },
+ "ec.sim.cchair.hairfallMap/addNoise": {
+  "peak": 0.0
+ },
+ "ec.sim.cchair.hairfallMap/mapStrength": {
+  "peak": 0.0
+ },
+ "ec.sim.cchair.length": {
+  "peak": 10.65
+ },
+ "ec.sim.cchair.light/lightDirection": {
+  "peak": 3.29
+ },
+ "ec.sim.cchair.light/lightIntensity": {
+  "peak": 11.1
+ },
+ "ec.sim.cchair.randomSeed": {
+  "peak": 8.41
+ },
+ "ec.sim.cchair.shading/ambient": {
+  "peak": 4.97
+ },
+ "ec.sim.cchair.shading/diffuse": {
+  "peak": 2.96
+ },
+ "ec.sim.cchair.shading/roughness": {
+  "peak": 2.99
+ },
+ "ec.sim.cchair.shading/specular": {
+  "peak": 3.74
+ },
+ "ec.sim.cchair.thickness": {
+  "peak": 13.18
+ },
+ "ec.sim.cchair.weight": {
+  "peak": 5.77
+ },
+ "ec.sim.ccmrmercury.animation": {
+  "peak": 8.6
+ },
+ "ec.sim.ccmrmercury.birthRate": {
+  "peak": 15.54
+ },
+ "ec.sim.ccmrmercury.blobBirthSize": {
+  "peak": 17.53
+ },
+ "ec.sim.ccmrmercury.blobDeathSize": {
+  "peak": 8.97
+ },
+ "ec.sim.ccmrmercury.blobInfluence": {
+  "peak": 27.18
+ },
+ "ec.sim.ccmrmercury.direction": {
+  "peak": 9.75
+ },
+ "ec.sim.ccmrmercury.extra": {
+  "peak": 7.65
+ },
+ "ec.sim.ccmrmercury.gravity": {
+  "peak": 5.78
+ },
+ "ec.sim.ccmrmercury.light/lightDirection": {
+  "peak": 6.19
+ },
+ "ec.sim.ccmrmercury.light/lightHeight": {
+  "peak": 8.11
+ },
+ "ec.sim.ccmrmercury.light/lightIntensity": {
+  "peak": 18.67
+ },
+ "ec.sim.ccmrmercury.longevity": {
+  "peak": 2.25
+ },
+ "ec.sim.ccmrmercury.producer": {
+  "peak": 13.67
+ },
+ "ec.sim.ccmrmercury.radiusX": {
+  "peak": 13.39
+ },
+ "ec.sim.ccmrmercury.radiusY": {
+  "peak": 15.17
+ },
+ "ec.sim.ccmrmercury.resistance": {
+  "peak": 7.55
+ },
+ "ec.sim.ccmrmercury.shading/ambient": {
+  "peak": 14.55
+ },
+ "ec.sim.ccmrmercury.shading/diffuse": {
+  "peak": 14.28
+ },
+ "ec.sim.ccmrmercury.shading/metal": {
+  "peak": 1.08
+ },
+ "ec.sim.ccmrmercury.shading/roughness": {
+  "peak": 11.38
+ },
+ "ec.sim.ccmrmercury.shading/specular": {
+  "peak": 3.03
+ },
+ "ec.sim.ccmrmercury.velocity": {
+  "peak": 14.97
+ },
+ "ec.sim.ccparticlesystems2.birthRate": {
+  "peak": 7.89
+ },
+ "ec.sim.ccparticlesystems2.longevity": {
+  "peak": 1.2
+ },
+ "ec.sim.ccparticlesystems2.particle/birthColor": {
+  "peak": 0.76
+ },
+ "ec.sim.ccparticlesystems2.particle/birthSize": {
+  "peak": 1.22
+ },
+ "ec.sim.ccparticlesystems2.particle/deathColor": {
+  "peak": 2.64
+ },
+ "ec.sim.ccparticlesystems2.particle/deathSize": {
+  "peak": 13.31
+ },
+ "ec.sim.ccparticlesystems2.particle/maxOpacity": {
+  "peak": 0.63
+ },
+ "ec.sim.ccparticlesystems2.particle/particleType": {
+  "peak": 8.26
+ },
+ "ec.sim.ccparticlesystems2.particle/sizeVariation": {
+  "peak": 0.88
+ },
+ "ec.sim.ccparticlesystems2.particle/transferMode": {
+  "peak": 0.0
+ },
+ "ec.sim.ccparticlesystems2.physics/animation": {
+  "peak": 2.75
+ },
+ "ec.sim.ccparticlesystems2.physics/direction": {
+  "peak": 3.02
+ },
+ "ec.sim.ccparticlesystems2.physics/extra": {
+  "peak": 3.03
+ },
+ "ec.sim.ccparticlesystems2.physics/gravity": {
+  "peak": 3.18
+ },
+ "ec.sim.ccparticlesystems2.physics/resistance": {
+  "peak": 2.34
+ },
+ "ec.sim.ccparticlesystems2.physics/velocity": {
+  "peak": 2.33
+ },
+ "ec.sim.ccparticlesystems2.producer/position": {
+  "peak": 3.23
+ },
+ "ec.sim.ccparticlesystems2.producer/radiusX": {
+  "peak": 3.3
+ },
+ "ec.sim.ccparticlesystems2.producer/radiusY": {
+  "peak": 3.38
+ },
+ "ec.sim.ccparticlesystems2.randomSeed": {
+  "peak": 3.45
+ },
+ "ec.sim.ccparticleworld.birthRate": {
+  "peak": 1.22
+ },
+ "ec.sim.ccparticleworld.extras/effectCamera/distance": {
+  "peak": 0.56
+ },
+ "ec.sim.ccparticleworld.extras/effectCamera/fov": {
+  "peak": 3.39
+ },
+ "ec.sim.ccparticleworld.extras/effectCamera/rotationX": {
+  "peak": 0.8
+ },
+ "ec.sim.ccparticleworld.extras/effectCamera/rotationY": {
+  "peak": 0.81
+ },
+ "ec.sim.ccparticleworld.extras/effectCamera/rotationZ": {
+  "peak": 0.88
+ },
+ "ec.sim.ccparticleworld.extras/randomSeed": {
+  "peak": 0.9
+ },
+ "ec.sim.ccparticleworld.longevity": {
+  "peak": 0.37
+ },
+ "ec.sim.ccparticleworld.particle/birthColor": {
+  "peak": 0.81
+ },
+ "ec.sim.ccparticleworld.particle/birthSize": {
+  "peak": 3.76
+ },
+ "ec.sim.ccparticleworld.particle/deathSize": {
+  "peak": 2.48
+ },
+ "ec.sim.ccparticleworld.particle/maxOpacity": {
+  "peak": 0.58
+ },
+ "ec.sim.ccparticleworld.particle/particleType": {
+  "peak": 2.03
+ },
+ "ec.sim.ccparticleworld.particle/sizeVariation": {
+  "peak": 0.91
+ },
+ "ec.sim.ccparticleworld.physics/animation": {
+  "peak": 0.74
+ },
+ "ec.sim.ccparticleworld.physics/directionAxis/axisX": {
+  "peak": 0.77
+ },
+ "ec.sim.ccparticleworld.physics/directionAxis/axisY": {
+  "peak": 0.0
+ },
+ "ec.sim.ccparticleworld.physics/directionAxis/axisZ": {
+  "peak": 0.62
+ },
+ "ec.sim.ccparticleworld.physics/extra": {
+  "peak": 0.71
+ },
+ "ec.sim.ccparticleworld.physics/gravity": {
+  "peak": 0.78
+ },
+ "ec.sim.ccparticleworld.physics/gravityVector/gravityX": {
+  "peak": 0.79
+ },
+ "ec.sim.ccparticleworld.physics/gravityVector/gravityY": {
+  "peak": 0.84
+ },
+ "ec.sim.ccparticleworld.physics/gravityVector/gravityZ": {
+  "peak": 0.81
+ },
+ "ec.sim.ccparticleworld.physics/resistance": {
+  "peak": 0.58
+ },
+ "ec.sim.ccparticleworld.physics/velocity": {
+  "peak": 0.96
+ },
+ "ec.sim.ccparticleworld.producer/producerX": {
+  "peak": 2.18
+ },
+ "ec.sim.ccparticleworld.producer/producerY": {
+  "peak": 0.54
+ },
+ "ec.sim.ccparticleworld.producer/producerZ": {
+  "peak": 0.54
+ },
+ "ec.sim.ccparticleworld.producer/radiusX": {
+  "peak": 0.97
+ },
+ "ec.sim.ccparticleworld.producer/radiusY": {
+  "peak": 1.1
+ },
+ "ec.sim.ccparticleworld.producer/radiusZ": {
+  "peak": 0.77
+ },
+ "ec.sim.ccpixelpolly.directionRandomness": {
+  "peak": 64.08
+ },
+ "ec.sim.ccpixelpolly.enableDepthSort": {
+  "peak": 8.93
+ },
+ "ec.sim.ccpixelpolly.force": {
+  "peak": 90.01
+ },
+ "ec.sim.ccpixelpolly.forceCenter": {
+  "peak": 78.14
+ },
+ "ec.sim.ccpixelpolly.gravity": {
+  "peak": 60.74
+ },
+ "ec.sim.ccpixelpolly.gridSpacing": {
+  "peak": 66.51
+ },
+ "ec.sim.ccpixelpolly.object": {
+  "peak": 12.51
+ },
+ "ec.sim.ccpixelpolly.speedRandomness": {
+  "peak": 51.66
+ },
+ "ec.sim.ccpixelpolly.spinning": {
+  "peak": 15.53
+ },
+ "ec.sim.ccpixelpolly.startTime": {
+  "peak": 124.16
+ },
+ "ec.sim.ccrainfall.color": {
+  "peak": 3.54
+ },
+ "ec.sim.ccrainfall.compositeWithOriginal": {
+  "peak": 7.8
+ },
+ "ec.sim.ccrainfall.drops": {
+  "peak": 13.04
+ },
+ "ec.sim.ccrainfall.extras/appearance": {
+  "peak": 5.44
+ },
+ "ec.sim.ccrainfall.extras/offset": {
+  "peak": 5.89
+ },
+ "ec.sim.ccrainfall.extras/randomSeed": {
+  "peak": 5.95
+ },
+ "ec.sim.ccrainfall.opacity": {
+  "peak": 13.53
+ },
+ "ec.sim.ccrainfall.sceneDepth": {
+  "peak": 5.1
+ },
+ "ec.sim.ccrainfall.size": {
+  "peak": 27.61
+ },
+ "ec.sim.ccrainfall.speed": {
+  "peak": 8.7
+ },
+ "ec.sim.ccrainfall.spread": {
+  "peak": 5.85
+ },
+ "ec.sim.ccrainfall.transferMode": {
+  "peak": 0.0
+ },
+ "ec.sim.ccrainfall.wind": {
+  "peak": 5.99
+ },
+ "ec.sim.ccrainfall.windVariation": {
+  "peak": 0.0
+ },
+ "ec.sim.ccscatterize.leftTwist": {
+  "peak": 36.07
+ },
+ "ec.sim.ccscatterize.rightTwist": {
+  "peak": 35.39
+ },
+ "ec.sim.ccscatterize.scatter": {
+  "peak": 73.43
+ },
+ "ec.sim.ccscatterize.transferMode": {
+  "peak": 40.05
+ },
+ "ec.sim.ccsnowfall.color": {
+  "peak": 6.33
+ },
+ "ec.sim.ccsnowfall.compositeWithOriginal": {
+  "peak": 7.87
+ },
+ "ec.sim.ccsnowfall.extras/offset": {
+  "peak": 13.12
+ },
+ "ec.sim.ccsnowfall.extras/randomSeed": {
+  "peak": 13.23
+ },
+ "ec.sim.ccsnowfall.flakes": {
+  "peak": 22.08
+ },
+ "ec.sim.ccsnowfall.opacity": {
+  "peak": 7.73
+ },
+ "ec.sim.ccsnowfall.sceneDepth": {
+  "peak": 9.52
+ },
+ "ec.sim.ccsnowfall.size": {
+  "peak": 66.22
+ },
+ "ec.sim.ccsnowfall.sizeVariation": {
+  "peak": 6.36
+ },
+ "ec.sim.ccsnowfall.speed": {
+  "peak": 13.09
+ },
+ "ec.sim.ccsnowfall.speedVariation": {
+  "peak": 12.73
+ },
+ "ec.sim.ccsnowfall.spread": {
+  "peak": 12.82
+ },
+ "ec.sim.ccsnowfall.transferMode": {
+  "peak": 0.0
+ },
+ "ec.sim.ccsnowfall.wiggle/wiggleAmount": {
+  "peak": 12.62
+ },
+ "ec.sim.ccsnowfall.wiggle/wiggleAmountVariation": {
+  "peak": 8.72
+ },
+ "ec.sim.ccsnowfall.wiggle/wiggleFrequency": {
+  "peak": 11.77
+ },
+ "ec.sim.ccsnowfall.wiggle/wiggleFrequencyVariation": {
+  "peak": 10.43
+ },
+ "ec.sim.ccsnowfall.wind": {
+  "peak": 13.23
+ },
+ "ec.sim.ccsnowfall.windVariation": {
+  "peak": 10.54
+ },
+ "ec.sim.ccstarburst.blendWithOriginal": {
+  "peak": 59.71
+ },
+ "ec.sim.ccstarburst.gridSpacing": {
+  "peak": 77.66
+ },
+ "ec.sim.ccstarburst.phase": {
+  "peak": 73.91
+ },
+ "ec.sim.ccstarburst.scatter": {
+  "peak": 58.36
+ },
+ "ec.sim.ccstarburst.size": {
+  "peak": 106.01
+ },
+ "ec.sim.ccstarburst.speed": {
+  "peak": 73.18
+ },
+ "ec.sim.foam.bubbles/growthSpeed": {
+  "peak": 0.97
+ },
+ "ec.sim.foam.bubbles/lifespan": {
+  "peak": 0.63
+ },
+ "ec.sim.foam.bubbles/size": {
+  "peak": 2.31
+ },
+ "ec.sim.foam.bubbles/sizeVariance": {
+  "peak": 0.79
+ },
+ "ec.sim.foam.bubbles/strength": {
+  "peak": 0.0
+ },
+ "ec.sim.foam.flowMap/flowMapSteepness": {
+  "peak": 0.86
+ },
+ "ec.sim.foam.flowMap/simulationQuality": {
+  "peak": 0.59
+ },
+ "ec.sim.foam.physics/initialSpeed": {
+  "peak": 0.64
+ },
+ "ec.sim.foam.physics/repulsion": {
+  "peak": 0.85
+ },
+ "ec.sim.foam.physics/stickiness": {
+  "peak": 0.35
+ },
+ "ec.sim.foam.physics/turbulence": {
+  "peak": 1.01
+ },
+ "ec.sim.foam.physics/viscosity": {
+  "peak": 0.95
+ },
+ "ec.sim.foam.physics/windDirection": {
+  "peak": 1.03
+ },
+ "ec.sim.foam.physics/windSpeed": {
+  "peak": 1.09
+ },
+ "ec.sim.foam.physics/wobbleAmount": {
+  "peak": 0.39
+ },
+ "ec.sim.foam.producer/producerOrientation": {
+  "peak": 0.93
+ },
+ "ec.sim.foam.producer/producerPoint": {
+  "peak": 1.25
+ },
+ "ec.sim.foam.producer/producerXSize": {
+  "peak": 1.26
+ },
+ "ec.sim.foam.producer/producerYSize": {
+  "peak": 1.25
+ },
+ "ec.sim.foam.producer/productionRate": {
+  "peak": 2.25
+ },
+ "ec.sim.foam.randomSeed": {
+  "peak": 1.02
+ },
+ "ec.sim.foam.rendering/bubbleTexture": {
+  "peak": 0.89
+ },
+ "ec.sim.foam.universeSize": {
+  "peak": 0.63
+ },
+ "ec.sim.foam.view": {
+  "peak": 62.69
+ },
+ "ec.sim.foam.zoom": {
+  "peak": 9.32
+ },
+ "ec.sim.particleplayground.cannon/barrelAngle": {
+  "peak": 114.36
+ },
+ "ec.sim.particleplayground.cannon/barrelRadius": {
+  "peak": 114.36
+ },
+ "ec.sim.particleplayground.cannon/cannonColor": {
+  "peak": 3.04
+ },
+ "ec.sim.particleplayground.cannon/cannonParticleRadius": {
+  "peak": 1.67
+ },
+ "ec.sim.particleplayground.cannon/cannonPosition": {
+  "peak": 121.17
+ },
+ "ec.sim.particleplayground.cannon/directionRandomSpread": {
+  "peak": 10.14
+ },
+ "ec.sim.particleplayground.cannon/particlesPerSecond": {
+  "peak": 9.74
+ },
+ "ec.sim.particleplayground.cannon/velocity": {
+  "peak": 43.54
+ },
+ "ec.sim.particleplayground.cannon/velocityRandomSpread": {
+  "peak": 12.75
+ },
+ "ec.sim.particleplayground.cannonEnabled": {
+  "peak": 81.4
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/affects/ageFeather": {
+  "peak": 2.63
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/affects/olderYoungerThan": {
+  "peak": 5.32
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/affects/particlesFrom": {
+  "peak": 5.3
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/blueMax": {
+  "peak": 1.65
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/blueMin": {
+  "peak": 4.84
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/blueOperator": {
+  "peak": 4.17
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/greenMax": {
+  "peak": 1.68
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/greenMin": {
+  "peak": 4.72
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/greenOperator": {
+  "peak": 4.59
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/mapBlueTo": {
+  "peak": 5.95
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/mapGreenTo": {
+  "peak": 5.36
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/mapRedTo": {
+  "peak": 5.49
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/redMax": {
+  "peak": 5.62
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/redMin": {
+  "peak": 3.46
+ },
+ "ec.sim.particleplayground.ephemeralPropertyMapper/redOperator": {
+  "peak": 1.61
+ },
+ "ec.sim.particleplayground.exploderEnabled": {
+  "peak": 86.8
+ },
+ "ec.sim.particleplayground.gravity/affects/ageFeather": {
+  "peak": 2.67
+ },
+ "ec.sim.particleplayground.gravity/affects/olderYoungerThan": {
+  "peak": 29.48
+ },
+ "ec.sim.particleplayground.gravity/affects/particlesFrom": {
+  "peak": 114.36
+ },
+ "ec.sim.particleplayground.gravity/gravityDirection": {
+  "peak": 114.36
+ },
+ "ec.sim.particleplayground.gravity/gravityForce": {
+  "peak": 35.44
+ },
+ "ec.sim.particleplayground.gravity/gravityForceRandomSpread": {
+  "peak": 23.99
+ },
+ "ec.sim.particleplayground.grid/gridColor": {
+  "peak": 1.61
+ },
+ "ec.sim.particleplayground.grid/gridHeight": {
+  "peak": 5.61
+ },
+ "ec.sim.particleplayground.grid/gridParticleRadius": {
+  "peak": 3.43
+ },
+ "ec.sim.particleplayground.grid/gridPosition": {
+  "peak": 5.47
+ },
+ "ec.sim.particleplayground.grid/gridWidth": {
+  "peak": 2.63
+ },
+ "ec.sim.particleplayground.grid/particlesAcross": {
+  "peak": 5.45
+ },
+ "ec.sim.particleplayground.grid/particlesDown": {
+  "peak": 5.4
+ },
+ "ec.sim.particleplayground.gridEnabled": {
+  "peak": 4.85
+ },
+ "ec.sim.particleplayground.layerExploder/radiusOfNewParticles": {
+  "peak": 34.19
+ },
+ "ec.sim.particleplayground.layerExploder/velocityDispersion": {
+  "peak": 26.7
+ },
+ "ec.sim.particleplayground.layerMap/affects/ageFeather": {
+  "peak": 5.39
+ },
+ "ec.sim.particleplayground.layerMap/affects/olderYoungerThan": {
+  "peak": 105.23
+ },
+ "ec.sim.particleplayground.layerMap/affects/particlesFrom": {
+  "peak": 105.23
+ },
+ "ec.sim.particleplayground.layerMap/timeOffset": {
+  "peak": 8.2
+ },
+ "ec.sim.particleplayground.layerMap/timeOffsetType": {
+  "peak": 7.44
+ },
+ "ec.sim.particleplayground.layerMapEnabled": {
+  "peak": 105.23
+ },
+ "ec.sim.particleplayground.mapperEnabled": {
+  "peak": 8.33
+ },
+ "ec.sim.particleplayground.options/autoOrientRotation": {
+  "peak": 147.93
+ },
+ "ec.sim.particleplayground.particleExploder/affects/ageFeather": {
+  "peak": 1.61
+ },
+ "ec.sim.particleplayground.particleExploder/affects/olderYoungerThan": {
+  "peak": 4.35
+ },
+ "ec.sim.particleplayground.particleExploder/affects/particlesFrom": {
+  "peak": 4.56
+ },
+ "ec.sim.particleplayground.particleExploder/radiusOfNewParticles": {
+  "peak": 2.63
+ },
+ "ec.sim.particleplayground.particleExploder/velocityDispersion": {
+  "peak": 4.59
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/affects/ageFeather": {
+  "peak": 1.73
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/affects/olderYoungerThan": {
+  "peak": 1.71
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/affects/particlesFrom": {
+  "peak": 3.25
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/blueMax": {
+  "peak": 114.36
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/blueMin": {
+  "peak": 5.4
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/greenMax": {
+  "peak": 2.27
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/greenMin": {
+  "peak": 1.81
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/mapBlueTo": {
+  "peak": 3.72
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/mapGreenTo": {
+  "peak": 4.18
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/mapRedTo": {
+  "peak": 3.72
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/redMax": {
+  "peak": 4.76
+ },
+ "ec.sim.particleplayground.persistentPropertyMapper/redMin": {
+  "peak": 2.64
+ },
+ "ec.sim.particleplayground.randomSeed": {
+  "peak": 29.02
+ },
+ "ec.sim.particleplayground.repel/affects/ageFeather": {
+  "peak": 2.62
+ },
+ "ec.sim.particleplayground.repel/affects/olderYoungerThan": {
+  "peak": 2.63
+ },
+ "ec.sim.particleplayground.repel/affects/particlesFrom": {
+  "peak": 1.64
+ },
+ "ec.sim.particleplayground.repel/repelForce": {
+  "peak": 5.11
+ },
+ "ec.sim.particleplayground.repel/repelForceRadius": {
+  "peak": 1.61
+ },
+ "ec.sim.particleplayground.wall/affects/ageFeather": {
+  "peak": 3.08
+ },
+ "ec.sim.particleplayground.wall/affects/olderYoungerThan": {
+  "peak": 1.61
+ },
+ "ec.sim.particleplayground.wall/affects/particlesFrom": {
+  "peak": 1.63
+ },
+ "ec.sim.particleplayground.wall/wallBoundary": {
+  "peak": 1.67
+ },
+ "ec.sim.shatter.cameraPosition/cameraZ": {
+  "peak": 1.0
+ },
+ "ec.sim.shatter.cameraPosition/focalLength": {
+  "peak": 1.14
+ },
+ "ec.sim.shatter.cameraPosition/xRotation": {
+  "peak": 3.34
+ },
+ "ec.sim.shatter.cameraPosition/xyPosition": {
+  "peak": 3.55
+ },
+ "ec.sim.shatter.cameraPosition/yRotation": {
+  "peak": 3.1
+ },
+ "ec.sim.shatter.cameraPosition/zRotation": {
+  "peak": 3.53
+ },
+ "ec.sim.shatter.cameraSystem": {
+  "peak": 0.0
+ },
+ "ec.sim.shatter.force1/force1Depth": {
+  "peak": 8.78
+ },
+ "ec.sim.shatter.force1/force1Position": {
+  "peak": 12.43
+ },
+ "ec.sim.shatter.force1/force1Radius": {
+  "peak": 21.6
+ },
+ "ec.sim.shatter.force1/force1Strength": {
+  "peak": 2.48
+ },
+ "ec.sim.shatter.force2/force2Radius": {
+  "peak": 21.62
+ },
+ "ec.sim.shatter.gradient/shatterThreshold": {
+  "peak": 0.0
+ },
+ "ec.sim.shatter.lighting/ambientLight": {
+  "peak": 1.28
+ },
+ "ec.sim.shatter.lighting/lightColor": {
+  "peak": 0.81
+ },
+ "ec.sim.shatter.lighting/lightIntensity": {
+  "peak": 1.29
+ },
+ "ec.sim.shatter.lighting/lightPosition": {
+  "peak": 0.35
+ },
+ "ec.sim.shatter.lighting/lightType": {
+  "peak": 0.22
+ },
+ "ec.sim.shatter.material/diffuse": {
+  "peak": 0.43
+ },
+ "ec.sim.shatter.material/specular": {
+  "peak": 129.39
+ },
+ "ec.sim.shatter.physics/gravity": {
+  "peak": 3.09
+ },
+ "ec.sim.shatter.physics/gravityDirection": {
+  "peak": 3.6
+ },
+ "ec.sim.shatter.physics/gravityInclination": {
+  "peak": 3.22
+ },
+ "ec.sim.shatter.physics/massVariance": {
+  "peak": 2.66
+ },
+ "ec.sim.shatter.physics/randomness": {
+  "peak": 4.37
+ },
+ "ec.sim.shatter.physics/rotationSpeed": {
+  "peak": 5.05
+ },
+ "ec.sim.shatter.physics/tumbleAxis": {
+  "peak": 1.92
+ },
+ "ec.sim.shatter.physics/viscosity": {
+  "peak": 2.65
+ },
+ "ec.sim.shatter.randomSeed": {
+  "peak": 3.57
+ },
+ "ec.sim.shatter.render": {
+  "peak": 12.43
+ },
+ "ec.sim.shatter.shape/direction": {
+  "peak": 39.99
+ },
+ "ec.sim.shatter.shape/extrusionDepth": {
+  "peak": 13.75
+ },
+ "ec.sim.shatter.shape/origin": {
+  "peak": 27.42
+ },
+ "ec.sim.shatter.shape/pattern": {
+  "peak": 40.25
+ },
+ "ec.sim.shatter.shape/repetitions": {
+  "peak": 61.03
+ },
+ "ec.sim.shatter.textures/backMode": {
+  "peak": 1.49
+ },
+ "ec.sim.shatter.textures/color": {
+  "peak": 1.2
+ },
+ "ec.sim.shatter.textures/frontMode": {
+  "peak": 129.39
+ },
+ "ec.sim.shatter.textures/opacity": {
+  "peak": 0.0
+ },
+ "ec.sim.shatter.textures/sideMode": {
+  "peak": 1.92
+ },
+ "ec.sim.shatter.view": {
+  "peak": 26.27
+ },
+ "ec.sim.waveworld.ground/height": {
+  "peak": 0.0
+ },
+ "ec.sim.waveworld.ground/steepness": {
+  "peak": 0.0
+ },
+ "ec.sim.waveworld.ground/waveStrength": {
+  "peak": 0.0
+ },
+ "ec.sim.waveworld.heightMapControls/brightness": {
+  "peak": 65.23
+ },
+ "ec.sim.waveworld.heightMapControls/contrast": {
+  "peak": 0.43
+ },
+ "ec.sim.waveworld.heightMapControls/gamma": {
+  "peak": 43.75
+ },
+ "ec.sim.waveworld.heightMapControls/transparency": {
+  "peak": 64.83
+ },
+ "ec.sim.waveworld.producer1/producer1Amplitude": {
+  "peak": 2.55
+ },
+ "ec.sim.waveworld.producer1/producer1Angle": {
+  "peak": 1.1
+ },
+ "ec.sim.waveworld.producer1/producer1Frequency": {
+  "peak": 1.93
+ },
+ "ec.sim.waveworld.producer1/producer1Length": {
+  "peak": 5.35
+ },
+ "ec.sim.waveworld.producer1/producer1Phase": {
+  "peak": 2.22
+ },
+ "ec.sim.waveworld.producer1/producer1Position": {
+  "peak": 3.52
+ },
+ "ec.sim.waveworld.producer1/producer1Type": {
+  "peak": 1.84
+ },
+ "ec.sim.waveworld.producer1/producer1Width": {
+  "peak": 5.74
+ },
+ "ec.sim.waveworld.producer2/producer2Amplitude": {
+  "peak": 8.96
+ },
+ "ec.sim.waveworld.simulation/damping": {
+  "peak": 2.05
+ },
+ "ec.sim.waveworld.simulation/gridResolution": {
+  "peak": 27.43
+ },
+ "ec.sim.waveworld.simulation/preRoll": {
+  "peak": 14.29
+ },
+ "ec.sim.waveworld.simulation/reflectEdges": {
+  "peak": 0.0
+ },
+ "ec.sim.waveworld.simulation/waveSpeed": {
+  "peak": 13.32
+ },
+ "ec.sim.waveworld.view": {
+  "peak": 51.48
+ },
+ "ec.sim.waveworld.wireframeControls/horizontalRotation": {
+  "peak": 19.68
+ },
+ "ec.sim.waveworld.wireframeControls/verticalRotation": {
+  "peak": 23.05
+ },
+ "ec.sim.waveworld.wireframeControls/verticalScale": {
+  "peak": 2.55
+ },
+ "ec.stylize.brushstrokes.blendWithOriginal": {
+  "peak": 1.96
+ },
+ "ec.stylize.brushstrokes.brushSize": {
+  "peak": 4.97
+ },
+ "ec.stylize.brushstrokes.strokeAngle": {
+  "peak": 2.22
+ },
+ "ec.stylize.brushstrokes.strokeDensity": {
+  "peak": 3.41
+ },
+ "ec.stylize.brushstrokes.strokeLength": {
+  "peak": 7.46
+ },
+ "ec.stylize.cartoon.advanced/edgeBlackLevel": {
+  "peak": 58.91
+ },
+ "ec.stylize.cartoon.advanced/edgeContrast": {
+  "peak": 3.43
+ },
+ "ec.stylize.cartoon.advanced/edgeEnhancement": {
+  "peak": 3.31
+ },
+ "ec.stylize.cartoon.detailRadius": {
+  "peak": 10.21
+ },
+ "ec.stylize.cartoon.detailThreshold": {
+  "peak": 10.79
+ },
+ "ec.stylize.cartoon.edge/edgeOpacity": {
+  "peak": 14.05
+ },
+ "ec.stylize.cartoon.edge/edgeSoftness": {
+  "peak": 2.51
+ },
+ "ec.stylize.cartoon.edge/edgeThreshold": {
+  "peak": 7.96
+ },
+ "ec.stylize.cartoon.edge/edgeWidth": {
+  "peak": 18.27
+ },
+ "ec.stylize.cartoon.fill/shadingSmoothness": {
+  "peak": 2.01
+ },
+ "ec.stylize.cartoon.fill/shadingSteps": {
+  "peak": 3.96
+ },
+ "ec.stylize.cartoon.render": {
+  "peak": 15.56
+ },
+ "ec.stylize.ccblockload.bilinear": {
+  "peak": 0.0
+ },
+ "ec.stylize.ccblockload.completion": {
+  "peak": 125.55
+ },
+ "ec.stylize.ccblockload.scanlines": {
+  "peak": 0.0
+ },
+ "ec.stylize.ccblockload.smoothing": {
+  "peak": 0.0
+ },
+ "ec.stylize.ccblockload.startCleared": {
+  "peak": 125.99
+ },
+ "ec.stylize.ccburnfilm.burn": {
+  "peak": 10.21
+ },
+ "ec.stylize.ccburnfilm.center": {
+  "peak": 2.06
+ },
+ "ec.stylize.ccglass.ambient": {
+  "peak": 7.21
+ },
+ "ec.stylize.ccglass.diffuse": {
+  "peak": 12.19
+ },
+ "ec.stylize.ccglass.displacement": {
+  "peak": 36.45
+ },
+ "ec.stylize.ccglass.height": {
+  "peak": 15.24
+ },
+ "ec.stylize.ccglass.lightColor": {
+  "peak": 65.38
+ },
+ "ec.stylize.ccglass.lightDirection": {
+  "peak": 16.54
+ },
+ "ec.stylize.ccglass.lightHeight": {
+  "peak": 6.3
+ },
+ "ec.stylize.ccglass.lightIntensity": {
+  "peak": 3.34
+ },
+ "ec.stylize.ccglass.lightPosition": {
+  "peak": 3.99
+ },
+ "ec.stylize.ccglass.lightType": {
+  "peak": 2.13
+ },
+ "ec.stylize.ccglass.metal": {
+  "peak": 27.26
+ },
+ "ec.stylize.ccglass.property": {
+  "peak": 32.44
+ },
+ "ec.stylize.ccglass.roughness": {
+  "peak": 5.52
+ },
+ "ec.stylize.ccglass.softness": {
+  "peak": 23.81
+ },
+ "ec.stylize.ccglass.specular": {
+  "peak": 5.31
+ },
+ "ec.stylize.cchextile.center": {
+  "peak": 129.42
+ },
+ "ec.stylize.cchextile.radius": {
+  "peak": 120.02
+ },
+ "ec.stylize.cchextile.render": {
+  "peak": 115.23
+ },
+ "ec.stylize.cchextile.rotate": {
+  "peak": 125.92
+ },
+ "ec.stylize.cchextile.smearing": {
+  "peak": 120.23
+ },
+ "ec.stylize.cckaleida.center": {
+  "peak": 85.22
+ },
+ "ec.stylize.cckaleida.mirroring": {
+  "peak": 67.25
+ },
+ "ec.stylize.cckaleida.rotation": {
+  "peak": 99.09
+ },
+ "ec.stylize.cckaleida.size": {
+  "peak": 110.46
+ },
+ "ec.stylize.ccmrsmoothie.colorLoop": {
+  "peak": 144.06
+ },
+ "ec.stylize.ccmrsmoothie.phase": {
+  "peak": 139.96
+ },
+ "ec.stylize.ccmrsmoothie.property": {
+  "peak": 108.89
+ },
+ "ec.stylize.ccmrsmoothie.sampleA": {
+  "peak": 46.25
+ },
+ "ec.stylize.ccmrsmoothie.sampleB": {
+  "peak": 126.83
+ },
+ "ec.stylize.ccmrsmoothie.smoothness": {
+  "peak": 148.92
+ },
+ "ec.stylize.ccplastic.ambient": {
+  "peak": 1.07
+ },
+ "ec.stylize.ccplastic.cutMax": {
+  "peak": 0.0
+ },
+ "ec.stylize.ccplastic.cutMin": {
+  "peak": 3.17
+ },
+ "ec.stylize.ccplastic.diffuse": {
+  "peak": 2.0
+ },
+ "ec.stylize.ccplastic.height": {
+  "peak": 9.99
+ },
+ "ec.stylize.ccplastic.lightColor": {
+  "peak": 69.93
+ },
+ "ec.stylize.ccplastic.lightDirection": {
+  "peak": 7.34
+ },
+ "ec.stylize.ccplastic.lightHeight": {
+  "peak": 29.4
+ },
+ "ec.stylize.ccplastic.lightIntensity": {
+  "peak": 22.88
+ },
+ "ec.stylize.ccplastic.lightPosition": {
+  "peak": 12.29
+ },
+ "ec.stylize.ccplastic.lightType": {
+  "peak": 7.18
+ },
+ "ec.stylize.ccplastic.metal": {
+  "peak": 6.53
+ },
+ "ec.stylize.ccplastic.property": {
+  "peak": 6.17
+ },
+ "ec.stylize.ccplastic.roughness": {
+  "peak": 24.26
+ },
+ "ec.stylize.ccplastic.softness": {
+  "peak": 5.25
+ },
+ "ec.stylize.ccplastic.specular": {
+  "peak": 22.88
+ },
+ "ec.stylize.ccthreshold.blend": {
+  "peak": 54.88
+ },
+ "ec.stylize.ccthreshold.channel": {
+  "peak": 107.82
+ },
+ "ec.stylize.ccthreshold.invert": {
+  "peak": 254.99
+ },
+ "ec.stylize.ccthreshold.threshold": {
+  "peak": 128.71
+ },
+ "ec.stylize.ccthresholdrgb.blend": {
+  "peak": 3.87
+ },
+ "ec.stylize.ccthresholdrgb.blueThreshold": {
+  "peak": 19.72
+ },
+ "ec.stylize.ccthresholdrgb.greenThreshold": {
+  "peak": 11.05
+ },
+ "ec.stylize.ccthresholdrgb.invertBlue": {
+  "peak": 83.9
+ },
+ "ec.stylize.ccthresholdrgb.invertGreen": {
+  "peak": 85.56
+ },
+ "ec.stylize.ccthresholdrgb.invertRed": {
+  "peak": 83.81
+ },
+ "ec.stylize.ccthresholdrgb.redThreshold": {
+  "peak": 34.13
+ },
+ "ec.stylize.ccvignette.amount": {
+  "peak": 11.27
+ },
+ "ec.stylize.ccvignette.angleOfView": {
+  "peak": 51.89
+ },
+ "ec.stylize.ccvignette.center": {
+  "peak": 11.07
+ },
+ "ec.stylize.ccvignette.pinHighlights": {
+  "peak": 3.28
+ },
+ "ec.stylize.coloremboss.blend": {
+  "peak": 3.56
+ },
+ "ec.stylize.coloremboss.contrast": {
+  "peak": 8.05
+ },
+ "ec.stylize.coloremboss.direction": {
+  "peak": 15.07
+ },
+ "ec.stylize.coloremboss.relief": {
+  "peak": 14.81
+ },
+ "ec.stylize.emboss.blend": {
+  "peak": 60.75
+ },
+ "ec.stylize.emboss.contrast": {
+  "peak": 7.56
+ },
+ "ec.stylize.emboss.direction": {
+  "peak": 15.48
+ },
+ "ec.stylize.emboss.relief": {
+  "peak": 18.5
+ },
+ "ec.stylize.findedges.blend": {
+  "peak": 63.31
+ },
+ "ec.stylize.findedges.invert": {
+  "peak": 241.24
+ },
+ "ec.stylize.glow.based": {
+  "peak": 33.83
+ },
+ "ec.stylize.glow.colors": {
+  "peak": 59.51
+ },
+ "ec.stylize.glow.glowDimensions": {
+  "peak": 9.3
+ },
+ "ec.stylize.glow.glowOperation": {
+  "peak": 68.66
+ },
+ "ec.stylize.glow.intensity": {
+  "peak": 2.95
+ },
+ "ec.stylize.glow.operation": {
+  "peak": 81.56
+ },
+ "ec.stylize.glow.radius": {
+  "peak": 12.0
+ },
+ "ec.stylize.glow.threshold": {
+  "peak": 64.34
+ },
+ "ec.stylize.mosaic.horizontal": {
+  "peak": 19.97
+ },
+ "ec.stylize.mosaic.sharpColors": {
+  "peak": 28.4
+ },
+ "ec.stylize.mosaic.vertical": {
+  "peak": 6.74
+ },
+ "ec.stylize.motiontile.horizontalPhaseShift": {
+  "peak": 0.0
+ },
+ "ec.stylize.motiontile.mirrorEdges": {
+  "peak": 119.06
+ },
+ "ec.stylize.motiontile.outputHeight": {
+  "peak": 112.9
+ },
+ "ec.stylize.motiontile.outputWidth": {
+  "peak": 112.83
+ },
+ "ec.stylize.motiontile.phase": {
+  "peak": 9.55
+ },
+ "ec.stylize.motiontile.tileCenter": {
+  "peak": 181.53
+ },
+ "ec.stylize.motiontile.tileHeight": {
+  "peak": 15.43
+ },
+ "ec.stylize.motiontile.tileWidth": {
+  "peak": 130.17
+ },
+ "ec.stylize.posterize.level": {
+  "peak": 2.12
+ },
+ "ec.stylize.roughenedges.complexity": {
+  "peak": 0.46
+ },
+ "ec.stylize.roughenedges.edgeSharpness": {
+  "peak": 60.77
+ },
+ "ec.stylize.roughenedges.edgeType": {
+  "peak": 5.23
+ },
+ "ec.stylize.roughenedges.evolutionOptions/randomSeed": {
+  "peak": 0.97
+ },
+ "ec.stylize.roughenedges.offset": {
+  "peak": 1.01
+ },
+ "ec.stylize.roughenedges.scale": {
+  "peak": 0.85
+ },
+ "ec.stylize.roughenedges.stretch": {
+  "peak": 0.91
+ },
+ "ec.stylize.scatter.amount": {
+  "peak": 90.8
+ },
+ "ec.stylize.scatter.grain": {
+  "peak": 30.56
+ },
+ "ec.stylize.scatter.randomizeEveryFrame": {
+  "peak": 75.65
+ },
+ "ec.stylize.strobe.blendWithOriginal": {
+  "peak": 65.21
+ },
+ "ec.stylize.strobe.randomStrobeProbability": {
+  "peak": 129.7
+ },
+ "ec.stylize.strobe.strobe": {
+  "peak": 254.99
+ },
+ "ec.stylize.strobe.strobeColor": {
+  "peak": 135.0
+ },
+ "ec.stylize.strobe.strobeDuration": {
+  "peak": 129.7
+ },
+ "ec.stylize.strobe.strobeOperator": {
+  "peak": 254.99
+ },
+ "ec.stylize.strobe.strobePeriod": {
+  "peak": 129.56
+ },
+ "ec.stylize.texturize.lightDirection": {
+  "peak": 1.92
+ },
+ "ec.stylize.texturize.textureContrast": {
+  "peak": 2.17
+ },
+ "ec.stylize.threshold.level": {
+  "peak": 128.22
+ },
+ "ec.time.ccforcemotionblur.motionBlurLevels": {
+  "peak": 0.0
+ },
+ "ec.time.ccforcemotionblur.nativeMotionBlur": {
+  "peak": 0.0
+ },
+ "ec.time.ccforcemotionblur.overrideShutterAngle": {
+  "peak": 3.85
+ },
+ "ec.time.ccforcemotionblur.shutterAngle": {
+  "peak": 5.12
+ },
+ "ec.time.ccwidetime.backwardSteps": {
+  "peak": 4.49
+ },
+ "ec.time.ccwidetime.forwardSteps": {
+  "peak": 4.42
+ },
+ "ec.time.echo.decay": {
+  "peak": 21.87
+ },
+ "ec.time.echo.echoOperator": {
+  "peak": 15.69
+ },
+ "ec.time.echo.echoTime": {
+  "peak": 12.48
+ },
+ "ec.time.echo.numberOfEchoes": {
+  "peak": 3.36
+ },
+ "ec.time.echo.startingIntensity": {
+  "peak": 73.12
+ },
+ "ec.time.pixelmotionblur.shutterAngle": {
+  "peak": 2.33
+ },
+ "ec.time.posterizetime.frameRate": {
+  "peak": 6.68
+ },
+ "ec.time.timedifference.absoluteDifference": {
+  "peak": 128.0
+ },
+ "ec.time.timedifference.alphaChannel": {
+  "peak": 0.0
+ },
+ "ec.time.timedifference.contrast": {
+  "peak": 4.82
+ },
+ "ec.time.timedifference.timeOffset": {
+  "peak": 8.58
+ },
+ "ec.time.timedisplacement.maxDisplacementTime": {
+  "peak": 5.02
+ },
+ "ec.time.timedisplacement.timeResolution": {
+  "peak": 6.87
+ },
+ "ec.time.timewarp.adjustTimeBy": {
+  "peak": 8.29
+ },
+ "ec.time.timewarp.matteChannel": {
+  "peak": 0.0
+ },
+ "ec.time.timewarp.method": {
+  "peak": 3.66
+ },
+ "ec.time.timewarp.motionBlur/enableMotionBlur": {
+  "peak": 1.04
+ },
+ "ec.time.timewarp.motionBlur/shutterAngle": {
+  "peak": 0.0
+ },
+ "ec.time.timewarp.motionBlur/shutterControl": {
+  "peak": 0.0
+ },
+ "ec.time.timewarp.motionBlur/shutterSamples": {
+  "peak": 0.0
+ },
+ "ec.time.timewarp.show": {
+  "peak": 0.0
+ },
+ "ec.time.timewarp.sourceCrops/bottomCrop": {
+  "peak": 1.3
+ },
+ "ec.time.timewarp.sourceCrops/leftCrop": {
+  "peak": 26.7
+ },
+ "ec.time.timewarp.sourceCrops/rightCrop": {
+  "peak": 26.06
+ },
+ "ec.time.timewarp.sourceCrops/topCrop": {
+  "peak": 2.22
+ },
+ "ec.time.timewarp.sourceFrame": {
+  "peak": 0.0
+ },
+ "ec.time.timewarp.speed": {
+  "peak": 9.26
+ },
+ "ec.time.timewarp.tuning/blockSize": {
+  "peak": 0.53
+ },
+ "ec.time.timewarp.tuning/buildFromOneImage": {
+  "peak": 3.51
+ },
+ "ec.time.timewarp.tuning/correctLuminanceChanges": {
+  "peak": 0.09
+ },
+ "ec.time.timewarp.tuning/errorThreshold": {
+  "peak": 0.64
+ },
+ "ec.time.timewarp.tuning/filtering": {
+  "peak": 0.18
+ },
+ "ec.time.timewarp.tuning/smoothing/globalSmoothness": {
+  "peak": 0.14
+ },
+ "ec.time.timewarp.tuning/smoothing/localSmoothness": {
+  "peak": 0.22
+ },
+ "ec.time.timewarp.tuning/smoothing/smoothingIterations": {
+  "peak": 0.31
+ },
+ "ec.time.timewarp.tuning/vectorDetail": {
+  "peak": 1.26
+ },
+ "ec.time.timewarp.tuning/weighting/blueWeighting": {
+  "peak": 0.24
+ },
+ "ec.time.timewarp.tuning/weighting/greenWeighting": {
+  "peak": 0.21
+ },
+ "ec.time.timewarp.tuning/weighting/redWeighting": {
+  "peak": 0.22
+ },
+ "ec.transition.blockdissolve.blockHeight": {
+  "peak": 5.21
+ },
+ "ec.transition.blockdissolve.blockWidth": {
+  "peak": 4.95
+ },
+ "ec.transition.blockdissolve.feather": {
+  "peak": 3.8
+ },
+ "ec.transition.cardwipe.backSelf": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cameraPosition/cameraZ": {
+  "peak": 8.36
+ },
+ "ec.transition.cardwipe.cameraPosition/focalLength": {
+  "peak": 8.36
+ },
+ "ec.transition.cardwipe.cameraPosition/transformOrder": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cameraPosition/xRotation": {
+  "peak": 44.74
+ },
+ "ec.transition.cardwipe.cameraPosition/xyPosition": {
+  "peak": 82.47
+ },
+ "ec.transition.cardwipe.cameraPosition/yRotation": {
+  "peak": 41.99
+ },
+ "ec.transition.cardwipe.cameraPosition/zRotation": {
+  "peak": 87.02
+ },
+ "ec.transition.cardwipe.cameraSystem": {
+  "peak": 6.13
+ },
+ "ec.transition.cardwipe.cardScale": {
+  "peak": 30.4
+ },
+ "ec.transition.cardwipe.columns": {
+  "peak": 8.38
+ },
+ "ec.transition.cardwipe.cornerPins/autoFocalLength": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cornerPins/focalLength": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cornerPins/lowerLeftCorner": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cornerPins/lowerRightCorner": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cornerPins/upperLeftCorner": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.cornerPins/upperRightCorner": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.flipAxis": {
+  "peak": 17.87
+ },
+ "ec.transition.cardwipe.flipDirection": {
+  "peak": 17.13
+ },
+ "ec.transition.cardwipe.flipOrder": {
+  "peak": 28.38
+ },
+ "ec.transition.cardwipe.lighting/ambientLight": {
+  "peak": 18.75
+ },
+ "ec.transition.cardwipe.lighting/lightColor": {
+  "peak": 50.3
+ },
+ "ec.transition.cardwipe.lighting/lightDepth": {
+  "peak": 94.19
+ },
+ "ec.transition.cardwipe.lighting/lightIntensity": {
+  "peak": 19.42
+ },
+ "ec.transition.cardwipe.lighting/lightPosition": {
+  "peak": 8.21
+ },
+ "ec.transition.cardwipe.lighting/lightType": {
+  "peak": 7.92
+ },
+ "ec.transition.cardwipe.material/diffuse": {
+  "peak": 8.5
+ },
+ "ec.transition.cardwipe.material/highlightSharpness": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.material/specular": {
+  "peak": 130.0
+ },
+ "ec.transition.cardwipe.positionJitter/jitterSpeed": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.positionJitter/xJitterAmount": {
+  "peak": 25.07
+ },
+ "ec.transition.cardwipe.positionJitter/yJitterAmount": {
+  "peak": 20.18
+ },
+ "ec.transition.cardwipe.positionJitter/zJitterAmount": {
+  "peak": 28.17
+ },
+ "ec.transition.cardwipe.randomSeed": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.rotationJitter/rotJitterSpeed": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.rotationJitter/xRotJitterAmount": {
+  "peak": 22.75
+ },
+ "ec.transition.cardwipe.rotationJitter/yRotJitterAmount": {
+  "peak": 18.44
+ },
+ "ec.transition.cardwipe.rotationJitter/zRotJitterAmount": {
+  "peak": 26.93
+ },
+ "ec.transition.cardwipe.rows": {
+  "peak": 15.05
+ },
+ "ec.transition.cardwipe.rowsAndColumns": {
+  "peak": 0.0
+ },
+ "ec.transition.cardwipe.timingRandomness": {
+  "peak": 26.46
+ },
+ "ec.transition.cardwipe.transitionWidth": {
+  "peak": 28.85
+ },
+ "ec.transition.ccglasswipe.displacementAmount": {
+  "peak": 3.06
+ },
+ "ec.transition.ccglasswipe.softness": {
+  "peak": 10.24
+ },
+ "ec.transition.ccgridwipe.border": {
+  "peak": 3.28
+ },
+ "ec.transition.ccgridwipe.center": {
+  "peak": 3.35
+ },
+ "ec.transition.ccgridwipe.reverse": {
+  "peak": 7.89
+ },
+ "ec.transition.ccgridwipe.rotation": {
+  "peak": 1.76
+ },
+ "ec.transition.ccgridwipe.shape": {
+  "peak": 3.5
+ },
+ "ec.transition.ccgridwipe.tiles": {
+  "peak": 1.5
+ },
+ "ec.transition.ccimagewipe.autoSoftness": {
+  "peak": 0.34
+ },
+ "ec.transition.ccimagewipe.blur": {
+  "peak": 3.3
+ },
+ "ec.transition.ccimagewipe.borderSoftness": {
+  "peak": 1.91
+ },
+ "ec.transition.ccimagewipe.inverseGradient": {
+  "peak": 9.09
+ },
+ "ec.transition.ccimagewipe.property": {
+  "peak": 6.53
+ },
+ "ec.transition.ccjaws.center": {
+  "peak": 20.22
+ },
+ "ec.transition.ccjaws.direction": {
+  "peak": 95.48
+ },
+ "ec.transition.ccjaws.height": {
+  "peak": 7.28
+ },
+ "ec.transition.ccjaws.shape": {
+  "peak": 0.52
+ },
+ "ec.transition.ccjaws.width": {
+  "peak": 15.37
+ },
+ "ec.transition.cclightwipe.center": {
+  "peak": 20.43
+ },
+ "ec.transition.cclightwipe.color": {
+  "peak": 6.34
+ },
+ "ec.transition.cclightwipe.colorFromSource": {
+  "peak": 10.78
+ },
+ "ec.transition.cclightwipe.direction": {
+  "peak": 0.0
+ },
+ "ec.transition.cclightwipe.intensity": {
+  "peak": 8.03
+ },
+ "ec.transition.cclightwipe.reverse": {
+  "peak": 28.43
+ },
+ "ec.transition.cclightwipe.shape": {
+  "peak": 19.62
+ },
+ "ec.transition.cclinesweep.direction": {
+  "peak": 2.88
+ },
+ "ec.transition.cclinesweep.flipDirection": {
+  "peak": 7.13
+ },
+ "ec.transition.cclinesweep.slant": {
+  "peak": 1.95
+ },
+ "ec.transition.cclinesweep.thickness": {
+  "peak": 2.02
+ },
+ "ec.transition.ccradialscalewipe.center": {
+  "peak": 69.1
+ },
+ "ec.transition.ccradialscalewipe.reverse": {
+  "peak": 71.7
+ },
+ "ec.transition.ccscalewipe.center": {
+  "peak": 133.69
+ },
+ "ec.transition.ccscalewipe.direction": {
+  "peak": 128.96
+ },
+ "ec.transition.cctwister.axis": {
+  "peak": 44.52
+ },
+ "ec.transition.cctwister.center": {
+  "peak": 46.15
+ },
+ "ec.transition.cctwister.shading": {
+  "peak": 13.27
+ },
+ "ec.transition.ccwarpomatic.blendSpan": {
+  "peak": 10.59
+ },
+ "ec.transition.ccwarpomatic.reactor": {
+  "peak": 13.0
+ },
+ "ec.transition.ccwarpomatic.smoothness": {
+  "peak": 7.61
+ },
+ "ec.transition.ccwarpomatic.warpAmount": {
+  "peak": 3.92
+ },
+ "ec.transition.ccwarpomatic.warpDirection": {
+  "peak": 2.98
+ },
+ "ec.transition.gradientwipe.gradientPlacement": {
+  "peak": 0.0
+ },
+ "ec.transition.gradientwipe.invert": {
+  "peak": 9.09
+ },
+ "ec.transition.gradientwipe.softness": {
+  "peak": 2.12
+ },
+ "ec.transition.iriswipe.center": {
+  "peak": 5.87
+ },
+ "ec.transition.iriswipe.feather": {
+  "peak": 0.83
+ },
+ "ec.transition.iriswipe.innerRadius": {
+  "peak": 0.0
+ },
+ "ec.transition.iriswipe.points": {
+  "peak": 1.24
+ },
+ "ec.transition.iriswipe.rotation": {
+  "peak": 0.47
+ },
+ "ec.transition.iriswipe.useInnerRadius": {
+  "peak": 9.02
+ },
+ "ec.transition.linearwipe.angle": {
+  "peak": 6.5
+ },
+ "ec.transition.linearwipe.feather": {
+  "peak": 0.84
+ },
+ "ec.transition.radialwipe.center": {
+  "peak": 5.64
+ },
+ "ec.transition.radialwipe.feather": {
+  "peak": 1.01
+ },
+ "ec.transition.radialwipe.startAngle": {
+  "peak": 4.76
+ },
+ "ec.transition.radialwipe.wipe": {
+  "peak": 9.45
+ },
+ "ec.transition.venetian.direction": {
+  "peak": 5.1
+ },
+ "ec.transition.venetian.feather": {
+  "peak": 4.85
+ },
+ "ec.transition.venetian.width": {
+  "peak": 5.15
+ },
+ "ec.utility.ccoverbrights.channel": {
+  "peak": 41.42
+ },
+ "ec.utility.cineon.conversionType": {
+  "peak": 47.49
+ },
+ "ec.utility.cineon.gamma": {
+  "peak": 5.59
+ },
+ "ec.utility.cineon.highlightRolloff": {
+  "peak": 1.01
+ },
+ "ec.utility.cineon.internalBlackPoint": {
+  "peak": 131.32
+ },
+ "ec.utility.cineon.internalWhitePoint": {
+  "peak": 3.0
+ },
+ "ec.utility.cineon.tenBitBlackPoint": {
+  "peak": 0.86
+ },
+ "ec.utility.cineon.tenBitWhitePoint": {
+  "peak": 20.71
+ },
+ "ec.utility.colorprofileconverter.inputProfile": {
+  "peak": 0.0
+ },
+ "ec.utility.colorprofileconverter.intent": {
+  "peak": 0.0
+ },
+ "ec.utility.colorprofileconverter.linearizeInputProfile": {
+  "peak": 9.91
+ },
+ "ec.utility.colorprofileconverter.linearizeOutputProfile": {
+  "peak": 9.91
+ },
+ "ec.utility.colorprofileconverter.outputProfile": {
+  "peak": 0.0
+ },
+ "ec.utility.colorprofileconverter.sceneRefCompensation": {
+  "peak": 0.0
+ },
+ "ec.utility.colorprofileconverter.useBlackPointCompensation": {
+  "peak": 0.0
+ },
+ "ec.utility.hdrcompander.gain": {
+  "peak": 94.64
+ },
+ "ec.utility.hdrcompander.gamma": {
+  "peak": 73.74
+ },
+ "ec.utility.hdrcompander.mode": {
+  "peak": 108.18
+ },
+ "ec.utility.hdrcompression.amount": {
+  "peak": 42.71
+ },
+ "ec.vr.digitalglitch.color/blueOffset": {
+  "peak": 3.21
+ },
+ "ec.vr.digitalglitch.color/greenOffset": {
+  "peak": 16.44
+ },
+ "ec.vr.digitalglitch.color/redOffset": {
+  "peak": 7.09
+ },
+ "ec.vr.digitalglitch.colorDistortion": {
+  "peak": 3.88
+ },
+ "ec.vr.digitalglitch.distortionComplexity": {
+  "peak": 28.76
+ },
+ "ec.vr.digitalglitch.distortionEvolution": {
+  "peak": 5.29
+ },
+ "ec.vr.digitalglitch.distortionRate": {
+  "peak": 30.09
+ },
+ "ec.vr.digitalglitch.frameLayout": {
+  "peak": 27.53
+ },
+ "ec.vr.digitalglitch.geometric/horizontalDisplacement": {
+  "peak": 49.01
+ },
+ "ec.vr.digitalglitch.geometric/verticalDisplacement": {
+  "peak": 5.82
+ },
+ "ec.vr.digitalglitch.geometricDistortion": {
+  "peak": 19.32
+ },
+ "ec.vr.digitalglitch.masterAmplitude": {
+  "peak": 59.46
+ },
+ "ec.vr.digitalglitch.randomSeed": {
+  "peak": 22.93
+ },
+ "ec.vr.digitalglitch.scanlineSpacing": {
+  "peak": 5.78
+ },
+ "ec.vr.digitalglitch.scanlines": {
+  "peak": 23.22
+ },
+ "ec.vr.digitalglitch.target/radius": {
+  "peak": 21.98
+ },
+ "echo_glow.color": {
+  "peak": 31.01
+ },
+ "echo_glow.decay": {
+  "peak": 6.15
+ },
+ "echo_glow.echoes": {
+  "peak": 4.41
+ },
+ "echo_glow.intensity": {
+  "peak": 17.78
+ },
+ "echo_glow.radius": {
+  "peak": 39.42
+ },
+ "echo_glow.spread": {
+  "peak": 1.02
+ },
+ "echo_glow.threshold": {
+  "peak": 7.07
+ },
+ "edge_glow.color": {
+  "peak": 30.25
+ },
+ "edge_glow.intensity": {
+  "peak": 5.99
+ },
+ "edge_glow.only": {
+  "peak": 99.3
+ },
+ "edge_glow.radius": {
+  "peak": 26.17
+ },
+ "edge_glow.threshold": {
+  "peak": 3.39
+ },
+ "edge_glow.width": {
+  "peak": 16.36
+ },
+ "extract.black": {
+  "peak": 7.23
+ },
+ "extract.invert": {
+  "peak": 254.99
+ },
+ "extract.softness": {
+  "peak": 6.75
+ },
+ "extract.white": {
+  "peak": 248.06
+ },
+ "find_edges.blend": {
+  "peak": 18.5
+ },
+ "find_edges.invert": {
+  "peak": 237.54
+ },
+ "focus_blur.amount": {
+  "peak": 33.55
+ },
+ "focus_blur.angle": {
+  "peak": 6.76
+ },
+ "focus_blur.center": {
+  "peak": 13.97
+ },
+ "focus_blur.feather": {
+  "peak": 9.21
+ },
+ "focus_blur.shape": {
+  "peak": 2.79
+ },
+ "focus_blur.show": {
+  "peak": 30.55
+ },
+ "focus_blur.size": {
+  "peak": 12.06
+ },
+ "four_color_gradient.c1": {
+  "peak": 34.72
+ },
+ "four_color_gradient.c2": {
+  "peak": 34.73
+ },
+ "four_color_gradient.c3": {
+  "peak": 34.72
+ },
+ "four_color_gradient.c4": {
+  "peak": 34.73
+ },
+ "four_color_gradient.opacity": {
+  "peak": 62.37
+ },
+ "gamma_correction.gamma": {
+  "peak": 2.56
+ },
+ "gaussian_blur.blurriness": {
+  "peak": 137.16
+ },
+ "gaussian_blur.dimensions": {
+  "peak": 9.97
+ },
+ "gaussian_blur.repeat_edge": {
+  "peak": 9.86
+ },
+ "glint.color": {
+  "peak": 10.82
+ },
+ "glint.colorize": {
+  "peak": 37.65
+ },
+ "glint.intensity": {
+  "peak": 8.13
+ },
+ "glint.length": {
+  "peak": 53.4
+ },
+ "glint.rays": {
+  "peak": 10.74
+ },
+ "glint.rotation": {
+  "peak": 9.87
+ },
+ "glint.threshold": {
+  "peak": 35.27
+ },
+ "gradient.blend": {
+  "peak": 32.85
+ },
+ "gradient.end": {
+  "peak": 29.07
+ },
+ "gradient.end_color": {
+  "peak": 67.93
+ },
+ "gradient.midpoint": {
+  "peak": 42.48
+ },
+ "gradient.scatter": {
+  "peak": 1.59
+ },
+ "gradient.shape": {
+  "peak": 9.38
+ },
+ "gradient.start": {
+  "peak": 85.2
+ },
+ "gradient.start_color": {
+  "peak": 59.66
+ },
+ "grow.center": {
+  "peak": 0.0
+ },
+ "grow.from": {
+  "peak": 78.89
+ },
+ "invert.blend": {
+  "peak": 60.28
+ },
+ "invert.channel": {
+  "peak": 163.32
+ },
+ "lens_distortion.curvature": {
+  "peak": 80.86
+ },
+ "lens_distortion.h_decentering": {
+  "peak": 91.31
+ },
+ "lens_distortion.v_decentering": {
+  "peak": 73.31
+ },
+ "lens_flare.blend": {
+  "peak": 3.95
+ },
+ "lens_flare.brightness": {
+  "peak": 3.95
+ },
+ "lens_flare.center": {
+  "peak": 10.57
+ },
+ "lens_flare.color": {
+  "peak": 13.54
+ },
+ "lens_flare.ghosts": {
+  "peak": 0.7
+ },
+ "lens_flare.lens_type": {
+  "peak": 1.52
+ },
+ "lens_flare.size": {
+  "peak": 1.59
+ },
+ "levels.gamma": {
+  "peak": 11.92
+ },
+ "levels.in_black": {
+  "peak": 4.0
+ },
+ "levels.in_white": {
+  "peak": 12.12
+ },
+ "levels.out_black": {
+  "peak": 32.25
+ },
+ "levels.out_white": {
+  "peak": 94.64
+ },
+ "light_leaks.c1": {
+  "peak": 1.91
+ },
+ "light_leaks.c2": {
+  "peak": 2.48
+ },
+ "light_leaks.direction": {
+  "peak": 3.48
+ },
+ "light_leaks.intensity": {
+  "peak": 6.75
+ },
+ "light_leaks.mode": {
+  "peak": 0.25
+ },
+ "light_leaks.scale": {
+  "peak": 2.85
+ },
+ "light_leaks.seed": {
+  "peak": 5.25
+ },
+ "light_leaks.speed": {
+  "peak": 12.87
+ },
+ "lighting_effects.ambient": {
+  "peak": 60.35
+ },
+ "lighting_effects.ambient_color": {
+  "peak": 27.18
+ },
+ "lighting_effects.bump_height": {
+  "peak": 0.41
+ },
+ "lighting_effects.exposure": {
+  "peak": 19.54
+ },
+ "lighting_effects.gloss": {
+  "peak": 10.62
+ },
+ "lighting_effects.l1_center": {
+  "peak": 19.73
+ },
+ "lighting_effects.l1_color": {
+  "peak": 8.24
+ },
+ "lighting_effects.l1_focus": {
+  "peak": 2.53
+ },
+ "lighting_effects.l1_intensity": {
+  "peak": 28.46
+ },
+ "lighting_effects.l1_major": {
+  "peak": 3.3
+ },
+ "lighting_effects.l1_minor": {
+  "peak": 3.26
+ },
+ "lighting_effects.l1_type": {
+  "peak": 12.83
+ },
+ "lighting_effects.l2_center": {
+  "peak": 4.32
+ },
+ "lighting_effects.l2_color": {
+  "peak": 33.44
+ },
+ "lighting_effects.l2_focus": {
+  "peak": 0.84
+ },
+ "lighting_effects.l2_intensity": {
+  "peak": 126.83
+ },
+ "lighting_effects.l2_major": {
+  "peak": 1.42
+ },
+ "lighting_effects.l2_minor": {
+  "peak": 2.42
+ },
+ "lighting_effects.l2_type": {
+  "peak": 53.93
+ },
+ "lighting_effects.l3_center": {
+  "peak": 4.32
+ },
+ "lighting_effects.l3_color": {
+  "peak": 33.44
+ },
+ "lighting_effects.l3_focus": {
+  "peak": 0.84
+ },
+ "lighting_effects.l3_intensity": {
+  "peak": 126.83
+ },
+ "lighting_effects.l3_major": {
+  "peak": 1.42
+ },
+ "lighting_effects.l3_minor": {
+  "peak": 2.42
+ },
+ "lighting_effects.l3_type": {
+  "peak": 53.93
+ },
+ "lighting_effects.l4_center": {
+  "peak": 4.32
+ },
+ "lighting_effects.l4_color": {
+  "peak": 33.44
+ },
+ "lighting_effects.l4_focus": {
+  "peak": 0.84
+ },
+ "lighting_effects.l4_intensity": {
+  "peak": 126.83
+ },
+ "lighting_effects.l4_major": {
+  "peak": 1.42
+ },
+ "lighting_effects.l4_minor": {
+  "peak": 2.42
+ },
+ "lighting_effects.l4_type": {
+  "peak": 53.93
+ },
+ "lighting_effects.l5_center": {
+  "peak": 4.32
+ },
+ "lighting_effects.l5_color": {
+  "peak": 33.44
+ },
+ "lighting_effects.l5_focus": {
+  "peak": 0.84
+ },
+ "lighting_effects.l5_intensity": {
+  "peak": 126.83
+ },
+ "lighting_effects.l5_major": {
+  "peak": 1.42
+ },
+ "lighting_effects.l5_minor": {
+  "peak": 2.42
+ },
+ "lighting_effects.l5_type": {
+  "peak": 53.93
+ },
+ "long_shadow.color": {
+  "peak": 0.0
+ },
+ "long_shadow.length": {
+  "peak": 0.0
+ },
+ "luma_key.cutoff": {
+  "peak": 0.66
+ },
+ "luma_key.invert": {
+  "peak": 0.0
+ },
+ "luma_key.threshold": {
+  "peak": 19.49
+ },
+ "lumetri.blacks": {
+  "peak": 10.6
+ },
+ "lumetri.contrast": {
+  "peak": 43.68
+ },
+ "lumetri.creative_on": {
+  "peak": 21.03
+ },
+ "lumetri.creative_sat": {
+  "peak": 40.33
+ },
+ "lumetri.curve_blue": {
+  "peak": 5.11
+ },
+ "lumetri.curve_green": {
+  "peak": 5.64
+ },
+ "lumetri.curve_luma": {
+  "peak": 11.68
+ },
+ "lumetri.curve_red": {
+  "peak": 5.34
+ },
+ "lumetri.exposure": {
+  "peak": 52.21
+ },
+ "lumetri.faded_film": {
+  "peak": 4.31
+ },
+ "lumetri.highlight_tint": {
+  "peak": 10.32
+ },
+ "lumetri.highlights": {
+  "peak": 0.71
+ },
+ "lumetri.hsl_blur": {
+  "peak": 1.9
+ },
+ "lumetri.hsl_denoise": {
+  "peak": 0.08
+ },
+ "lumetri.hsl_hue": {
+  "peak": 28.0
+ },
+ "lumetri.hsl_hue_range": {
+  "peak": 1.9
+ },
+ "lumetri.hsl_hue_shift": {
+  "peak": 19.15
+ },
+ "lumetri.hsl_luma_max": {
+  "peak": 1.9
+ },
+ "lumetri.hsl_luma_min": {
+  "peak": 1.9
+ },
+ "lumetri.hsl_sat": {
+  "peak": 10.21
+ },
+ "lumetri.hsl_sat_min": {
+  "peak": 1.9
+ },
+ "lumetri.hsl_show_mask": {
+  "peak": 85.43
+ },
+ "lumetri.hsl_soft": {
+  "peak": 1.9
+ },
+ "lumetri.hsl_temp": {
+  "peak": 3.83
+ },
+ "lumetri.hsl_tint": {
+  "peak": 2.25
+ },
+ "lumetri.hue_vs_hue": {
+  "peak": 145.57
+ },
+ "lumetri.hue_vs_luma": {
+  "peak": 44.52
+ },
+ "lumetri.hue_vs_sat": {
+  "peak": 2.65
+ },
+ "lumetri.look": {
+  "peak": 7.32
+ },
+ "lumetri.look_intensity": {
+  "peak": 0.0
+ },
+ "lumetri.luma_vs_sat": {
+  "peak": 2.27
+ },
+ "lumetri.sat_vs_sat": {
+  "peak": 2.31
+ },
+ "lumetri.saturation": {
+  "peak": 40.33
+ },
+ "lumetri.shadow_tint": {
+  "peak": 11.98
+ },
+ "lumetri.shadows": {
+  "peak": 17.54
+ },
+ "lumetri.sharpen": {
+  "peak": 2.05
+ },
+ "lumetri.temperature": {
+  "peak": 0.78
+ },
+ "lumetri.tint": {
+  "peak": 0.35
+ },
+ "lumetri.vibrance": {
+  "peak": 1.07
+ },
+ "lumetri.vignette_amount": {
+  "peak": 15.06
+ },
+ "lumetri.vignette_feather": {
+  "peak": 0.0
+ },
+ "lumetri.vignette_midpoint": {
+  "peak": 0.0
+ },
+ "lumetri.vignette_roundness": {
+  "peak": 0.0
+ },
+ "lumetri.wheel_highlights": {
+  "peak": 10.94
+ },
+ "lumetri.wheel_highlights_l": {
+  "peak": 17.69
+ },
+ "lumetri.wheel_midtones": {
+  "peak": 8.55
+ },
+ "lumetri.wheel_midtones_l": {
+  "peak": 13.98
+ },
+ "lumetri.wheel_shadows": {
+  "peak": 6.66
+ },
+ "lumetri.wheel_shadows_l": {
+  "peak": 10.64
+ },
+ "lumetri.whites": {
+  "peak": 0.9
+ },
+ "magnify.center": {
+  "peak": 27.62
+ },
+ "magnify.feather": {
+  "peak": 10.92
+ },
+ "magnify.magnification": {
+  "peak": 3.04
+ },
+ "magnify.mode": {
+  "peak": 6.66
+ },
+ "magnify.opacity": {
+  "peak": 8.95
+ },
+ "magnify.shape": {
+  "peak": 7.31
+ },
+ "magnify.size": {
+  "peak": 77.48
+ },
+ "mirror.angle": {
+  "peak": 96.08
+ },
+ "mirror.center": {
+  "peak": 71.0
+ },
+ "mosaic.horizontal": {
+  "peak": 23.37
+ },
+ "mosaic.softness": {
+  "peak": 12.91
+ },
+ "mosaic.vertical": {
+  "peak": 15.87
+ },
+ "move.from": {
+  "peak": 102.39
+ },
+ "noise.amount": {
+  "peak": 13.05
+ },
+ "noise.color": {
+  "peak": 19.45
+ },
+ "noise.grain_size": {
+  "peak": 23.27
+ },
+ "offset.blend": {
+  "peak": 0.0
+ },
+ "offset.shift": {
+  "peak": 138.97
+ },
+ "posterize.levels": {
+  "peak": 3.49
+ },
+ "posterize_time.rate": {
+  "peak": 4.78
+ },
+ "proc_amp.brightness": {
+  "peak": 27.53
+ },
+ "proc_amp.contrast": {
+  "peak": 60.25
+ },
+ "proc_amp.hue": {
+  "peak": 61.21
+ },
+ "proc_amp.saturation": {
+  "peak": 59.16
+ },
+ "reduce_interlace_flicker.softness": {
+  "peak": 3.84
+ },
+ "rgb_split.amount": {
+  "peak": 95.01
+ },
+ "rgb_split.angle": {
+  "peak": 14.43
+ },
+ "rgb_split.blend": {
+  "peak": 9.34
+ },
+ "rgb_split.center": {
+  "peak": 10.65
+ },
+ "rgb_split.mode": {
+  "peak": 29.43
+ },
+ "rotate_3d.perspective": {
+  "peak": 6.24
+ },
+ "rotate_3d.rot_x": {
+  "peak": 100.13
+ },
+ "rotate_3d.rot_y": {
+  "peak": 91.08
+ },
+ "rotate_3d.rot_z": {
+  "peak": 107.86
+ },
+ "rotate_3d.z": {
+  "peak": 91.08
+ },
+ "roughen_edges.border": {
+  "peak": 33.29
+ },
+ "roughen_edges.complexity": {
+  "peak": 0.52
+ },
+ "roughen_edges.edge_color": {
+  "peak": 1.24
+ },
+ "roughen_edges.edge_type": {
+  "peak": 3.47
+ },
+ "roughen_edges.evolution": {
+  "peak": 0.66
+ },
+ "roughen_edges.influence": {
+  "peak": 0.6
+ },
+ "roughen_edges.offset": {
+  "peak": 1.15
+ },
+ "roughen_edges.scale": {
+  "peak": 1.2
+ },
+ "roughen_edges.seed": {
+  "peak": 1.18
+ },
+ "roughen_edges.sharpness": {
+  "peak": 0.8
+ },
+ "roughen_edges.stretch": {
+  "peak": 1.05
+ },
+ "rounded_crop.border": {
+  "peak": 124.17
+ },
+ "rounded_crop.bottom": {
+  "peak": 31.82
+ },
+ "rounded_crop.feather": {
+  "peak": 44.64
+ },
+ "rounded_crop.left": {
+  "peak": 21.22
+ },
+ "rounded_crop.radius": {
+  "peak": 13.25
+ },
+ "rounded_crop.right": {
+  "peak": 41.51
+ },
+ "rounded_crop.top": {
+  "peak": 30.91
+ },
+ "sharpen.amount": {
+  "peak": 6.59
+ },
+ "shrink.center": {
+  "peak": 49.43
+ },
+ "shrink.from": {
+  "peak": 72.27
+ },
+ "simple_text.alignment": {
+  "peak": 5.13
+ },
+ "simple_text.bg_opacity": {
+  "peak": 3.11
+ },
+ "simple_text.color": {
+  "peak": 3.89
+ },
+ "simple_text.font": {
+  "peak": 4.97
+ },
+ "simple_text.position": {
+  "peak": 7.65
+ },
+ "simple_text.size": {
+  "peak": 16.4
+ },
+ "spacer.bottom": {
+  "peak": 62.77
+ },
+ "spacer.color": {
+  "peak": 60.54
+ },
+ "spacer.left": {
+  "peak": 62.77
+ },
+ "spacer.radius": {
+  "peak": 7.33
+ },
+ "spacer.right": {
+  "peak": 62.77
+ },
+ "spacer.top": {
+  "peak": 62.77
+ },
+ "spherize.center": {
+  "peak": 29.39
+ },
+ "spherize.radius": {
+  "peak": 76.3
+ },
+ "spin.amount": {
+  "peak": 232.32
+ },
+ "spin.center": {
+  "peak": 137.77
+ },
+ "spin.easing": {
+  "peak": 99.45
+ },
+ "spin.scale": {
+  "peak": 100.91
+ },
+ "strobe.blend": {
+  "peak": 16.53
+ },
+ "strobe.color": {
+  "peak": 135.0
+ },
+ "strobe.duration": {
+  "peak": 129.77
+ },
+ "strobe.period": {
+  "peak": 129.5
+ },
+ "stroke.color": {
+  "peak": 0.0
+ },
+ "stroke.only": {
+  "peak": 125.6
+ },
+ "stroke.opacity": {
+  "peak": 0.0
+ },
+ "stroke.position": {
+  "peak": 3.0
+ },
+ "stroke.width": {
+  "peak": 0.0
+ },
+ "tint.amount": {
+  "peak": 97.75
+ },
+ "tint.black": {
+  "peak": 47.11
+ },
+ "tint.white": {
+  "peak": 90.17
+ },
+ "transform.anchor": {
+  "peak": 124.76
+ },
+ "transform.opacity": {
+  "peak": 58.87
+ },
+ "transform.position": {
+  "peak": 139.51
+ },
+ "transform.rotation": {
+  "peak": 120.79
+ },
+ "transform.scale_height": {
+  "peak": 21.53
+ },
+ "transform.scale_width": {
+  "peak": 86.68
+ },
+ "transform.skew": {
+  "peak": 122.07
+ },
+ "turbulent_displace.amount": {
+  "peak": 113.53
+ },
+ "turbulent_displace.complexity": {
+  "peak": 18.92
+ },
+ "turbulent_displace.cycle": {
+  "peak": 41.07
+ },
+ "turbulent_displace.displacement": {
+  "peak": 41.05
+ },
+ "turbulent_displace.evolution": {
+  "peak": 9.5
+ },
+ "turbulent_displace.offset": {
+  "peak": 38.82
+ },
+ "turbulent_displace.pinning": {
+  "peak": 10.41
+ },
+ "turbulent_displace.seed": {
+  "peak": 37.15
+ },
+ "turbulent_displace.size": {
+  "peak": 42.8
+ },
+ "twirl.angle": {
+  "peak": 2.58
+ },
+ "twirl.center": {
+  "peak": 6.14
+ },
+ "twirl.radius": {
+  "peak": 1.17
+ },
+ "ultra_key.cc_hue": {
+  "peak": 49.78
+ },
+ "ultra_key.cc_luminance": {
+  "peak": 62.23
+ },
+ "ultra_key.cc_saturation": {
+  "peak": 47.32
+ },
+ "ultra_key.highlight": {
+  "peak": 0.09
+ },
+ "ultra_key.key_color": {
+  "peak": 37.67
+ },
+ "ultra_key.output": {
+  "peak": 115.19
+ },
+ "ultra_key.range": {
+  "peak": 4.86
+ },
+ "ultra_key.setting": {
+  "peak": 8.69
+ },
+ "ultra_key.tolerance": {
+  "peak": 2.22
+ },
+ "ultra_key.transparency": {
+  "peak": 0.66
+ },
+ "unsharp_mask.amount": {
+  "peak": 1.28
+ },
+ "unsharp_mask.radius": {
+  "peak": 3.54
+ },
+ "unsharp_mask.threshold": {
+  "peak": 1.29
+ },
+ "video_limiter.axis": {
+  "peak": 0.0
+ },
+ "video_limiter.clip_level": {
+  "peak": 0.0
+ },
+ "video_limiter.compression": {
+  "peak": 0.0
+ },
+ "video_limiter.warning_color": {
+  "peak": 0.0
+ },
+ "vignette.amount": {
+  "peak": 113.02
+ },
+ "vignette.color": {
+  "peak": 35.18
+ },
+ "vignette.feather": {
+  "peak": 4.77
+ },
+ "vignette.midpoint": {
+  "peak": 18.94
+ },
+ "vignette.roundness": {
+  "peak": 5.45
+ },
+ "volumetric_rays.center": {
+  "peak": 47.18
+ },
+ "volumetric_rays.color": {
+  "peak": 15.06
+ },
+ "volumetric_rays.intensity": {
+  "peak": 6.26
+ },
+ "volumetric_rays.length": {
+  "peak": 16.17
+ },
+ "volumetric_rays.only": {
+  "peak": 58.76
+ },
+ "volumetric_rays.threshold": {
+  "peak": 14.7
+ },
+ "wave_warp.direction": {
+  "peak": 24.59
+ },
+ "wave_warp.height": {
+  "peak": 118.32
+ },
+ "wave_warp.speed": {
+  "peak": 16.03
+ },
+ "wave_warp.width": {
+  "peak": 11.83
+ },
+ "wiggle.amount": {
+  "peak": 145.87
+ },
+ "wiggle.dimensions": {
+  "peak": 14.65
+ },
+ "wiggle.frequency": {
+  "peak": 83.06
+ },
+ "wiggle.rotation": {
+  "peak": 108.99
+ },
+ "wiggle.scale": {
+  "peak": 80.85
+ },
+ "wiggle.seed": {
+  "peak": 57.89
+ },
+ "wonder_glow.color": {
+  "peak": 23.58
+ },
+ "wonder_glow.intensity": {
+  "peak": 15.68
+ },
+ "wonder_glow.mode": {
+  "peak": 0.64
+ },
+ "wonder_glow.radius": {
+  "peak": 18.17
+ },
+ "wonder_glow.saturation": {
+  "peak": 5.63
+ },
+ "wonder_glow.threshold": {
+  "peak": 7.88
+ },
+ "wonder_glow.use_color": {
+  "peak": 43.54
+ }
+}

@@ -6559,7 +6559,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change after 5 settings; last inside max 0.0, outside max 0.0); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change after 5 settings; last inside max 0.0, outside max 0.0); treated as drawing by the user's decision 2026-11-25: the first test was too weak",
-  "assumed": true
+  "assumed": true,
+  "why": "needs a matte track, and the template has no form for one (C9 P3)"
  },
  {
   "engine": "fc",
@@ -6890,7 +6891,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.0: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -6924,7 +6926,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.0: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -6947,7 +6950,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.0: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -6959,7 +6963,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.0: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -6971,7 +6976,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.0: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -6983,7 +6989,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 1.1)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 1.1)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.8: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7006,7 +7013,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.0: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7018,7 +7026,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, measured no visible change (no change at the defaults or with 6 one-setting probes (best peak 0.0)); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, no change on any fixture (clip, small, alpha, two) with the tries of tools/real_recipes.py, best peak 0.1: state 2 or 3, the engine lists it but needs a structure we do not bui",
-  "assumed": true
+  "assumed": true,
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7109,7 +7118,8 @@
   "id": "ec.channel.blend",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)",
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7120,7 +7130,8 @@
   "id": "ec.channel.cccomposite",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.1 on clip + ellipse mask with defaults"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.1 on clip + ellipse mask with defaults",
+  "why": "no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) best peak 0.1 on clip + ellipse mask with defaults"
  },
  {
   "engine": "ec",
@@ -7153,7 +7164,8 @@
   "id": "ec.channel.removecolormatting",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 on clip + ellipse mask with backgroundColor=[1.0, 0.0, 0.0, 1.0]"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 on clip + ellipse mask with backgroundColor=[1.0, 0.0, 0.0, 1.0]",
+  "why": "no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) best peak 0.0 on clip + ellipse mask with backgroundColor=[1.0, 0.0, 0.0, 1.0]"
  },
  {
   "engine": "ec",
@@ -7197,7 +7209,8 @@
   "id": "ec.color.ociofile",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)",
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7285,7 +7298,8 @@
   "id": "ec.key.innerouter",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)",
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7296,7 +7310,8 @@
   "id": "ec.key.keycleaner",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.2 on clip + ellipse mask with alphaContrast=400.0"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.2 on clip + ellipse mask with alphaContrast=400.0",
+  "why": "no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) best peak 0.2 on clip + ellipse mask with alphaContrast=400.0"
  },
  {
   "engine": "ec",
@@ -7362,7 +7377,8 @@
   "id": "ec.matte.refinehard",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.3 on clip + ellipse mask with choke=50.0"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.3 on clip + ellipse mask with choke=50.0",
+  "why": "no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) best peak 0.3 on clip + ellipse mask with choke=50.0"
  },
  {
   "engine": "ec",
@@ -7571,7 +7587,8 @@
   "id": "ec.utility.applylut",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)",
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7615,7 +7632,8 @@
   "id": "ec.utility.growbounds",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 0.0 (no route rendered a change)",
+  "why": "needs an input no template field gives (mesh points, pins, curve points, masks, a noise or texture layer): nothing showed on any of the four fixtures (C9 P2)"
  },
  {
   "engine": "ec",
@@ -7659,7 +7677,8 @@
   "id": "ec.channel.calculations",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 79.6 on clip with inputChannel=1"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 79.6 on clip with inputChannel=1",
+  "why": "no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) best peak 79.6 on clip with inputChannel=1"
  },
  {
   "engine": "ec",
@@ -7736,7 +7755,8 @@
   "id": "ec.matte.refinesoft",
   "writes": true,
   "renders": false,
-  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 3.7 on clip + ellipse mask with defaults"
+  "note": "inside max 1.8, outside max 0.1; strength 0 differs by up to 0.0; ec_probe --c11: best peak 3.7 on clip + ellipse mask with defaults",
+  "why": "no change through the converter on the moving test clip, and ec_probe --c11 (clip, key clip, ellipse mask, the shot as the layer; defaults and one-setting probes) best peak 3.7 on clip + ellipse mask with defaults"
  },
  {
   "engine": "fc",
@@ -10674,7 +10694,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change in 1 setting(s); last inside max 0.0, outside max 0.0); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, engine shows nothing for it on real footage with every value and prerequisite tried (state 3): no change at 1.0: inside max 0.0, outside max 0.0; 100.0: inside max 0.0, outside max 0.0; 45.0: inside max 0.0, outside max 0.0; 10.0: inside max 0.0, outside max 0.0",
-  "assumed": true
+  "assumed": true,
+  "why": "the engine stores the value and draws nothing at any value (C9 P1)"
  },
  {
   "engine": "fc",
@@ -10686,7 +10707,8 @@
   "writes": true,
   "renders": null,
   "note": "measured no visible change (no change in 2 setting(s); last inside max 0.0, outside max 0.0); treated as drawing by the user's decision 2026-11-25: the first test was too weak | re-measured: renders None, engine shows nothing for it on real footage with every value and prerequisite tried (state 3): no change at 200.0: inside max 0.0, outside max 0.0; 50.0: inside max 0.0, outside max 0.0",
-  "assumed": true
+  "assumed": true,
+  "why": "the engine stores the value and draws nothing at any value (C9 P1)"
  },
  {
   "engine": "fc",
@@ -56260,7 +56282,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -56478,7 +56501,8 @@
    "default": {
     "Float": 1000.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -56498,7 +56522,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -56727,7 +56752,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -56945,7 +56971,8 @@
    "default": {
     "Float": 1000.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -56963,7 +56990,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -57124,6 +57152,10 @@
    "default": {
     "Float": 0.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once hsl_show_mask is set",
+  "with": {
+   "hsl_show_mask": "Color/Gray"
   }
  },
  {
@@ -57268,6 +57300,10 @@
    "default": {
     "Float": 0.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once hsl_show_mask is set",
+  "with": {
+   "hsl_show_mask": "Color/Black"
   }
  },
  {
@@ -57386,7 +57422,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -58125,7 +58162,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -58420,7 +58458,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -58658,7 +58697,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -58736,7 +58776,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -58792,7 +58833,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -58812,7 +58854,8 @@
    "default": {
     "Float": 180.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59264,7 +59307,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59435,6 +59479,10 @@
    "default": {
     "Float": 45.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once setting is set",
+  "with": {
+   "setting": "Custom"
   }
  },
  {
@@ -59455,6 +59503,10 @@
    "default": {
     "Float": 10.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once setting is set",
+  "with": {
+   "setting": "Custom"
   }
  },
  {
@@ -59475,7 +59527,8 @@
    "default": {
     "Float": 50.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59495,6 +59548,10 @@
    "default": {
     "Float": 50.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once setting is set",
+  "with": {
+   "setting": "Custom"
   }
  },
  {
@@ -59515,7 +59572,8 @@
    "default": {
     "Float": 10.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59535,7 +59593,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59555,7 +59614,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59575,7 +59635,8 @@
    "default": {
     "Float": 50.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59595,7 +59656,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59615,7 +59677,8 @@
    "default": {
     "Float": 50.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59635,7 +59698,8 @@
    "default": {
     "Float": 25.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59655,6 +59719,10 @@
    "default": {
     "Float": 50.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once setting is set",
+  "with": {
+   "setting": "Custom"
   }
  },
  {
@@ -59675,7 +59743,8 @@
    "default": {
     "Float": 50.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59762,7 +59831,8 @@
     "Video 7",
     "Video 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59784,7 +59854,8 @@
     "Matte Alpha",
     "Matte Luma"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59802,7 +59873,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59865,7 +59937,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -59964,7 +60037,8 @@
      "y": null
     }
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -60008,7 +60082,8 @@
      "y": null
     }
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -60052,7 +60127,8 @@
      "y": null
     }
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -60096,7 +60172,8 @@
      "y": null
     }
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -60139,7 +60216,8 @@
    "default": {
     "Float": 100.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -60979,7 +61057,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -61066,6 +61145,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l2_type is set",
+  "with": {
+   "l2_type": "Directional"
   }
  },
  {
@@ -61087,6 +61170,10 @@
      "y": null
     }
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l2_type is set",
+  "with": {
+   "l2_type": "Omni"
   }
  },
  {
@@ -61107,6 +61194,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l2_type is set",
+  "with": {
+   "l2_type": "Omni"
   }
  },
  {
@@ -61127,6 +61218,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l2_type is set",
+  "with": {
+   "l2_type": "Spotlight"
   }
  },
  {
@@ -61145,7 +61240,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -61165,6 +61261,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l2_type is set",
+  "with": {
+   "l2_type": "Directional"
   }
  },
  {
@@ -61185,6 +61285,10 @@
    "default": {
     "Float": 50.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l2_type is set",
+  "with": {
+   "l2_type": "Spotlight"
   }
  },
  {
@@ -61232,6 +61336,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l3_type is set",
+  "with": {
+   "l3_type": "Directional"
   }
  },
  {
@@ -61253,6 +61361,10 @@
      "y": null
     }
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l3_type is set",
+  "with": {
+   "l3_type": "Omni"
   }
  },
  {
@@ -61273,6 +61385,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l3_type is set",
+  "with": {
+   "l3_type": "Omni"
   }
  },
  {
@@ -61293,6 +61409,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l3_type is set",
+  "with": {
+   "l3_type": "Spotlight"
   }
  },
  {
@@ -61311,7 +61431,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -61331,6 +61452,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l3_type is set",
+  "with": {
+   "l3_type": "Directional"
   }
  },
  {
@@ -61351,6 +61476,10 @@
    "default": {
     "Float": 50.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l3_type is set",
+  "with": {
+   "l3_type": "Spotlight"
   }
  },
  {
@@ -61398,6 +61527,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l4_type is set",
+  "with": {
+   "l4_type": "Directional"
   }
  },
  {
@@ -61419,6 +61552,10 @@
      "y": null
     }
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l4_type is set",
+  "with": {
+   "l4_type": "Omni"
   }
  },
  {
@@ -61439,6 +61576,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l4_type is set",
+  "with": {
+   "l4_type": "Omni"
   }
  },
  {
@@ -61459,6 +61600,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l4_type is set",
+  "with": {
+   "l4_type": "Spotlight"
   }
  },
  {
@@ -61477,7 +61622,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -61497,6 +61643,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l4_type is set",
+  "with": {
+   "l4_type": "Directional"
   }
  },
  {
@@ -61517,6 +61667,10 @@
    "default": {
     "Float": 50.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l4_type is set",
+  "with": {
+   "l4_type": "Spotlight"
   }
  },
  {
@@ -61564,6 +61718,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l5_type is set",
+  "with": {
+   "l5_type": "Directional"
   }
  },
  {
@@ -61585,6 +61743,10 @@
      "y": null
     }
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l5_type is set",
+  "with": {
+   "l5_type": "Omni"
   }
  },
  {
@@ -61605,6 +61767,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l5_type is set",
+  "with": {
+   "l5_type": "Omni"
   }
  },
  {
@@ -61625,6 +61791,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l5_type is set",
+  "with": {
+   "l5_type": "Spotlight"
   }
  },
  {
@@ -61643,7 +61813,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -61663,6 +61834,10 @@
    "default": {
     "Float": 20.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l5_type is set",
+  "with": {
+   "l5_type": "Directional"
   }
  },
  {
@@ -61683,6 +61858,10 @@
    "default": {
     "Float": 50.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once l5_type is set",
+  "with": {
+   "l5_type": "Spotlight"
   }
  },
  {
@@ -61766,7 +61945,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -61824,7 +62004,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -62008,7 +62189,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -62078,7 +62260,8 @@
     "Video 7",
     "Video 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -62116,7 +62299,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -62195,6 +62379,10 @@
    "default": {
     "Float": 0.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once shape is set",
+  "with": {
+   "shape": "Linear"
   }
  },
  {
@@ -62590,7 +62778,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -63155,7 +63344,8 @@
    "default": {
     "Float": 1.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -63221,7 +63411,8 @@
     "Low",
     "High"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -63895,7 +64086,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -64104,7 +64296,8 @@
      1.0
     ]
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -64142,7 +64335,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -64957,6 +65151,10 @@
      "y": null
     }
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once mode is set",
+  "with": {
+   "mode": "Radial"
   }
  },
  {
@@ -65220,6 +65418,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once use_color is set",
+  "with": {
+   "use_color": true
   }
  },
  {
@@ -65260,7 +65462,8 @@
    "default": {
     "Float": 135.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -65323,7 +65526,8 @@
    "default": {
     "Float": 50.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -65341,7 +65545,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -65359,7 +65564,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -65630,6 +65836,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once edge_type is set",
+  "with": {
+   "edge_type": "Roughen Color"
   }
  },
  {
@@ -65941,7 +66151,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66210,7 +66421,8 @@
    "default": {
     "Float": 120.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66255,7 +66467,8 @@
     "Ease Out",
     "Ease In and Out"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66295,7 +66508,8 @@
    "default": {
     "Float": 100.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66340,7 +66554,8 @@
     "Ease Out",
     "Ease In and Out"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66382,7 +66597,8 @@
      "y": 0.0
     }
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66406,7 +66622,8 @@
     "Ease Out",
     "Ease In and Out"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66426,7 +66643,8 @@
    "default": {
     "Float": 0.0
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66551,6 +66769,10 @@
    "default": {
     "Float": 40.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once uniform is set",
+  "with": {
+   "uniform": false
   }
  },
  {
@@ -66571,6 +66793,10 @@
    "default": {
     "Float": 40.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once uniform is set",
+  "with": {
+   "uniform": false
   }
  },
  {
@@ -66591,6 +66817,10 @@
    "default": {
     "Float": 40.0
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once uniform is set",
+  "with": {
+   "uniform": false
   }
  },
  {
@@ -66609,7 +66839,8 @@
    "default": {
     "Bool": true
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66647,7 +66878,8 @@
    "default": {
     "Bool": false
    }
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0"
  },
  {
   "engine": "fc",
@@ -66670,6 +66902,10 @@
      1.0
     ]
    }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through the converter): no change at any value, best peak 0; shows once fill is set",
+  "with": {
+   "fill": true
   }
  },
  {
@@ -73452,7 +73688,8 @@
    "id": "repeatEdge",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -73767,7 +74004,8 @@
     "Low",
     "High"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -73979,7 +74217,8 @@
    "id": "clip",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74019,7 +74258,8 @@
     "Darken Only",
     "Lighten Only"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74035,7 +74275,8 @@
    "id": "blendWithOriginal",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74055,7 +74296,8 @@
     "Center",
     "Stretch to Fit"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74256,6 +74498,10 @@
    "id": "opacity",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once compositeOriginal is set",
+  "with": {
+   "compositeOriginal": "Add"
   }
  },
  {
@@ -74306,7 +74552,8 @@
    "id": "rgbOnly",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74538,7 +74785,8 @@
    "id": "stretchSecondSourceToFit",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74700,6 +74948,10 @@
    "id": "dontShrinkEdges",
    "type": "bool",
    "default": false
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0",
+  "with": {
+   "operation": "Minimum"
   }
  },
  {
@@ -74721,7 +74973,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74737,7 +74990,8 @@
    "id": "clipHdr",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -74937,7 +75191,8 @@
    "id": "stretchLayersToFit",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -75178,6 +75433,10 @@
    "id": "sourceOpacity",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0",
+  "with": {
+   "blendingMode": "Multiply"
   }
  },
  {
@@ -75373,7 +75632,8 @@
    "id": "sceneDetect",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -75453,7 +75713,8 @@
    "id": "sceneDetect",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -75702,7 +75963,8 @@
     "NTSC",
     "PAL"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -75882,7 +76144,8 @@
    "id": "pinning",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -76207,7 +76470,8 @@
    "id": "absolute",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -76270,6 +76534,10 @@
     0.64,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once tones is set",
+  "with": {
+   "tones": "Pentone"
   }
  },
  {
@@ -76312,6 +76580,10 @@
     0.1,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once tones is set",
+  "with": {
+   "tones": "Pentone"
   }
  },
  {
@@ -77543,7 +77815,8 @@
    "id": "stencilOriginalAlpha",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -77665,6 +77938,10 @@
     135.0,
     240.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once stabilize is set",
+  "with": {
+   "stabilize": "Curves"
   }
  },
  {
@@ -77684,6 +77961,10 @@
     202.5,
     120.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once stabilize is set",
+  "with": {
+   "stabilize": "Levels"
   }
  },
  {
@@ -77717,7 +77998,8 @@
    "type": "choice",
    "default": 0,
    "options": []
-  }
+  },
+  "why": "an enum EffectCraft lists no options for, so no value can be tried (a layer-source enum is set through the picker beside it: ec.filter_ops points that at the shot)"
  },
  {
   "engine": "ec",
@@ -77822,7 +78104,8 @@
    "id": "master/gamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -77838,6 +78121,10 @@
    "id": "red/redExposure",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77854,6 +78141,10 @@
    "id": "red/redOffset",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77870,6 +78161,10 @@
    "id": "red/redGamma",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77886,6 +78181,10 @@
    "id": "green/greenExposure",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77902,6 +78201,10 @@
    "id": "green/greenOffset",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77918,6 +78221,10 @@
    "id": "green/greenGamma",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77934,6 +78241,10 @@
    "id": "blue/blueExposure",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77950,6 +78261,10 @@
    "id": "blue/blueOffset",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77966,6 +78281,10 @@
    "id": "blue/blueGamma",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once channels is set",
+  "with": {
+   "channels": "Individual Channels"
   }
  },
  {
@@ -77982,7 +78301,8 @@
    "id": "bypassLinearLight",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79063,7 +79383,8 @@
     "Blue",
     "Alpha"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79095,7 +79416,8 @@
    "id": "inWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79111,7 +79433,8 @@
    "id": "gamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79164,7 +79487,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79185,7 +79509,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79201,7 +79526,8 @@
    "id": "noClip",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79233,7 +79559,8 @@
    "id": "redInWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79249,7 +79576,8 @@
    "id": "redGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79302,7 +79630,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79323,7 +79652,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79355,7 +79685,8 @@
    "id": "greenInWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79371,7 +79702,8 @@
    "id": "greenGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79424,7 +79756,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79445,7 +79778,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79477,7 +79811,8 @@
    "id": "blueInWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79493,7 +79828,8 @@
    "id": "blueGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79546,7 +79882,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79567,7 +79904,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79583,7 +79921,8 @@
    "id": "alphaInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79599,7 +79938,8 @@
    "id": "alphaInWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79615,7 +79955,8 @@
    "id": "alphaGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79631,7 +79972,8 @@
    "id": "alphaOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79647,7 +79989,8 @@
    "id": "alphaOutWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79668,7 +80011,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79689,7 +80033,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79721,7 +80066,8 @@
    "id": "rgb/rgbInWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79737,7 +80083,8 @@
    "id": "rgb/rgbGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79769,7 +80116,8 @@
    "id": "rgb/rgbOutWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79785,7 +80133,8 @@
    "id": "red/redInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79801,6 +80150,10 @@
    "id": "red/redInWhite",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once clipToOutputWhite is set",
+  "with": {
+   "clipToOutputWhite": "Off"
   }
  },
  {
@@ -79817,7 +80170,8 @@
    "id": "red/redGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79833,7 +80187,8 @@
    "id": "red/redOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79849,7 +80204,8 @@
    "id": "red/redOutWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79865,7 +80221,8 @@
    "id": "green/greenInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79881,6 +80238,10 @@
    "id": "green/greenInWhite",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once clipToOutputWhite is set",
+  "with": {
+   "clipToOutputWhite": "Off"
   }
  },
  {
@@ -79897,7 +80258,8 @@
    "id": "green/greenGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79913,7 +80275,8 @@
    "id": "green/greenOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79929,7 +80292,8 @@
    "id": "green/greenOutWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79945,7 +80309,8 @@
    "id": "blue/blueInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79961,6 +80326,10 @@
    "id": "blue/blueInWhite",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once clipToOutputWhite is set",
+  "with": {
+   "clipToOutputWhite": "Off"
   }
  },
  {
@@ -79977,7 +80346,8 @@
    "id": "blue/blueGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -79993,7 +80363,8 @@
    "id": "blue/blueOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80009,7 +80380,8 @@
    "id": "blue/blueOutWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80025,7 +80397,8 @@
    "id": "alpha/alphaInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80041,7 +80414,8 @@
    "id": "alpha/alphaInWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80057,7 +80431,8 @@
    "id": "alpha/alphaGamma",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80073,7 +80448,8 @@
    "id": "alpha/alphaOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80089,7 +80465,8 @@
    "id": "alpha/alphaOutWhite",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80110,7 +80487,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -80131,7 +80509,8 @@
     "On",
     "Off for 32 bpc Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -81384,7 +81763,8 @@
     "ASC CDL v1.2",
     "No Clamp"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -81639,7 +82019,8 @@
     "Tetrahedral",
     "Best"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -81659,7 +82040,8 @@
     "Forward",
     "Inverse"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -81954,7 +82336,8 @@
     "Neutrals",
     "Blacks"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -82098,6 +82481,10 @@
    "id": "details/greens/greensCyan",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82114,6 +82501,10 @@
    "id": "details/greens/greensMagenta",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82130,6 +82521,10 @@
    "id": "details/greens/greensYellow",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82146,6 +82541,10 @@
    "id": "details/greens/greensBlack",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82162,6 +82561,10 @@
    "id": "details/cyans/cyansCyan",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82178,6 +82581,10 @@
    "id": "details/cyans/cyansMagenta",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82194,6 +82601,10 @@
    "id": "details/cyans/cyansYellow",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82210,6 +82621,10 @@
    "id": "details/cyans/cyansBlack",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82226,6 +82641,10 @@
    "id": "details/blues/bluesCyan",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82242,6 +82661,10 @@
    "id": "details/blues/bluesMagenta",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82258,6 +82681,10 @@
    "id": "details/blues/bluesYellow",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82290,6 +82717,10 @@
    "id": "details/magentas/magentasCyan",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82306,6 +82737,10 @@
    "id": "details/magentas/magentasMagenta",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82322,6 +82757,10 @@
    "id": "details/magentas/magentasYellow",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -82338,6 +82777,10 @@
    "id": "details/magentas/magentasBlack",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3; shows once method is set",
+  "with": {
+   "method": "Absolute"
   }
  },
  {
@@ -83046,7 +83489,8 @@
     0.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83065,7 +83509,8 @@
     90.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83084,7 +83529,8 @@
     180.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83103,7 +83549,8 @@
     270.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83122,7 +83569,8 @@
     270.0,
     160.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83141,7 +83589,8 @@
     270.0,
     320.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83160,7 +83609,8 @@
     270.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83179,7 +83629,8 @@
     180.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83198,7 +83649,8 @@
     90.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83217,7 +83669,8 @@
     0.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83236,7 +83689,8 @@
     0.0,
     320.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83255,7 +83709,8 @@
     0.0,
     160.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83271,7 +83726,8 @@
    "id": "quality",
    "type": "float",
    "default": 8.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83424,7 +83880,8 @@
    "id": "adjustToDistance",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -83703,6 +84160,10 @@
     135.0,
     240.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once lightType is set",
+  "with": {
+   "lightType": "Point Light"
   }
  },
  {
@@ -84120,7 +84581,8 @@
    "id": "lightDirection",
    "type": "float",
    "default": -45.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -84764,7 +85226,8 @@
     0.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -84783,7 +85246,8 @@
     270.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -84802,7 +85266,8 @@
     0.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -84821,7 +85286,8 @@
     270.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85011,7 +85477,8 @@
     "Freeze",
     "Thaw"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85027,7 +85494,8 @@
    "id": "brushSize",
    "type": "float",
    "default": 64.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85043,7 +85511,8 @@
    "id": "brushPressure",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85059,7 +85528,8 @@
    "id": "freezeAreaMask",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85075,7 +85545,8 @@
    "id": "turbulentJitter",
    "type": "float",
    "default": 70.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85094,7 +85565,8 @@
     0.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85116,7 +85588,8 @@
     "Amplitwist",
     "Affine"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85132,7 +85605,8 @@
    "id": "viewFreezeAreaMask",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85169,7 +85643,8 @@
     "Medium",
     "Large"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85225,7 +85700,8 @@
    "id": "distortionPercentage",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85245,7 +85721,8 @@
     "Draft",
     "Smooth"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85390,6 +85867,10 @@
     "Soft",
     "Scatter"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3; shows once link is set",
+  "with": {
+   "link": "Size To Magnification"
   }
  },
  {
@@ -85442,7 +85923,8 @@
    "id": "resizeLayer",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85458,7 +85940,8 @@
    "id": "rows",
    "type": "float",
    "default": 7.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85474,7 +85957,8 @@
    "id": "columns",
    "type": "float",
    "default": 7.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85490,7 +85974,8 @@
    "id": "quality",
    "type": "float",
    "default": 8.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85722,7 +86207,8 @@
    "id": "refinement",
    "type": "float",
    "default": 20.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85749,7 +86235,8 @@
     "Mask 7",
     "Mask 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85776,7 +86263,8 @@
     "Mask 7",
     "Mask 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85803,7 +86291,8 @@
     "Mask 7",
     "Mask 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85819,7 +86308,8 @@
    "id": "percent",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85845,7 +86335,8 @@
     "Liquid",
     "Super Fluid"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -85866,7 +86357,8 @@
     "Linear",
     "Smooth"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86012,7 +86504,8 @@
     "Mask 7",
     "Mask 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86039,7 +86532,8 @@
     "Mask 7",
     "Mask 8"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86058,7 +86552,8 @@
     0.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86074,7 +86569,8 @@
    "id": "maskRotation",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86090,7 +86586,8 @@
    "id": "maskScale",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86106,7 +86603,8 @@
    "id": "percent",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86132,7 +86630,8 @@
     "Liquid",
     "Super Fluid"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86153,7 +86652,8 @@
     "Linear",
     "Smooth"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86516,7 +87016,8 @@
    "id": "evolutionOptions/cycleEvolution",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86532,7 +87033,8 @@
    "id": "evolutionOptions/cycle",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86597,7 +87099,8 @@
    "id": "resizeLayer",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86680,7 +87183,8 @@
    "id": "radius",
    "type": "float",
    "default": 30.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86699,7 +87203,8 @@
     135.0,
     240.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -86767,7 +87272,8 @@
     "Bilinear",
     "Bicubic"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -88229,7 +88735,8 @@
    "id": "softness",
    "type": "float",
    "default": 20.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -88250,7 +88757,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -88271,7 +88779,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -88287,7 +88796,8 @@
    "id": "perspective3d",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -88370,7 +88880,8 @@
    "id": "timeSpan",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -88781,7 +89292,8 @@
    "id": "edgeIntensity",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -88797,7 +89309,8 @@
    "id": "edgeThickness",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -89275,6 +89788,10 @@
     27.0,
     48.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once sizeFrom is set",
+  "with": {
+   "sizeFrom": "Corner Point"
   }
  },
  {
@@ -89307,6 +89824,10 @@
    "id": "height",
    "type": "float",
    "default": 64.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once sizeFrom is set",
+  "with": {
+   "sizeFrom": "Width & Height Sliders"
   }
  },
  {
@@ -89825,7 +90346,8 @@
     "All Premultiplied",
     "Including Alpha"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -89841,7 +90363,8 @@
    "id": "maintainOriginalAlpha",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91108,7 +91631,8 @@
     "Choke",
     "Stroke"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91124,7 +91648,8 @@
    "id": "featherSoftness",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91140,7 +91665,8 @@
    "id": "spreadRadius",
    "type": "float",
    "default": 3.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91156,7 +91682,8 @@
    "id": "strokeWidth",
    "type": "float",
    "default": 2.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91177,7 +91704,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91193,7 +91721,8 @@
    "id": "opacity",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91221,7 +91750,8 @@
     "Behind",
     "Fill Only"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91778,7 +92308,8 @@
     "All Masks",
     "All Masks Using Modes"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91794,7 +92325,8 @@
    "id": "mask",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91818,7 +92350,8 @@
     "Left Edge",
     "Right Edge"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91834,7 +92367,8 @@
    "id": "edgeOptions/edgeWidth",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91855,7 +92389,8 @@
     "Butt",
     "Projecting"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91876,7 +92411,8 @@
     "Miter",
     "Bevel"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91892,7 +92428,8 @@
    "id": "edgeOptions/miterLimit",
    "type": "float",
    "default": 4.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91913,7 +92450,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91929,7 +92467,8 @@
    "id": "opacity",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91945,7 +92484,8 @@
    "id": "angle",
    "type": "float",
    "default": 45.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91961,7 +92501,8 @@
    "id": "strokeWidth",
    "type": "float",
    "default": 2.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91977,7 +92518,8 @@
    "id": "strokeOptions/curviness",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -91993,7 +92535,8 @@
    "id": "strokeOptions/curvinessVariation",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92009,7 +92552,8 @@
    "id": "strokeOptions/spacing",
    "type": "float",
    "default": 5.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92025,7 +92569,8 @@
    "id": "strokeOptions/spacingVariation",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92041,7 +92586,8 @@
    "id": "strokeOptions/pathOverlap",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92057,7 +92603,8 @@
    "id": "strokeOptions/pathOverlapVariation",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92073,7 +92620,8 @@
    "id": "start",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92089,7 +92637,8 @@
    "id": "end",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92109,7 +92658,8 @@
     "All Strokes",
     "Each Stroke"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92125,7 +92675,8 @@
    "id": "fillPathsSequentially",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92146,7 +92697,8 @@
     "Jumpy",
     "Smooth"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92162,7 +92714,8 @@
    "id": "wigglesPerSecond",
    "type": "float",
    "default": 5.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92178,7 +92731,8 @@
    "id": "randomSeed",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92215,7 +92769,8 @@
    "id": "path",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92231,7 +92786,8 @@
    "id": "allMasks",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92247,7 +92803,8 @@
    "id": "strokeSequentially",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92268,7 +92825,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92284,7 +92842,8 @@
    "id": "brushSize",
    "type": "float",
    "default": 2.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92300,7 +92859,8 @@
    "id": "brushHardness",
    "type": "float",
    "default": 75.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92316,7 +92876,8 @@
    "id": "opacity",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92332,7 +92893,8 @@
    "id": "start",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92348,7 +92910,8 @@
    "id": "end",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92364,7 +92927,8 @@
    "id": "spacing",
    "type": "float",
    "default": 15.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92422,7 +92986,8 @@
    "type": "choice",
    "default": 2,
    "options": []
-  }
+  },
+  "why": "an enum EffectCraft lists no options for, so no value can be tried (a layer-source enum is set through the picker beside it: ec.filter_ops points that at the shot)"
  },
  {
   "engine": "ec",
@@ -92944,7 +93509,8 @@
    "id": "strokeLength",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92960,7 +93526,8 @@
    "id": "brushSpacing",
    "type": "float",
    "default": 0.001
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -92981,7 +93548,8 @@
     "Opacity",
     "Color"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93003,7 +93571,8 @@
     "Hardness",
     "Size & Hardness"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93081,6 +93650,10 @@
     0.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0",
+  "with": {
+   "method": "Ultra"
   }
  },
  {
@@ -93097,7 +93670,8 @@
    "id": "ultraSettings/tolerance",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93113,7 +93687,8 @@
    "id": "ultraSettings/desaturate",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93145,7 +93720,8 @@
    "id": "ultraSettings/spillColorCorrection",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93180,7 +93756,8 @@
     67.5,
     120.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -93199,7 +93776,8 @@
     202.5,
     360.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -93221,7 +93799,8 @@
     "Displace",
     "Displace Horizontal"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -93253,7 +93832,8 @@
    "id": "slope",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93269,7 +93849,8 @@
    "id": "mirrorBlend",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -93285,7 +93866,8 @@
    "id": "frameOffset",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93353,6 +93935,10 @@
     "Faster",
     "More Accurate"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1",
+  "with": {
+   "view": "Uncorrected Matte Partial A"
   }
  },
  {
@@ -93369,7 +93955,8 @@
    "id": "partialAInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93385,6 +93972,10 @@
    "id": "partialAInWhite",
    "type": "float",
    "default": 255.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4",
+  "with": {
+   "view": "Corrected Matte Partial A"
   }
  },
  {
@@ -93401,6 +93992,10 @@
    "id": "partialAGamma",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4",
+  "with": {
+   "view": "Corrected Matte Partial A"
   }
  },
  {
@@ -93417,7 +94012,8 @@
    "id": "partialAOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -93433,6 +94029,10 @@
    "id": "partialAOutWhite",
    "type": "float",
    "default": 255.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.1",
+  "with": {
+   "view": "Corrected Matte Partial A"
   }
  },
  {
@@ -93449,7 +94049,8 @@
    "id": "partialBInBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2"
  },
  {
   "engine": "ec",
@@ -93465,6 +94066,10 @@
    "id": "partialBInWhite",
    "type": "float",
    "default": 255.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4",
+  "with": {
+   "view": "Corrected Matte Partial B"
   }
  },
  {
@@ -93481,6 +94086,10 @@
    "id": "partialBGamma",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4",
+  "with": {
+   "view": "Corrected Matte Partial B"
   }
  },
  {
@@ -93497,7 +94106,8 @@
    "id": "partialBOutBlack",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2"
  },
  {
   "engine": "ec",
@@ -93513,6 +94123,10 @@
    "id": "partialBOutWhite",
    "type": "float",
    "default": 255.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3",
+  "with": {
+   "view": "Corrected Matte Partial B"
   }
  },
  {
@@ -93529,7 +94143,8 @@
    "id": "blackLevel",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3"
  },
  {
   "engine": "ec",
@@ -93545,6 +94160,10 @@
    "id": "whiteLevel",
    "type": "float",
    "default": 255.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4",
+  "with": {
+   "view": "Corrected Matte"
   }
  },
  {
@@ -93598,7 +94217,8 @@
     "YUV",
     "RGB"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93614,7 +94234,8 @@
    "id": "minL",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93630,7 +94251,8 @@
    "id": "maxL",
    "type": "float",
    "default": 255.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93646,7 +94268,8 @@
    "id": "minA",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93678,6 +94301,10 @@
    "id": "minB",
    "type": "float",
    "default": 128.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0",
+  "with": {
+   "colorSpace": "RGB"
   }
  },
  {
@@ -93694,7 +94321,8 @@
    "id": "maxB",
    "type": "float",
    "default": 255.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93752,7 +94380,8 @@
     "Center",
     "Stretch to Fit"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93768,7 +94397,8 @@
    "id": "matchingTolerance",
    "type": "float",
    "default": 15.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93784,7 +94414,8 @@
    "id": "matchingSoftness",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93800,7 +94431,8 @@
    "id": "blurBeforeDifference",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93932,7 +94564,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93961,7 +94594,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -93990,7 +94624,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94019,7 +94654,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94048,7 +94684,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94077,7 +94714,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94106,7 +94744,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94135,7 +94774,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94164,7 +94804,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94193,7 +94834,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94222,7 +94864,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94251,7 +94894,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94280,7 +94924,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94309,7 +94954,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94338,7 +94984,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94367,7 +95014,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94396,7 +95044,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94425,7 +95074,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94454,7 +95104,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94483,7 +95134,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94512,7 +95164,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94541,7 +95194,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94570,7 +95224,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94586,7 +95241,8 @@
    "id": "cleanupForeground/cleanupForeground1/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94602,7 +95258,8 @@
    "id": "cleanupForeground/cleanupForeground1/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94631,7 +95288,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94647,7 +95305,8 @@
    "id": "cleanupForeground/cleanupForeground2/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94663,7 +95322,8 @@
    "id": "cleanupForeground/cleanupForeground2/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94692,7 +95352,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94708,7 +95369,8 @@
    "id": "cleanupForeground/cleanupForeground3/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94724,7 +95386,8 @@
    "id": "cleanupForeground/cleanupForeground3/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94753,7 +95416,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94769,7 +95433,8 @@
    "id": "cleanupForeground/cleanupForeground4/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94785,7 +95450,8 @@
    "id": "cleanupForeground/cleanupForeground4/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94814,7 +95480,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94830,7 +95497,8 @@
    "id": "cleanupForeground/cleanupForeground5/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94846,7 +95514,8 @@
    "id": "cleanupForeground/cleanupForeground5/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94875,7 +95544,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94891,7 +95561,8 @@
    "id": "cleanupForeground/cleanupForeground6/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94907,7 +95578,8 @@
    "id": "cleanupForeground/cleanupForeground6/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94936,7 +95608,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94952,7 +95625,8 @@
    "id": "cleanupForeground/cleanupForeground7/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94968,7 +95642,8 @@
    "id": "cleanupForeground/cleanupForeground7/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -94997,7 +95672,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95013,7 +95689,8 @@
    "id": "cleanupForeground/cleanupForeground8/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95029,7 +95706,8 @@
    "id": "cleanupForeground/cleanupForeground8/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95058,7 +95736,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95074,7 +95753,8 @@
    "id": "cleanupForeground/cleanupForeground9/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95090,7 +95770,8 @@
    "id": "cleanupForeground/cleanupForeground9/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95119,7 +95800,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95135,7 +95817,8 @@
    "id": "cleanupForeground/cleanupForeground10/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95151,7 +95834,8 @@
    "id": "cleanupForeground/cleanupForeground10/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95180,7 +95864,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95196,7 +95881,8 @@
    "id": "cleanupBackground/cleanupBackground1/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95212,7 +95898,8 @@
    "id": "cleanupBackground/cleanupBackground1/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95241,7 +95928,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95257,7 +95945,8 @@
    "id": "cleanupBackground/cleanupBackground2/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95273,7 +95962,8 @@
    "id": "cleanupBackground/cleanupBackground2/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95302,7 +95992,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95318,7 +96009,8 @@
    "id": "cleanupBackground/cleanupBackground3/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95334,7 +96026,8 @@
    "id": "cleanupBackground/cleanupBackground3/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95363,7 +96056,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95379,7 +96073,8 @@
    "id": "cleanupBackground/cleanupBackground4/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95395,7 +96090,8 @@
    "id": "cleanupBackground/cleanupBackground4/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95424,7 +96120,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95440,7 +96137,8 @@
    "id": "cleanupBackground/cleanupBackground5/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95456,7 +96154,8 @@
    "id": "cleanupBackground/cleanupBackground5/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95485,7 +96184,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95501,7 +96201,8 @@
    "id": "cleanupBackground/cleanupBackground6/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95517,7 +96218,8 @@
    "id": "cleanupBackground/cleanupBackground6/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95546,7 +96248,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95562,7 +96265,8 @@
    "id": "cleanupBackground/cleanupBackground7/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95578,7 +96282,8 @@
    "id": "cleanupBackground/cleanupBackground7/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95607,7 +96312,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95623,7 +96329,8 @@
    "id": "cleanupBackground/cleanupBackground8/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95639,7 +96346,8 @@
    "id": "cleanupBackground/cleanupBackground8/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95668,7 +96376,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95684,7 +96393,8 @@
    "id": "cleanupBackground/cleanupBackground9/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95700,7 +96410,8 @@
    "id": "cleanupBackground/cleanupBackground9/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95729,7 +96440,8 @@
     "Mask 9",
     "Mask 10"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95745,7 +96457,8 @@
    "id": "cleanupBackground/cleanupBackground10/brushRadius",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95761,7 +96474,8 @@
    "id": "cleanupBackground/cleanupBackground10/brushPressure",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95777,7 +96491,8 @@
    "id": "singleMaskHighlightRadius",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95793,7 +96508,8 @@
    "id": "edgeThin",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95809,7 +96525,8 @@
    "id": "edgeFeather",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95825,7 +96542,8 @@
    "id": "edgeThreshold",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95841,7 +96559,8 @@
    "id": "invertExtraction",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95857,7 +96576,8 @@
    "id": "blendWithOriginal",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95873,7 +96593,8 @@
    "id": "additionalEdgeRadius",
    "type": "float",
    "default": 3.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95889,7 +96610,8 @@
    "id": "reduceChatter",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95905,7 +96627,8 @@
    "id": "alphaContrast",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95921,7 +96644,8 @@
    "id": "strength",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -95963,6 +96687,10 @@
     1.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0",
+  "with": {
+   "matchColors": "Using Hue"
   }
  },
  {
@@ -96095,6 +96823,10 @@
    "id": "screenGain",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.5",
+  "with": {
+   "view": "Screen Matte"
   }
  },
  {
@@ -96127,7 +96859,8 @@
    "id": "despill",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -96159,6 +96892,10 @@
    "id": "clipWhite",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3",
+  "with": {
+   "view": "Screen Matte"
   }
  },
  {
@@ -96175,6 +96912,10 @@
    "id": "screenPreblur",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2",
+  "with": {
+   "view": "Screen Matte"
   }
  },
  {
@@ -96207,6 +96948,10 @@
    "id": "screenSoftness",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3",
+  "with": {
+   "view": "Screen Matte"
   }
  },
  {
@@ -98047,7 +98792,8 @@
    "id": "chokeMatte",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -98811,7 +99557,8 @@
    "id": "operateOnAlpha",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99322,7 +100069,8 @@
    "type": "choice",
    "default": 0,
    "options": []
-  }
+  },
+  "why": "an enum EffectCraft lists no options for, so no value can be tried (a layer-source enum is set through the picker beside it: ec.filter_ops points that at the shot)"
  },
  {
   "engine": "ec",
@@ -99338,7 +100086,8 @@
    "id": "compensateForExistingNoise",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99357,7 +100106,8 @@
     135.0,
     240.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99373,7 +100123,8 @@
    "id": "previewRegion/width",
    "type": "float",
    "default": 200.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99389,7 +100140,8 @@
    "id": "previewRegion/height",
    "type": "float",
    "default": 200.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99405,7 +100157,8 @@
    "id": "previewRegion/showBox",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99426,7 +100179,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99445,7 +100199,8 @@
    "options": [
     "Automatic"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99461,7 +100216,8 @@
    "id": "sampling/numberOfSamples",
    "type": "float",
    "default": 80.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0.2"
  },
  {
   "engine": "ec",
@@ -99498,7 +100254,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99530,7 +100287,8 @@
    "id": "tweaking/channelIntensities/redIntensity",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0.5"
  },
  {
   "engine": "ec",
@@ -99578,7 +100336,8 @@
    "id": "tweaking/size",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99594,7 +100353,8 @@
    "id": "tweaking/channelSize/redSize",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99610,7 +100370,8 @@
    "id": "tweaking/channelSize/greenSize",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99626,7 +100387,8 @@
    "id": "tweaking/channelSize/blueSize",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99642,7 +100404,8 @@
    "id": "tweaking/softness",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99658,7 +100421,8 @@
    "id": "tweaking/aspectRatio",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99674,7 +100438,8 @@
    "id": "color/monochromatic",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99706,7 +100471,8 @@
    "id": "color/tintAmount",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99727,7 +100493,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99743,7 +100510,8 @@
    "id": "color/redBalance",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0.5"
  },
  {
   "engine": "ec",
@@ -99798,7 +100566,8 @@
     "Screen",
     "Overlay"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -99814,7 +100583,8 @@
    "id": "application/shadows",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0.3"
  },
  {
   "engine": "ec",
@@ -99846,7 +100616,8 @@
    "id": "application/highlights",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -99862,7 +100633,8 @@
    "id": "application/midpoint",
    "type": "float",
    "default": 0.5
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99878,7 +100650,8 @@
    "id": "animation/animationSpeed",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99894,7 +100667,8 @@
    "id": "animation/animateSmoothly",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99910,7 +100684,8 @@
    "id": "animation/randomSeed",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99942,7 +100717,8 @@
    "id": "operateOnAlpha",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -99974,7 +100750,8 @@
    "id": "operateOnAlphaChannel",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100044,7 +100821,8 @@
     "Uniform Animation",
     "Squared Animation"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100060,6 +100838,10 @@
    "id": "amount",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0.1; shows once originalAlpha is set",
+  "with": {
+   "originalAlpha": "Scale"
   }
  },
  {
@@ -100082,7 +100864,8 @@
     "Scale",
     "Edges"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100103,7 +100886,8 @@
     "Wrap Back",
     "Wrap"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100119,7 +100903,8 @@
    "id": "randomSeed",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100135,7 +100920,8 @@
    "id": "noisePhase",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100151,7 +100937,8 @@
    "id": "noiseOptions/cycleNoise",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100167,7 +100954,8 @@
    "id": "noiseOptions/cycle",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100252,6 +101040,10 @@
    "id": "grainSize",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once noise is set",
+  "with": {
+   "noise": "Grain"
   }
  },
  {
@@ -100353,6 +101145,10 @@
    "id": "grainSize",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once noise is set",
+  "with": {
+   "noise": "Grain"
   }
  },
  {
@@ -100410,6 +101206,10 @@
     135.0,
     240.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Preview"
   }
  },
  {
@@ -100426,6 +101226,10 @@
    "id": "previewRegion/width",
    "type": "float",
    "default": 200.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Preview"
   }
  },
  {
@@ -100442,6 +101246,10 @@
    "id": "previewRegion/height",
    "type": "float",
    "default": 200.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Preview"
   }
  },
  {
@@ -100458,6 +101266,10 @@
    "id": "previewRegion/showBox",
    "type": "bool",
    "default": true
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Preview"
   }
  },
  {
@@ -100479,6 +101291,10 @@
     1.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Preview"
   }
  },
  {
@@ -100579,7 +101395,8 @@
    "id": "unsharpMask/radius",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -100595,7 +101412,8 @@
    "id": "unsharpMask/threshold",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -100611,7 +101429,8 @@
    "id": "temporalFiltering/enabled",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -100627,7 +101446,8 @@
    "id": "temporalFiltering/amount",
    "type": "float",
    "default": 100.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -100643,7 +101463,8 @@
    "id": "temporalFiltering/motionSensitivity",
    "type": "float",
    "default": 0.5
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.5"
  },
  {
   "engine": "ec",
@@ -100662,7 +101483,8 @@
    "options": [
     "Automatic"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -100678,6 +101500,10 @@
    "id": "sampling/numberOfSamples",
    "type": "float",
    "default": 80.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Noise Samples"
   }
  },
  {
@@ -100715,6 +101541,10 @@
     0.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4; shows once viewingMode is set",
+  "with": {
+   "viewingMode": "Noise Samples"
   }
  },
  {
@@ -101221,7 +102051,8 @@
     "Pixels",
     "% of Source"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -101237,7 +102068,8 @@
    "id": "leftRightSwap",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102158,7 +102990,8 @@
    "id": "opacity",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102174,7 +103007,8 @@
    "id": "direction",
    "type": "float",
    "default": 135.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102190,7 +103024,8 @@
    "id": "distance",
    "type": "float",
    "default": 5.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102206,7 +103041,8 @@
    "id": "softness",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102259,7 +103095,8 @@
    "id": "opacity",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102278,7 +103115,8 @@
     81.0,
     96.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102294,7 +103132,8 @@
    "id": "projectionDistance",
    "type": "float",
    "default": 10.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102310,7 +103149,8 @@
    "id": "softness",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102330,7 +103170,8 @@
     "Regular",
     "Glass Edge"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102378,7 +103219,8 @@
    "id": "resizeLayer",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102398,7 +103240,8 @@
     "Independent",
     "Columns Follows Rows"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102414,6 +103257,10 @@
    "id": "rows",
    "type": "float",
    "default": 10.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once rowsColumns is set",
+  "with": {
+   "rowsColumns": "Columns Follows Rows"
   }
  },
  {
@@ -102510,7 +103357,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102526,6 +103374,10 @@
    "id": "xPosition/xPosMultiplier",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once xPosition/xPosSource is set",
+  "with": {
+   "xPosition/xPosSource": "Intensity 1"
   }
  },
  {
@@ -102571,7 +103423,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102587,7 +103440,8 @@
    "id": "yPosition/yPosMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102603,7 +103457,8 @@
    "id": "yPosition/yPosOffset",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102632,7 +103487,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102648,7 +103504,8 @@
    "id": "zPosition/zPosMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102693,7 +103550,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102709,7 +103567,8 @@
    "id": "xRotation/xRotMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102725,7 +103584,8 @@
    "id": "xRotation/xRotOffset",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102754,7 +103614,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102770,7 +103631,8 @@
    "id": "yRotation/yRotMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102786,7 +103648,8 @@
    "id": "yRotation/yRotOffset",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102815,7 +103678,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102831,7 +103695,8 @@
    "id": "zRotation/zRotMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102847,7 +103712,8 @@
    "id": "zRotation/zRotOffset",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102876,7 +103742,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102892,7 +103759,8 @@
    "id": "xScale/xScaleMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102937,7 +103805,8 @@
     "Blue 2",
     "Alpha 2"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102953,7 +103822,8 @@
    "id": "yScale/yScaleMultiplier",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102969,7 +103839,8 @@
    "id": "yScale/yScaleOffset",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -102990,7 +103861,8 @@
     "Corner Pins",
     "Comp Camera"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103006,7 +103878,8 @@
    "id": "cameraPosition/xRotation",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103022,7 +103895,8 @@
    "id": "cameraPosition/yRotation",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103038,7 +103912,8 @@
    "id": "cameraPosition/zRotation",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103057,7 +103932,8 @@
     135.0,
     240.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103073,7 +103949,8 @@
    "id": "cameraPosition/cameraZ",
    "type": "float",
    "default": 2.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103089,7 +103966,8 @@
    "id": "cameraPosition/focalLength",
    "type": "float",
    "default": 70.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103119,7 +103997,8 @@
     "Position, Rotate ZXY",
     "Position, Rotate ZYX"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103138,7 +104017,8 @@
     0.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103157,7 +104037,8 @@
     270.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103176,7 +104057,8 @@
     0.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103195,7 +104077,8 @@
     270.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103211,7 +104094,8 @@
    "id": "cornerPins/autoFocalLength",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103227,7 +104111,8 @@
    "id": "cornerPins/focalLength",
    "type": "float",
    "default": 70.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103248,7 +104133,8 @@
     "Point Source",
     "First Comp Light"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103264,7 +104150,8 @@
    "id": "lighting/lightIntensity",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103285,7 +104172,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103304,7 +104192,8 @@
     135.0,
     240.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103320,7 +104209,8 @@
    "id": "lighting/lightDepth",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103336,7 +104226,8 @@
    "id": "lighting/ambientLight",
    "type": "float",
    "default": 0.25
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103352,7 +104243,8 @@
    "id": "material/diffuse",
    "type": "float",
    "default": 0.75
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103368,7 +104260,8 @@
    "id": "material/specular",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103384,7 +104277,8 @@
    "id": "material/highlightSharpness",
    "type": "float",
    "default": 15.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103438,7 +104332,8 @@
     "Tiled",
     "Reflected"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103458,7 +104353,8 @@
     "Center",
     "Stretch to Fit"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103539,7 +104435,8 @@
    "id": "water/waterDepth",
    "type": "float",
    "default": 0.1
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103555,7 +104452,8 @@
    "id": "water/refractiveIndex",
    "type": "float",
    "default": 1.2
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103608,7 +104506,8 @@
    "id": "water/causticsStrength",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103662,7 +104561,8 @@
     "Tiled",
     "Reflected"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103682,7 +104582,8 @@
     "Center",
     "Stretch to Fit"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103912,7 +104813,8 @@
     "YZ Axis",
     "XYZ Axis"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -103950,7 +104852,8 @@
     "Radius",
     "Brightness"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -104014,7 +104917,8 @@
    "id": "instabilityState",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -104430,7 +105334,8 @@
    "id": "constantMass",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -104495,7 +105400,8 @@
    "id": "hairfallMap/mapSoftness",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -104759,6 +105665,10 @@
    "id": "direction",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once animation is set",
+  "with": {
+   "animation": "Direction Axis"
   }
  },
  {
@@ -104855,6 +105765,10 @@
    "id": "extra",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once animation is set",
+  "with": {
+   "animation": "Cone Axis"
   }
  },
  {
@@ -104968,7 +105882,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -105223,7 +106138,8 @@
    "id": "physics/inheritVelocity",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -105271,6 +106187,10 @@
    "id": "physics/direction",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Cone Axis"
   }
  },
  {
@@ -105287,6 +106207,10 @@
    "id": "physics/extra",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Cone Axis"
   }
  },
  {
@@ -105420,6 +106344,10 @@
     0.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105442,6 +106370,10 @@
     "Add",
     "Black Matte"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105506,6 +106438,10 @@
    "id": "producer/producerX",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.4; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105522,6 +106458,10 @@
    "id": "producer/producerY",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.4; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Fire"
   }
  },
  {
@@ -105646,7 +106586,8 @@
    "id": "physics/inheritVelocity",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -105694,6 +106635,10 @@
    "id": "physics/extra",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Twirly"
   }
  },
  {
@@ -105710,7 +106655,8 @@
    "id": "physics/extraAngle",
    "type": "float",
    "default": 360.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -105726,6 +106672,10 @@
    "id": "physics/directionAxis/axisX",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Direction Axis"
   }
  },
  {
@@ -105742,6 +106692,10 @@
    "id": "physics/directionAxis/axisY",
    "type": "float",
    "default": -1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Direction Axis"
   }
  },
  {
@@ -105758,6 +106712,10 @@
    "id": "physics/directionAxis/axisZ",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once physics/animation is set",
+  "with": {
+   "physics/animation": "Fractal Uni"
   }
  },
  {
@@ -105806,6 +106764,10 @@
    "id": "physics/gravityVector/gravityZ",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.3; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105898,6 +106860,10 @@
    "id": "particle/sizeVariation",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.4; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105914,6 +106880,10 @@
    "id": "particle/maxOpacity",
    "type": "float",
    "default": 75.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.4; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105935,6 +106905,10 @@
     0.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.2; shows once particle/particleType is set",
+  "with": {
+   "particle/particleType": "Shaded Sphere"
   }
  },
  {
@@ -105956,7 +106930,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.1"
  },
  {
   "engine": "ec",
@@ -105978,7 +106953,8 @@
     "Add",
     "Black Matte"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107067,7 +108043,8 @@
    "id": "producer/zoomProducerPoint",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107195,7 +108172,8 @@
    "id": "physics/initialDirection",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107291,7 +108269,8 @@
    "id": "physics/popVelocity",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107376,7 +108355,8 @@
     "Solid Old on Top",
     "Solid New on Top"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107400,6 +108380,10 @@
     "Milky",
     "User Defined"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -107438,7 +108422,8 @@
     "Physical Orientation",
     "Bubble Velocity"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107471,7 +108456,8 @@
    "id": "rendering/reflectionStrength",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107487,7 +108473,8 @@
    "id": "rendering/reflectionConvergence",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -107540,7 +108527,8 @@
     "Background",
     "Universe"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -109441,7 +110429,8 @@
    "id": "shape/whiteTilesFixed",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -109524,6 +110513,10 @@
    "id": "force1/force1Strength",
    "type": "float",
    "default": 5.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109543,7 +110536,8 @@
     67.5,
     120.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -109559,7 +110553,8 @@
    "id": "force2/force2Depth",
    "type": "float",
    "default": 0.1
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -109591,7 +110586,8 @@
    "id": "force2/force2Strength",
    "type": "float",
    "default": 5.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -109607,6 +110603,10 @@
    "id": "physics/rotationSpeed",
    "type": "float",
    "default": 0.2
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109633,6 +110633,10 @@
     "XZ",
     "YZ"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109649,6 +110653,10 @@
    "id": "physics/randomness",
    "type": "float",
    "default": 0.1
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109665,6 +110673,10 @@
    "id": "physics/viscosity",
    "type": "float",
    "default": 0.1
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109681,6 +110693,10 @@
    "id": "physics/massVariance",
    "type": "float",
    "default": 30.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109697,6 +110713,10 @@
    "id": "physics/gravity",
    "type": "float",
    "default": 3.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109713,6 +110733,10 @@
    "id": "physics/gravityDirection",
    "type": "float",
    "default": 180.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109729,6 +110753,10 @@
    "id": "physics/gravityInclination",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109778,7 +110806,8 @@
    "id": "gradient/invertGradient",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -109799,6 +110828,10 @@
     1.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109815,6 +110848,10 @@
    "id": "textures/opacity",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109836,6 +110873,10 @@
     "Layer",
     "Tinted Layer"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109857,6 +110898,10 @@
     "Layer",
     "Tinted Layer"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109878,6 +110923,10 @@
     "Layer",
     "Tinted Layer"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109950,6 +110999,10 @@
     "Corner Pins",
     "Comp Camera"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109966,6 +111019,10 @@
    "id": "cameraPosition/xRotation",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109982,6 +111039,10 @@
    "id": "cameraPosition/yRotation",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -109998,6 +111059,10 @@
    "id": "cameraPosition/zRotation",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110017,6 +111082,10 @@
     135.0,
     240.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110033,6 +111102,10 @@
    "id": "cameraPosition/cameraZ",
    "type": "float",
    "default": 4.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.2; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110049,6 +111122,10 @@
    "id": "cameraPosition/focalLength",
    "type": "float",
    "default": 70.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.1; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110079,7 +111156,8 @@
     "Position, Rotate ZXY",
     "Position, Rotate ZYX"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110098,7 +111176,8 @@
     0.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110117,7 +111196,8 @@
     270.0,
     0.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110136,7 +111216,8 @@
     0.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110155,7 +111236,8 @@
     270.0,
     480.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110171,7 +111253,8 @@
    "id": "cornerPins/autoFocalLength",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110187,7 +111270,8 @@
    "id": "cornerPins/focalLength",
    "type": "float",
    "default": 70.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110208,6 +111292,10 @@
     "Point Source",
     "First Comp Light"
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110224,6 +111312,10 @@
    "id": "lighting/lightIntensity",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110245,6 +111337,10 @@
     1.0,
     1.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110264,6 +111360,10 @@
     135.0,
     240.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110280,7 +111380,8 @@
    "id": "lighting/lightDepth",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110296,6 +111397,10 @@
    "id": "lighting/ambientLight",
    "type": "float",
    "default": 0.25
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110312,6 +111417,10 @@
    "id": "material/diffuse",
    "type": "float",
    "default": 0.75
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110328,6 +111437,10 @@
    "id": "material/specular",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110344,7 +111457,8 @@
    "id": "material/highlightSharpness",
    "type": "float",
    "default": 15.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110360,6 +111474,10 @@
    "id": "randomSeed",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Rendered"
   }
  },
  {
@@ -110444,6 +111562,10 @@
    "id": "heightMapControls/brightness",
    "type": "float",
    "default": 0.5
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Height Map"
   }
  },
  {
@@ -110460,6 +111582,10 @@
    "id": "heightMapControls/contrast",
    "type": "float",
    "default": 0.75
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Height Map"
   }
  },
  {
@@ -110476,6 +111602,10 @@
    "id": "heightMapControls/gamma",
    "type": "float",
    "default": 1.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Height Map"
   }
  },
  {
@@ -110496,7 +111626,8 @@
     "Solid",
     "Transparent"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110512,6 +111643,10 @@
    "id": "heightMapControls/transparency",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once view is set",
+  "with": {
+   "view": "Height Map"
   }
  },
  {
@@ -110544,7 +111679,8 @@
    "id": "simulation/gridResDownsamples",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110768,6 +111904,10 @@
    "id": "producer1/producer1Angle",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0.1; shows once producer1/producer1Type is set",
+  "with": {
+   "producer1/producer1Type": "Line"
   }
  },
  {
@@ -110836,7 +111976,8 @@
     "Ring",
     "Line"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110855,7 +111996,8 @@
     67.5,
     120.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110871,7 +112013,8 @@
    "id": "producer2/producer2Length",
    "type": "float",
    "default": 0.1
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110887,7 +112030,8 @@
    "id": "producer2/producer2Width",
    "type": "float",
    "default": 0.1
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110903,7 +112047,8 @@
    "id": "producer2/producer2Angle",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110935,7 +112080,8 @@
    "id": "producer2/producer2Frequency",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -110951,7 +112097,8 @@
    "id": "producer2/producer2Phase",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -111031,7 +112178,8 @@
    "id": "strokeRandomness",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -111053,7 +112201,8 @@
     "Paint On White",
     "Paint On Black"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -111397,7 +112546,8 @@
    "id": "randomSeed",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -111454,6 +112604,10 @@
    "id": "softness",
    "type": "float",
    "default": 10.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -111470,6 +112624,10 @@
    "id": "height",
    "type": "float",
    "default": 50.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -111486,6 +112644,10 @@
    "id": "displacement",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -111506,7 +112668,8 @@
     "Effect Light",
     "AE Lights"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -111598,6 +112761,10 @@
     67.5,
     120.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once lightType is set",
+  "with": {
+   "lightType": "Point Light"
   }
  },
  {
@@ -111614,6 +112781,10 @@
    "id": "lightDirection",
    "type": "float",
    "default": -45.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -111630,6 +112801,10 @@
    "id": "ambient",
    "type": "float",
    "default": 75.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -111646,6 +112821,10 @@
    "id": "diffuse",
    "type": "float",
    "default": 32.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112048,6 +113227,10 @@
    "id": "softness",
    "type": "float",
    "default": 10.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112064,6 +113247,10 @@
    "id": "height",
    "type": "float",
    "default": 25.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112080,6 +113267,10 @@
    "id": "cutMin",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112096,6 +113287,10 @@
    "id": "cutMax",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112116,7 +113311,8 @@
     "Effect Light",
     "AE Lights"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112208,6 +113404,10 @@
     67.5,
     120.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once lightType is set",
+  "with": {
+   "lightType": "Point Light"
   }
  },
  {
@@ -112224,6 +113424,10 @@
    "id": "lightDirection",
    "type": "float",
    "default": -45.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112240,6 +113444,10 @@
    "id": "ambient",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112256,6 +113464,10 @@
    "id": "diffuse",
    "type": "float",
    "default": 70.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0; shows once property is set",
+  "with": {
+   "property": "Red"
   }
  },
  {
@@ -112320,7 +113532,8 @@
    "id": "expandRight",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112336,7 +113549,8 @@
    "id": "expandLeft",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112352,7 +113566,8 @@
    "id": "expandDown",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112368,7 +113583,8 @@
    "id": "expandUp",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112391,7 +113607,8 @@
     "Checker Flip V",
     "Checker Flip"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, an ellipse mask on the clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112967,7 +114184,8 @@
     "Triangle A>B>A",
     "Triangle B>A>B"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112983,7 +114201,8 @@
    "id": "colorLoops",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -112999,7 +114218,8 @@
    "id": "colorPhase",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113015,7 +114235,8 @@
    "id": "abMidpoint",
    "type": "float",
    "default": 50.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113036,7 +114257,8 @@
     1.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113057,7 +114279,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113320,7 +114543,8 @@
     0.1,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113336,7 +114560,8 @@
    "id": "border",
    "type": "float",
    "default": 8.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113368,7 +114593,8 @@
    "id": "fractalInfluence",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -113384,6 +114610,10 @@
    "id": "scale",
    "type": "float",
    "default": 100.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.5; shows once edgeType is set",
+  "with": {
+   "edgeType": "Roughen Color"
   }
  },
  {
@@ -113400,6 +114630,10 @@
    "id": "stretch",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.5; shows once edgeType is set",
+  "with": {
+   "edgeType": "Roughen Color"
   }
  },
  {
@@ -113419,6 +114653,10 @@
     0.0,
     0.0
    ]
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.5; shows once edgeType is set",
+  "with": {
+   "edgeType": "Roughen Color"
   }
  },
  {
@@ -113435,6 +114673,10 @@
    "id": "complexity",
    "type": "float",
    "default": 2.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.3; shows once edgeType is set",
+  "with": {
+   "edgeType": "Roughen Color"
   }
  },
  {
@@ -113451,7 +114693,8 @@
    "id": "evolution",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2"
  },
  {
   "engine": "ec",
@@ -113467,7 +114710,8 @@
    "id": "evolutionOptions/cycleEvolution",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113483,7 +114727,8 @@
    "id": "evolutionOptions/cycle",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113499,6 +114744,10 @@
    "id": "evolutionOptions/randomSeed",
    "type": "float",
    "default": 0.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.5; shows once edgeType is set",
+  "with": {
+   "edgeType": "Roughen Color"
   }
  },
  {
@@ -113700,7 +114949,8 @@
    "type": "choice",
    "default": 2,
    "options": []
-  }
+  },
+  "why": "an enum EffectCraft lists no options for, so no value can be tried (a layer-source enum is set through the picker beside it: ec.filter_ops points that at the shot)"
  },
  {
   "engine": "ec",
@@ -113753,7 +115003,8 @@
     "Center Texture",
     "Stretch Texture to Fit"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip; through ec.filter_ops, the shot as the effect's layer): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113889,7 +115140,8 @@
     "Off",
     "On"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -113998,7 +115250,8 @@
     "Automatic",
     "Manual"
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -114014,6 +115267,10 @@
    "id": "shutterAngle",
    "type": "float",
    "default": 180.0
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0; shows once shutterControl is set",
+  "with": {
+   "shutterControl": "Manual"
   }
  },
  {
@@ -114030,7 +115287,8 @@
    "id": "shutterSamples",
    "type": "float",
    "default": 16.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.4"
  },
  {
   "engine": "ec",
@@ -114046,7 +115304,8 @@
    "id": "vectorDetail",
    "type": "float",
    "default": 20.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0.2"
  },
  {
   "engine": "ec",
@@ -114219,7 +115478,8 @@
    "id": "stretchMap",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture cl ... | re-measured; fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -114778,7 +116038,8 @@
    "id": "softEdges",
    "type": "bool",
    "default": true
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through ec.filter_ops, the progress setting keyed over the window): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -116813,7 +118074,8 @@
    "id": "legacyFeather",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (through ec.filter_ops, the progress setting keyed over the window): no change at any value, best peak 0.2"
  },
  {
   "engine": "ec",
@@ -117010,7 +118272,8 @@
     0.0,
     1.0
    ]
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -117284,7 +118547,8 @@
    "id": "pixels",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -117453,7 +118717,8 @@
    "id": "evolutionOptions/cycleEvolution",
    "type": "bool",
    "default": false
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -117469,7 +118734,8 @@
    "id": "evolutionOptions/cycle",
    "type": "float",
    "default": 1.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -117629,7 +118895,8 @@
    "id": "target/tilt",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -117645,7 +118912,8 @@
    "id": "target/pan",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",
@@ -117677,7 +118945,8 @@
    "id": "target/feather",
    "type": "float",
    "default": 0.0
-  }
+  },
+  "why": "re-sweep 2026-11-26: swept on real footage (fixture clip): no change at any value, best peak 0"
  },
  {
   "engine": "ec",

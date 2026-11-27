@@ -90,7 +90,8 @@ def value(spec: dict, k: int, drew_options: list | None = None):
     if kind in ("float", "angle"):
         lo, hi = spec.get("min"), spec.get("max")
         if lo is not None and hi is not None:
-            return round(lo + (hi - lo) * (0.25, 0.75)[k % 2], 2)
+            v = round(lo + (hi - lo) * (0.25, 0.75)[k % 2], 2)
+            return round(lo + (hi - lo) * (0.75, 0.25)[k % 2], 2) if v == d else v  # never the default: it would draw nothing
         if kind == "angle":
             return (45.0, 135.0, 270.0)[k % 3]
         if isinstance(d, (int, float)) and not isinstance(d, bool):
@@ -114,6 +115,35 @@ def value(spec: dict, k: int, drew_options: list | None = None):
     return None
 
 
+@lru_cache(maxsize=1)
+def known_values() -> dict[str, object]:
+    """`<effect>.<setting>` -> a value a real-footage sweep saw change the picture (the sweep row's probe, "<setting>=<value>"). Only numbers, switches and
+    colours: a dropdown has `drew_options`, and a point is in the engine's pixels, not a template's shares. The export proof (tools/export_proof.py, 2026-11-27)
+    found 534 settings the range's quarter or three-quarter point left flat, and some where that point is the default itself."""
+    out: dict[str, object] = {}
+    kinds = {r["id"]: r["spec"]["type"] for r in rows() if r["field"] == "param"}
+    for r in json.loads(sr.convert.CAPABILITY.read_text(encoding="utf-8")):
+        if r.get("via") != "sweep" or r["renders"] is not True or "=" in r["id"] or "=" not in r["probe"] or r["id"] not in kinds:
+            continue
+        raw = r["probe"].partition("=")[2].split(" (")[0]
+        try:
+            v = json.loads(raw.lower() if raw in ("True", "False") else raw)
+        except ValueError:
+            continue
+        kind = kinds[r["id"]]
+        if kind in ("float", "angle") and isinstance(v, (int, float)) and not isinstance(v, bool) or kind == "bool" and isinstance(v, bool):
+            out[r["id"]] = v
+        elif kind == "color" and isinstance(v, list) and len(v) >= 3:
+            out[r["id"]] = "#" + "".join(f"{round(max(0.0, min(1.0, c)) * 255):02X}" for c in v[:3])
+    return out
+
+
+def dealt(row: dict, k: int):
+    """The template value for one vocabulary row: a value a sweep saw draw when there is one, else `value` (the range's quarter or three-quarter point)."""
+    known = known_values().get(row["id"])
+    return known if known is not None else value(row["spec"], k, row.get("drew_options"))
+
+
 def ids(field: str) -> list[str]:
     return [r["id"] for r in rows() if r["field"] == field]
 
@@ -129,7 +159,7 @@ def deal(t: ir.Template, r: int, rnd: int) -> ir.Template:
         lst = cat.get(e.type.value)
         for i in range(min(PER_EFFECT, len(lst or []))):
             sid, spec, row = lst[(PER_EFFECT * rnd + i) % len(lst)]
-            v = value(spec, rnd + i, row.get("drew_options"))
+            v = dealt(row, rnd + i)
             if v is not None:
                 e.params.setdefault(sid, v)  # a value build() chose to make the effect visible stays
                 for cp, cv in companions().get(f"{e.type.value}.{sid}", {}).get("with", {}).items():

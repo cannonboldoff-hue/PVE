@@ -501,7 +501,8 @@ def picture_uid(src: Path, frames: int, w: int, h: int) -> int | None:
 # (prop.addKey on effects/#1/<setting> animates it headless: measured 2026-11-26 on linearwipe, completion 0 to 100 changed the picture by 0 at frame 0,
 # 95 at frame 30, monotonically, and it stayed there; a static completion=50 changed it by a constant 41.5).
 # effect id -> (setting, value at the first frame, value at the last frame). A last value of None is the frame's half-diagonal in pixels (an iris radius).
-# The filter is the shot wiping away to black: a cross-wipe between two slots needs the outgoing slot's handle frames, which the slots-only render lacks.
+# The shot wipes away to `under` (app/export.py: a still of the picture that comes right after the window), or to black at the end of the reel.
+# shortcut: the incoming picture is held still while the wipe runs; a moving cross-wipe needs handle frames the slots-only render lacks.
 PROGRESS: dict[str, tuple[str, float, float | None]] = {
     **{f"ec.transition.{n}": ("completion", 0.0, 100.0) for n in (
         "blockdissolve", "cardwipe", "ccglasswipe", "ccgridwipe", "ccimagewipe", "ccjaws", "cclightwipe", "cclinesweep", "ccradialscalewipe",
@@ -517,18 +518,26 @@ def progress_ops(effect: str, sets: dict, frames: int, w: int, h: int) -> tuple[
     if effect not in PROGRESS:
         return sets, []
     path, first, last = PROGRESS[effect]
+    if effect == "ec.transition.ccscalewipe":  # stretched from the middle it covers half the frame; from the left edge, all of it (measured 2026-11-26)
+        sets = {"center": [0.0, h / 2], **sets}
     end = float(sets[path]) if path in sets else (last if last is not None else math.hypot(w, h) / 2)
     keys = [(0.0, first), ((frames - 1) / FPS, end)]
     return {k: v for k, v in sets.items() if k != path}, [("prop.addKey", {"layer": 1, "path": f"effects/#1/{path}", "time": t, "value": v}) for t, v in keys]
 
 
 def filter_ops(effect: str, src: Path, frames: int, w: int, h: int, params: dict | None = None, *,
-               picture: int | None = None, masks=(), extra: list[tuple[str, object]] = ()) -> list[tuple[str, dict]]:
+               picture: int | None = None, masks=(), extra: list[tuple[str, object]] = (), under: Path | None = None) -> list[tuple[str, dict]]:
     """The EffectCraft project of one filter: the clip, the filter with its settings, flattened over black. `picture` is the layer id from
     picture_uid: every layer setting of the effect points at it, and the layer is hidden (an effect reads a hidden layer's pixels), so a
     texture or a map the effect needs is the shot itself. `masks` cut the clip (alpha edges for the effect); a masked clip is not flattened
-    over black, so FilmCraft shows the slots outside the mask. `extra` is raw `prop.set` pairs for the measuring tools."""
-    ops = picture_ops(src, frames, w, h) + [("layer.setSwitch", {"layers": [picture], "switch": "video", "value": False})] if picture is not None else [_comp(frames, w, h)]
+    over black, so FilmCraft shows the slots outside the mask. `extra` is raw `prop.set` pairs for the measuring tools. `under` is a
+    picture that stays visible below the clip in place of the black (what a transition reveals); `picture` is then its layer id."""
+    if under is not None:
+        ops = picture_ops(under, frames, w, h)
+    elif picture is not None:
+        ops = picture_ops(src, frames, w, h) + [("layer.setSwitch", {"layers": [picture], "switch": "video", "value": False})]
+    else:
+        ops = [_comp(frames, w, h)]
     ops += [("file.import", {"paths": [str(src.resolve())], "addToComp": True})]
     cuts = mask_ops(masks, w, h)
     ops += cuts
@@ -540,21 +549,22 @@ def filter_ops(effect: str, src: Path, frames: int, w: int, h: int, params: dict
         if picture is not None:
             ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": picture}) for k in layer_params().get(effect, [])]
         ops += [("prop.set", {"layer": 1, "path": f"effects/#1/{k}", "value": v}) for k, v in extra]
-    if not cuts:  # over black: film burn makes the shot transparent, and over the unfiltered slots that would show the shot again
+    if not cuts and under is None:  # over black: film burn makes the shot transparent, and over the unfiltered slots that would show the shot again
         ops += [("layer.newSolid", {"color": "#000000"}), ("layer.arrange", {"to": "back"})]
     return ops
 
 
-def filter_clip(effect: str, src: Path, frames: int, w: int, h: int, out_dir: Path, params: dict | None = None, masks=()) -> Path | None:
+def filter_clip(effect: str, src: Path, frames: int, w: int, h: int, out_dir: Path, params: dict | None = None, masks=(),
+                under: Path | None = None) -> Path | None:
     """`src` (the slots-only render of the filter's window, `frames` long) with a filter from FILTER_PARAMS applied, flattened
     over black, as a clip of the same length; None when EffectCraft could not make it. FilmCraft places it over the slots.
-    An effect with a layer setting gets the shot as that layer (filter_ops)."""
+    An effect with a layer setting gets the shot as that layer (filter_ops), or `under` when there is one."""
     if effect not in FILTER_PARAMS or not src.exists():
         return None
-    picture = picture_uid(src, frames, w, h) if layer_params().get(effect) and effect not in NO_SELF_LAYER else None
-    ops = filter_ops(effect, src, frames, w, h, params, picture=picture, masks=masks)
-    st = src.stat()
-    out = out_dir / _name(ops, frames, f"{st.st_size}:{st.st_mtime_ns}")
+    picture = picture_uid(under or src, frames, w, h) if layer_params().get(effect) and effect not in NO_SELF_LAYER else None
+    ops = filter_ops(effect, src, frames, w, h, params, picture=picture, masks=masks, under=under)
+    salt = "|".join(f"{st.st_size}:{st.st_mtime_ns}" for st in (p.stat() for p in (src, under) if p))
+    out = out_dir / _name(ops, frames, salt)
     return out if _run(ops, out) else None
 
 
