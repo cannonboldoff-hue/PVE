@@ -383,7 +383,8 @@ def _run(ops: list[tuple[str, dict]], out: Path) -> bool:
     if exe is None:
         return False
     out.parent.mkdir(parents=True, exist_ok=True)
-    proj = out.with_suffix(".ecproj")
+    tag = f".{os.getpid()}"  # several processes may share one cache folder: each renders under its own names, then renames, so `out` is never half written
+    proj, part = out.with_name(out.stem + tag + ".ecproj"), out.with_name(out.stem + tag + ".part.mov")
     args = [str(exe), "run", "--empty", "--save-as", str(proj)]
     for cmd, params in ops:
         args += [cmd, json.dumps(params, separators=(",", ":"))]
@@ -391,11 +392,12 @@ def _run(ops: list[tuple[str, dict]], out: Path) -> bool:
         if subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT).returncode:
             return False
         for _ in range(RETRIES):
-            r = subprocess.run([str(exe), "render", str(proj), "--comp", "Main", "--out", str(out), "--format", "prores", "--prores", "4444",
+            r = subprocess.run([str(exe), "render", str(proj), "--comp", "Main", "--out", str(part), "--format", "prores", "--prores", "4444",
                                 "--channels", "rgba", "--audio", "off", "--fps", str(FPS)], capture_output=True, text=True, timeout=TIMEOUT)
-            if r.returncode == 0 and out.exists():
+            if r.returncode == 0 and part.exists():
+                os.replace(part, out)  # another process may have made the same clip meanwhile: same bytes, either one wins
                 return True
-            out.unlink(missing_ok=True)
+            part.unlink(missing_ok=True)
     except (subprocess.SubprocessError, OSError):
         return False
     return False
