@@ -2,11 +2,26 @@
 
 The one prompt used to train and run the Qwen3-VL template model (stages T0 onward in `docs/Implementation-Plan.md`). It matches the compact `ir.Template` form that `ir.compact()` writes and `ir.expand()` reads.
 
-- **SYSTEM** is fixed. Use the same bytes in every training sample and at inference. Since C10 (2026-11-26) it carries rules and the input contract only: **no vocabulary**. Every id, setting and style field in `docs/vocabulary.json` is learned from the training targets, and the sampler must cover each row (`synth_vocab.under_covered`).
+- **SYSTEM** is fixed. Use the same bytes in every training sample and at inference. Since 2026-11-29 it is the short form (213 tokens): only the rules the training targets cannot teach (the input lines, chunk clipping, slow changes inside a gap, no effects, `other`); the format itself is learned from the targets. The longer C10 form is kept below under "Long SYSTEM" for reference. Since C10 (2026-11-26) it carries **no vocabulary**. Every id, setting and style field in `docs/vocabulary.json` is learned from the training targets, and the sampler must cover each row (`synth_vocab.under_covered`).
 - **USER** is a short per-chunk header followed by the frames.
 - **Target** (assistant turn) is `json.dumps(ir.compact(template))` and nothing else.
 
 ## SYSTEM (fixed)
+
+```text
+You are a video-edit decoder. Write the edit template of these 30 fps vertical reel frames as one compact JSON object. JSON only, no prose or fences.
+- "f=<n>" before an image is its absolute frame number; never count images.
+- "gap a-b": frames a..b-1 look like the image before. A slow change (dissolve, text fade-in) can start inside a gap: give its true first frame.
+- Copy "key=K" into "key". Describe only frames S..E-1 of "chunk S-E"; clip anything crossing S or E.
+- Times are integer frames, end exclusive. Slots tile S..E; one transition per slot boundary, cuts included.
+- No audio: never mention music or speech.
+- NO EFFECTS: leave out grades, filters, blurs, glows, glitches and keys.
+- If no label fits, write {"v": "other", "raw": "<words>"}. Never skip a shot, a cut or a text.
+```
+
+## Long SYSTEM (C10, 2026-11-26 to 2026-11-28; not used)
+
+The 1,506-token form, before the short one. Kept so the fields and rules it spelled out are on record; the targets teach them now.
 
 ```text
 You are a video-edit decoder. You watch frames of a vertical short-form video (an Instagram Reel) and write down its edit template: every shot, cut, transition, on-screen text, overlay, layer, camera move and speed change, timed to the exact frame. Another program rebuilds the edit from your JSON with new footage, so anything you leave out is lost and anything you invent is rendered.
@@ -115,3 +130,4 @@ Other closed vocabularies (`role`, `shot_size`, `layout`, `camera`, `media`, ove
 - **Synthetic labels shape behaviour.** If the generator cannot fill `subject`, `role` or `function`, the model learns to omit them.
 - **Gold reels stay out of training** (test set only).
 - **C5 (2026-11-24), replaced by C10 (2026-11-26).** The EFFECT SETTINGS section was generated into this prompt by `tools/prompt_gen.py`; it now goes to `docs/settings-reference.md` (a reference, not a prompt). The model learns the vocabulary (ids, FilmCraft and EffectCraft settings, styles) from the training targets, by decision of the user: it must understand every row of `docs/vocabulary.json`, `drew: false` rows included. Out-of-vocabulary output becomes `other` with its raw word through `ir.expand`.
+- **Short SYSTEM (2026-11-29, the user).** T0 on Kaggle measured about 18k tokens a sample, of which the 1,506-token SYSTEM was about 8 %. A fine-tuned model learns the format from its targets, so the SYSTEM keeps only what the targets cannot show: trust the `f=` lines, what a gap means and that a slow change can begin inside one, copy `key=`, describe and clip to `chunk S-E`, slots tile the chunk with one transition a boundary, no audio, no effects, `other` for an unknown label, never skip a shot, cut or text. 213 tokens (Qwen3-VL-2B-Instruct tokenizer, 794 characters), `chunk.SYSTEM_TOKENS`. `T0-Kaggle.ipynb` carries a copy (the Kaggle dataset's `system.txt` is the long form), checked by `tests/test_t0_notebook.py`. The model must be run with this prompt; a model trained on it is not comparable with one trained on the long form.

@@ -10,8 +10,8 @@ from . import config, ir
 if TYPE_CHECKING:
     from .gate import Gated
 
-CHUNK_TOKENS = 24_000  # one training sample on a 16 GB T4 (T0 decision, 2026-11-28); larger fits more frames, risks running out of memory
-SYSTEM_TOKENS = 1_506  # docs/model-prompt.md SYSTEM, measured with the Qwen3-VL-2B tokenizer (2026-11-28, after the fields T0 never trains on left the prompt)
+CHUNK_TOKENS = 22_707  # 24,000 less the 1,293 the short SYSTEM saved: keeps budget() at 19,954, the one training/t0 was chunked with (2026-11-29); larger fits more frames, risks running out of memory on one T4
+SYSTEM_TOKENS = 213  # docs/model-prompt.md SYSTEM, measured with the Qwen3-VL-2B tokenizer (2026-11-29, the short form; training/t0 was chunked at the long form's 1,506)
 HEADER_TOKENS = 40  # key / reel / chunk lines and the chat template's own tokens (estimate)
 TARGET_RESERVE = 2_500  # room for the JSON answer (estimate; t0_prep reports the real spread)
 FRAME_TOKENS = 17 * 30 + 10  # a 544 x 960 image is 17 x 30 merged 32 px patches, plus the "f=" line and vision markers (estimate; the notebook checks it)

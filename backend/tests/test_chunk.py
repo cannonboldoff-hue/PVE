@@ -17,7 +17,8 @@ def test_items_lists_images_and_gaps_in_order_and_always_shows_the_first_frame()
 
 
 def test_plan_ends_on_the_calmest_frame_and_overlaps_exactly_one_second():
-    # every 3rd frame kept: an image and a gap line cost 528, so 37 images fit and the 38th (frame 111) does not
+    # every 3rd frame kept: an image and a gap line cost 528, so 37 images fit (budget 19,954, as training/t0 was chunked) and the 38th (frame 111) does not
+    assert chunk.budget() == 19_954
     assert chunk.plan(_gated(calm=90))[0] == (0, 90)  # frame 90 is the calm one in 84..111
     assert chunk.plan(_gated())[0] == (0, 111)  # all equal: the latest frame
     cs = chunk.plan(_gated())
@@ -35,10 +36,11 @@ def test_user_content_follows_the_prompt_lines():
 
 def test_system_prompt_is_the_fenced_block():
     p = chunk.system_prompt()
-    assert p.startswith("You are a video-edit decoder.") and p.endswith("never skip a shot, a cut or a text.")
+    assert p.startswith("You are a video-edit decoder.") and p.endswith("Never skip a shot, a cut or a text.")
     assert "```" not in p
     assert "Nothing starts or ends inside a gap" not in p and "key=K" in p and "NO EFFECTS" in p  # 2026-11-28: the rule was false for 1 boundary in 10
     assert not any(f in p for f in ("shot_size", "shake_windows", "clip_params", "highlight", "conf"))  # fields no T0 target holds
+    assert len(p) < 1000 and all(r in p for r in ('"f=<n>"', '"gap a-b"', "chunk S-E", "Slots tile", '"other"'))  # 2026-11-29: the short form keeps only these rules
 
 
 def _template() -> ir.Template:
