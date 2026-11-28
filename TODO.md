@@ -32,6 +32,33 @@ Sorted by priority (P0 first). Each item follows the same fields. The detector, 
 
 ---
 
+### T0-1 — First fine-tune on Kaggle (`T0-Kaggle.ipynb`)
+- **Priority:** P0
+- **Category:** Model
+- **Description:** Run `backend/tools/t0_prep.py` over the D1 shards (`data/synth_d1/shards/*.tar`; reels without effects only), upload `training/t0` as a private Kaggle Dataset, and run `T0-Kaggle.ipynb` (Qwen3-VL-2B, QLoRA, 2x T4, 24k-token chunks, every chunk of every reel). Resume across sessions by attaching the previous output.
+- **Why required:** T0 is the first model stage; G2 needs a checkpoint.
+- **Dependencies:** F1 gate and F2 chunker (minimal versions done 2026-11-28), D1 reels. Gold scoring needs GOLD-1 and E1.
+- **Suggested order:** now, in parallel with GOLD-1.
+- **Complexity:** M (GPU time; about 24.5 chunks a reel at gate threshold 5, measured on 10 reels).
+- **Success criteria:** an adapter in the notebook output, `eval.json` with the valid-JSON share on held-out synthetic chunks, and the cell 5 token estimate within 10%.
+- **Open:** not run on Kaggle; whether 24k tokens fits a T4; the gate threshold is 5 (no cuts lost on 10 reels); the prompt line "Nothing starts or ends inside a gap" is still false for 41 of 152 transition boundaries.
+- **Found via:** user request, 2026-11-28.
+
+---
+
+### D1-ZIP — One gated zip per 100 synthetic reels
+- **Priority:** P0
+- **Category:** Data
+- **Description:** Make the synthetic dataset pipeline run in batches of 100: render 100 reels, pass them through the frame gate (`app/gate.py`) and chunker, pack that batch into one zip, then start the next batch. Today `tools/synth_local.py` stops at `shard_NNN.tar` and `tools/t0_prep.py` is run by hand into one `training/t0` folder. `shard_000` to `shard_009` already exist, so they only need gating and zipping, not re-rendering.
+- **Why required:** the user asked for the dataset to be delivered as one zip per 100 reels.
+- **Dependencies:** F1 gate and F2 chunker (done). Blocks nothing yet; it changes the input of T0-1.
+- **Success criteria:** each batch of 100 reels ends as one zip without a manual step; `T0-Kaggle.ipynb` trains on all attached batches.
+- **Open:** (1) where each zip goes, and whether the frames or tar can be deleted after it is made (asked, not answered); (2) disk: gated frames were 3.27 GB per 100 reels at threshold 5, more is expected at the current threshold 2 (not measured), and C: had 37 GB free on 2026-11-28; (3) `T0-Kaggle.ipynb` reads only the first `samples.jsonl` it finds.
+- **Not started:** no design approved.
+- **Found via:** user request, 2026-11-28.
+
+---
+
 ### CORE-1 — Converter draws every part of the template (C1b to C1k)
 - **Priority:** P0
 - **Category:** Rendering
