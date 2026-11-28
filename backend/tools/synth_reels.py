@@ -49,6 +49,8 @@ D1_FIELDS = {"transition", "transition_param", "effect", "effect_strength", "tex
              "camera", "rotation", "shake", "effect_param", "blend", "mask", "text_style", "shape_style", "key_ease", "key", "caption", "cutout"}  # the fields build() deals (C5b: C4's too)
 SHUFFLED = ("transition", "effect", "text_preset", "effect_param", "blend", "mask", "text_style", "shape_style", "key_ease", "caption")  # lists a later round deals in another order
 EFFECT_GAP = 45  # least frames between two effect starts: an effect lasts EFFECT_LEN, so the windows never stack
+FIT = (N - 1 - 30) // EFFECT_GAP + 1  # effects one reel can hold (starts 30, 75, ... before the last frame): 20. C11's 302 effect ids need about 30 a reel, so each reel drops its last ones and a later round's shuffle places them
+SPREAD = ("effect", "effect_strength", "key")  # fields a round of REELS cannot cover on its own (more effects than FIT a reel): missing() skips them; synth_vocab.under_covered checks them over the whole run
 SETTING_KINDS = ("float", "angle", "bool", "choice", "color")  # the setting types a template can write (convert.coerce)
 
 
@@ -98,22 +100,29 @@ def box(x: float, y: float, w: float, h: float) -> ir.Box:
     return ir.Box(x=x, y=y, w=w, h=h)
 
 
+def jitter(r: int) -> int:
+    """0 to REELS - 1: the offset positions and angles take from the reel number. It changes across the reels of a round and across rounds, and stays
+    inside what the first 20 reels used: positions written as `a + 9 * r` ran past frame 900 from reel 21 on (2026-11-27, 962 of 1,000 planned reels)."""
+    rnd, r0 = divmod(r, REELS)
+    return (r0 + rnd) % REELS
+
+
 def move(s: ir.Slot, kind: str, r: int) -> None:
     """Set one motion field on a slot; the values change with the reel number so reels differ."""
-    last = s.end - 1
+    last, v = s.end - 1, jitter(r)
     if kind == "speed":
         s.speed = [(0.0, 1.0), (0.5, [1.5, 2.0, 0.5][r % 3])]
         s.speed_ramp = r % 2 == 1  # every other reel ramps smoothly, the rest step
     elif kind == "reverse":
         s.reverse = True
     elif kind == "freeze":
-        s.freeze = [(10 + r, 40 + r)]
+        s.freeze = [(10 + v, 40 + v)]
     elif kind == "camera":
         name = list(ZOOMS)[r % len(ZOOMS)]
         s.camera = ir.F[ir.CameraMove](value=name)
         s.camera_path = [ir.Key(frame=s.start, box=box(0, 0, 1, 1)), ir.Key(frame=last, box=box(*ZOOMS[name]))]
     elif kind == "rotation":
-        s.camera_path = [ir.Key(frame=s.start, box=box(0, 0, 1, 1)), ir.Key(frame=last, box=box(0, 0, 1, 1), rotation=10 + 3 * r)]
+        s.camera_path = [ir.Key(frame=s.start, box=box(0, 0, 1, 1)), ir.Key(frame=last, box=box(0, 0, 1, 1), rotation=10 + 3 * v)]
     else:
         s.shake = {"amp": 0.01 + 0.005 * (r % 3), "hz": 3 + r % 4}
 
@@ -174,6 +183,7 @@ def pick_settings(ty: str, rng: random.Random) -> dict:
 def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
     """Reel r (0-based) as a template: its share of every capability field, dealt round-robin over the ten reels."""
     rnd, r0 = divmod(r, REELS)  # r0 deals the ids inside the round; r varies the values
+    v = jitter(r)  # frame positions and angles move with v, never with r itself
     lengths = list(LENGTHS)
     if rnd:
         deal = random.Random(rnd)  # one shuffle per round, so the ten reels of a round still split the table between them
@@ -205,11 +215,12 @@ def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
         p = grade_params()[i]
         home = next((g for g in grades if not set(g) & set(p)), None)
         grades.append(dict(p)) if home is None else home.update(p)
+    share = share[:max(0, FIT - len(grades))]  # an effect that would start after the last frame is in no picture: left out, not labelled (the grades keep their place)
     n_fx = len(share) + len(grades)
     step = min(170, max(EFFECT_GAP, (N - 60 - EFFECT_LEN) // max(1, n_fx - 1)))
     effects = []
     for k, id_ in enumerate(share + ["lumetri"] * len(grades)):
-        a = 30 + k * step + (r * 7 if step == 170 else 0)
+        a = 30 + k * step + (v * 7 if step == 170 else 0)
         params = grades[k - len(share)] if k >= len(share) else (shown(id_) or (pick_settings(id_, rng) if id_ in convert.effect_catalogue() and not id_.startswith("ec.") else {}))
         effects.append(ir.Effect(id=f"e{k + 1:02d}", type=id_, start=a, end=min(N, a + EFFECT_LEN), params=params,
                                  strength=[0.5, 0.7, 0.9][(k + r) % 3] if id_ in strength else 1.0))
@@ -217,13 +228,13 @@ def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
     outs = [p for p in cap["text_preset"] if ec.presets()[p]["direction"] == "out"]
     texts = []
     for k, p in enumerate(ins[r0::REELS]):
-        a, o = min(12 + k * 290 + r * 3, N - TEXT_LEN), outs[(k * REELS + r0) % len(outs)]  # clamped: the late reels' last text would end past the reel
+        a, o = min(12 + k * 290 + v * 3, N - TEXT_LEN), outs[(k * REELS + r0) % len(outs)]  # clamped: the late reels' last text would end past the reel
         y = [0.12, 0.45, 0.75][(k + r) % 3]
         texts.append(ir.TextEvent(id=f"t{k + 1:02d}", start=a, end=a + TEXT_LEN, text=WORDS[(k + r) % len(WORDS)],
                                   keys=[ir.Key(frame=a, box=box(0.08, y, 0.84, 0.14))], style=ir.TextStyle(size=0.07, shadow=True),
                                   anim_in=p, anim_out=o, anim_in_frames=12 if p == "fadeIn" else 0, anim_out_frames=12 if o == "fadeOut" else 0))
     for j, sid in enumerate(cap["text_style"][r0::REELS]):  # styled texts carry no EffectCraft preset: with one only fill, font and size are drawn
-        a = 40 + 330 * j + 7 * r
+        a = 40 + 330 * j + 7 * v
         texts.append(ir.TextEvent(id=f"t{len(texts) + 1:02d}", start=a, end=a + TEXT_LEN, text=WORDS[(r + j) % len(WORDS)],
                                   keys=[ir.Key(frame=a, box=box(0.08, [0.3, 0.55][j % 2], 0.84, 0.14))],
                                   style=ir.TextStyle(size=0.07, **rc.TEXT_STYLE_VARIANTS[sid][0])))
@@ -237,19 +248,19 @@ def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
     overlays = [ir.Overlay(id="o01", kind=kinds[r % len(kinds)], start=a, end=a + 60,
                            keys=[ir.Key(frame=a, box=box(0.1, 0.9 if kinds[r % len(kinds)] == "progress_bar" else 0.3, 0.8, 0.04 if kinds[r % len(kinds)] != "frame" else 0.4))])]
     for j, mode in enumerate(cap["blend"][r0::REELS]):  # a blend shows only over something: a flat shape over the shots, at 60 % (Dissolve does nothing at 100 %)
-        a = 60 + 120 * j + 9 * r
+        a = 60 + 120 * j + 9 * v
         overlays.append(ir.Overlay(id=f"o{len(overlays) + 1:02d}", kind="shape", start=a, end=a + 60, blend=mode,
                                    keys=[ir.Key(frame=a, box=box(0.1, 0.55, 0.8, 0.2), opacity=rc.BLEND_OPACITY)]))
     for j, sid in enumerate(cap["shape_style"][r0::REELS]):  # a styled shape: its own look, at its own frames
-        a = 250 + 110 * j + 9 * r
+        a = 250 + 110 * j + 9 * v
         overlays.append(ir.Overlay(id=f"o{len(overlays) + 1:02d}", kind="shape", start=a, end=a + 60, style=ir.ShapeStyle(**rc.SHAPE_STYLE_VARIANTS[sid][0]),
                                    keys=[ir.Key(frame=a, box=box(0.2, 0.62, 0.6, 0.2))]))
     for j, kind in enumerate(cap["key_ease"][r0::REELS]):  # a bar that slides and back, leaving its keys with this easing
-        a = 450 + 100 * j + 9 * r
+        a = 450 + 100 * j + 9 * v
         overlays.append(ir.Overlay(id=f"o{len(overlays) + 1:02d}", kind="shape", start=a, end=a + 30,
                                    keys=[ir.Key(frame=a + f, box=box(x, 0.4, 0.3, 0.1), ease=kind) for f, x in ((0, 0.05), (15, 0.65), (30, 0.05))]))
     layers = [ir.Layer(id="l01", kind="shape_mask", start=600, end=660, bg=COLOURS[r % len(COLOURS)],
-                       keys=[ir.Key(frame=600, box=box(0.1, 0.46, 0.8, 0.05), rotation=15.0 * (r + 1))])]
+                       keys=[ir.Key(frame=600, box=box(0.1, 0.46, 0.8, 0.05), rotation=15.0 * (v + 1))])]
     for j, case in enumerate(c for c in cap["mask"][r0::REELS]):  # a mask case on a single-shot slot that carries no other move (slots 0, 9, 10); "on_layer" on the layer
         if case == "on_layer":
             layers[0].masks = [rc.ELLIPSE]
@@ -260,7 +271,7 @@ def build(r: int, cap: dict[str, list[str]], media: list[Path]) -> ir.Template:
     if r0 == 0 and cap.get("cutout"):  # one cutout per round: the subject of the last shot, boxed in the middle of the frame (Roto Brush runs at export)
         slots[-1].cutout = ir.Cutout(subject=ir.F[str](value="the subject"), box=box(0.25, 0.25, 0.5, 0.5))
     captions = [ir.CaptionTrack(id=f"c{j + 1:02d}", style=ir.CaptionStyle(**rc.CAPTION_VARIANTS[cid][0]),
-                                captions=[ir.Caption(start=a, end=a + 60, text=WORDS[(r + j + k) % len(WORDS)]) for k, a in enumerate((150 + 20 * r, 480 + 20 * r))])
+                                captions=[ir.Caption(start=a, end=a + 60, text=WORDS[(r + j + k) % len(WORDS)]) for k, a in enumerate((150 + 20 * v, 480 + 20 * v))])
                 for j, cid in enumerate(cap["caption"][r0::REELS])]  # subtitle lines burned in at export; one track per dealt style
     t = ir.Template(v=1, key=f"synth_{r + 1:02d}", n_frames=N, narrative={"source": {"width": W, "height": H}}, slots=slots,
                     transitions=trans, effects=effects, texts=texts, overlays=overlays, layers=layers, captions=captions)
@@ -312,8 +323,9 @@ def covers(t: ir.Template) -> set[tuple[str, str]]:
 
 
 def missing(templates: list[ir.Template], cap: dict[str, list[str]]) -> list[tuple[str, str]]:
+    """The capability ids these templates leave unused, SPREAD fields aside."""
     have = set().union(*(covers(t) for t in templates))
-    return [(f, i) for f, ids in cap.items() for i in ids if (f, i) not in have]
+    return [(f, i) for f, ids in cap.items() if f not in SPREAD for i in ids if (f, i) not in have]
 
 
 def shrink(mp4: Path) -> None:

@@ -28,6 +28,7 @@ VOCAB_ONLY_EVERY = 10  # one reel in this many swaps one effect for an effect on
 CARRIED = {"param", "text_behavior", "font", "slow_motion", "fit"}  # fields this module writes (the rest come from synth_reels.build)
 IMPLICIT = {"crop"}  # drawn by the collage / camera boxes whenever a reel has them; no template field
 SLOW = ("blend", "flow")  # Slot.slow_motion values besides "sampling"
+SAFE = {"ec.distort.upscale.scale": 400.0}  # the sweep's 1000 % made EffectCraft hold about 8 GB on one 544x960 reel (measured 2026-11-27); 400 is value()'s far point, not rendered yet
 
 
 @lru_cache(maxsize=1)
@@ -139,7 +140,9 @@ def known_values() -> dict[str, object]:
 
 
 def dealt(row: dict, k: int):
-    """The template value for one vocabulary row: a value a sweep saw draw when there is one, else `value` (the range's quarter or three-quarter point)."""
+    """The template value for one vocabulary row: a SAFE cap, else a value a sweep saw draw, else `value` (the range's quarter or three-quarter point)."""
+    if row["id"] in SAFE:
+        return SAFE[row["id"]]
     known = known_values().get(row["id"])
     return known if known is not None else value(row["spec"], k, row.get("drew_options"))
 

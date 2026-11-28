@@ -162,3 +162,9 @@ def test_a_setting_is_dealt_the_value_a_sweep_saw_draw_and_never_its_default(mon
     assert sv.dealt(row, 0) == 75.0 and sv.dealt(row, 1) == 75.0  # k=0 would pick 25 = the default, so the other end
     monkeypatch.setattr(sv, "known_values", lambda: {"x.length": 40})
     assert sv.dealt(row, 0) == 40  # a value known to draw wins over the range's point
+
+
+def test_a_safe_cap_wins_over_the_sweep_value():
+    row = next(r for r in sv.rows() if r["id"] == "ec.distort.upscale.scale")
+    assert sv.known_values()[row["id"]] == 1000.0  # the sweep's value: about 8 GB in EffectCraft
+    assert sv.dealt(row, 0) == sv.dealt(row, 1) == 400.0

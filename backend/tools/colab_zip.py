@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TREES = ["backend/app", "backend/tools", "backend/assets", "effectcraft/crates/engine/presets"]  # read-only inputs; the presets are EffectCraft's text animations
-FILES = ["backend/requirements.txt", "docs/capability.json", "docs/vocabulary.json"]
+FILES = ["backend/requirements.txt", "docs/capability.json", "docs/vocabulary.json", "docs/ec_layer_params.json"]  # ec.layer_params() reads {} without it, silently
 SKIP = {"__pycache__", ".venv", ".env"}
 
 
