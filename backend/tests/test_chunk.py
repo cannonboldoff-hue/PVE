@@ -17,10 +17,10 @@ def test_items_lists_images_and_gaps_in_order_and_always_shows_the_first_frame()
 
 
 def test_plan_ends_on_the_calmest_frame_and_overlaps_exactly_one_second():
-    # every 3rd frame kept: an image and a gap line cost 528, so 37 images fit (budget 19,954, as training/t0 was chunked) and the 38th (frame 111) does not
-    assert chunk.budget() == 19_954
-    assert chunk.plan(_gated(calm=90))[0] == (0, 90)  # frame 90 is the calm one in 84..111
-    assert chunk.plan(_gated())[0] == (0, 111)  # all equal: the latest frame
+    # every 3rd frame kept: an image and a gap line cost 528, so 62 images fit (budget 33,247) and the 63rd (frame 186) does not
+    assert chunk.budget() == 33_247
+    assert chunk.plan(_gated(calm=150))[0] == (0, 150)  # frame 150 is the calm one in 140..186
+    assert chunk.plan(_gated())[0] == (0, 186)  # all equal: the latest frame
     cs = chunk.plan(_gated())
     assert cs[0][0] == 0 and cs[-1][1] == 900
     assert all(b[0] == a[1] - chunk.OVERLAP_FRAMES for a, b in zip(cs, cs[1:]))

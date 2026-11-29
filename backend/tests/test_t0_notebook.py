@@ -58,6 +58,24 @@ def test_pick_is_stable_and_keeps_val():
     assert len(pick(xs, 100, 0)[0]) == 27 * 3  # asking for more reels than there are takes them all
 
 
+def test_frames_are_found_across_the_two_datasets(tmp_path):
+    from pathlib import Path
+    import os
+    ns = _functions("find", "chunks_samples", "frame_dirs", "listing", "has_frame", "frame_path")
+    ns.update(INPUT=tmp_path, Path=Path, os=os)
+    frames, chunks = tmp_path / "datasets" / "u" / "pve-t0", tmp_path / "datasets" / "u" / "pve-t0-chunks"  # pve-t0 version 2's layout
+    for d, n in ((frames / "frames" / "synth_1", 0), (frames / "frames" / "synth_7", 0), (chunks / "frames_extra" / "synth_1", 5)):
+        d.mkdir(parents=True)
+        (d / f"{n}.jpg").write_bytes(b"jpg")
+    (frames / "samples.jsonl").write_text("")  # version 2's older chunks: not used
+    (chunks / "samples.jsonl").write_text("")
+    assert ns["chunks_samples"]() == [chunks / "samples.jsonl"]
+    assert set(ns["frame_dirs"]()) == {"synth_1", "synth_7"}
+    assert ns["frame_path"]({"reel_id": "synth_1"}, 0) == frames / "frames" / "synth_1" / "0.jpg"
+    assert ns["frame_path"]({"reel_id": "synth_1"}, 5) == chunks / "frames_extra" / "synth_1" / "5.jpg"  # a new chunk start
+    assert ns["has_frame"]({"reel_id": "synth_1"}, 5) and not ns["has_frame"]({"reel_id": "synth_7"}, 5)
+
+
 def test_resume_refuses_changed_settings():
     ns = _functions("run_key", "resume_problems")
     saved = ns["run_key"](18_660, 2)
