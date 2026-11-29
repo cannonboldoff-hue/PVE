@@ -9,13 +9,15 @@ Per template folder writes labels/scene.json (everything the reader saw, raw) an
   .aep     decoded by EffectCraft's importer (`effectcraft-cli exec file.importAep`) into .ecproj JSON,
            read here. That is one intermediate format, unlike the artifact's "direct parse" rule:
            writing a RIFX/AEP decoder would duplicate EffectCraft's tested one.
-  VN       an unpacked template / project folder (Data/brief.json), plain JSON, parsed here directly.
-           A .vnt is a password-locked zip and is not read.
+  VN       an unpacked template / project folder, plain JSON, parsed here directly: the older export
+           (Data/brief.json -> Steps page) or the newer one (Data/FilledTemplate.json, same slice schema).
+           A sealed .vnt is a ZipCrypto zip; tools.vn_gold decrypts it to that folder first.
 Anything without a template field is kept raw: Effect type "other" with app + params, or a line in
 `unsupported` naming the scene path, never dropped."""
 import base64
 import gzip
 import json
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -394,20 +396,117 @@ def vn_fx(v: dict) -> list[dict]:
              "params": {"intensity": f.get("intensity"), "adjust": {a["name"]: a["value"] for a in f.get("adjustArray") or [] if a.get("value")}}}]
 
 
+def _vn_load(p: Path) -> dict:
+    return json.loads(Path(p).read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- VN draft (authoring) schema -> filled schema
+# The oldest VN export stores its page in the draft/authoring schema: a slice carries begin/end, videoInfo and a
+# flat transform (scaleX, mTranslationX/Y, renderRotation, opacity) instead of mediaInfo, keyframeContext and
+# displayDurationUs. The mapping below was derived from one reel that holds BOTH schemas for the same slices
+# (a decrypted .vnt keeps TemplateDraft.json beside FilledTemplate.json): centre = 0.5 + translation,
+# radians = renderRotation in radians, duration = durationUsWithSpeed, a transition's code is its showType.
+# VN's fill-mode scale is not a clean function of these fields, so the box keeps the fit assumption (scaleMode
+# 1002) that vn_scene already flags; media type is not recoverable from the draft, so it stays "other" with raw.
+
+def _vn_draft_transform(s: dict) -> dict:
+    """A draft slice or keyframe's flat transform -> a filled keyframe dict (centre, scale, alpha, rotation, mask)."""
+    o = {"timeOffsetUs": s.get("timeOffsetUs", 0), "alpha": s.get("opacity", 1.0),
+         "centerX": 0.5 + (s.get("mTranslationX") or 0.0), "centerY": 0.5 + (s.get("mTranslationY") or 0.0),
+         "scale": s.get("scaleX", 1.0)}
+    if s.get("renderRotation"):
+        o["radians"] = math.radians(s["renderRotation"])
+    if s.get("mask"):
+        o["mask"] = s["mask"]
+    return o
+
+
+def _vn_draft_slice(s: dict) -> dict:
+    """One draft mVideoSlice (or a sticker's draft slice) -> the filled slice shape the vn_scene loops read."""
+    vi = s.get("videoInfo") or {}
+    out = {"startTimeUs": s.get("startTimeUs", 0),
+           "displayDurationUs": s.get("durationUsWithSpeed", (s.get("end") or 0) - (s.get("begin") or 0)),
+           "beginUs": s.get("begin", 0), "endUs": s.get("end", 0), "mSpeed": s.get("mSpeed", 1.0),
+           "isReverse": s.get("isReverse"), "isFlip": s.get("isFlip"), "isMirror": s.get("isMirror"),
+           "mCropRectF": s.get("mCropRectF"), "mZoomType": s.get("mZoomType"), "scaleMode": 1002,
+           "manualLocked": s.get("manualLocked"), "blendMode": s.get("blend"), "filter": s.get("filter"),
+           "backgroundModel": s.get("background"),
+           "mediaInfo": {"type": None, "imageWidth": s.get("imageWidth"), "imageHeight": s.get("imageHeight"),
+                         "videoPath": vi.get("previewVideoPath"), "originalFileName": None},
+           "keyframeContext": {"original": _vn_draft_transform(s),
+                               "keyframeArray": [_vn_draft_transform(k) for k in s.get("keyframeArray") or []]}}
+    tr = s.get("transition") or {}
+    # the filled schema carries a transition on every slice (showType 1000 = no transition, kept so the boundary
+    # reads the same as a filled reel's); VN's transition code is its showType, its length is durationUs
+    out["transition"] = {"type": tr.get("showType", 1000), "intervalUs": tr.get("durationUs", 0)}
+    return out
+
+
+def _vn_draft_subtitle(item: dict) -> dict:
+    """A draft mSubtitleItem (videoSubtitleDrawable.data.textDrawable) -> the filled subtitle shape."""
+    data = (item.get("videoSubtitleDrawable") or {}).get("data") or {}
+    td = data.get("textDrawable") or {}
+    texts = [t for t in (data.get("mTextInputResult") or [td.get("text")]) if t]
+    align = {"ALIGN_LEFT": 0, "ALIGN_RIGHT": 1, "ALIGN_CENTER": 2}.get(td.get("alignment"), 2)
+    original = {"centerX": data.get("normalizedCenterX", 0.5), "centerY": data.get("normalizedCenterY", 0.5),
+                "scale": data.get("scale", td.get("scale", 1.0)), "color": td.get("textColor"),
+                "strokeColor": td.get("strokeColor"), "strokeWidth": td.get("strokeWidthFraction") or 0.0,
+                "mask": data.get("mask")}
+    return {"startUs": data.get("mStartTimeUs", td.get("mStartTimeUs", 0)),
+            "lengthUs": data.get("mDurationUs", td.get("mDurationUs", 0)), "textArray": texts,
+            "fontName": td.get("fontName"), "fontPointSize": td.get("fontSize", 36), "alignment": align,
+            "titleType": data.get("textType"), "mZOrder": item.get("mZOrder", 0),
+            "keyframeContext": {"original": original, "keyframeArray": []}}
+
+
+def _vn_is_draft(d: dict) -> bool:
+    """True when the page is the draft schema: a main slice carries videoInfo but no mediaInfo."""
+    for s in d.get("mVideoSlices") or []:
+        return "videoInfo" in s and "mediaInfo" not in s
+    return False
+
+
+def vn_draft_to_filled(d: dict) -> dict:
+    """Rewrite a draft page into the filled page shape so the one vn_scene body reads it (main track, stickers, text)."""
+    d = dict(d)
+    d["mVideoSlices"] = [_vn_draft_slice(s) for s in d.get("mVideoSlices") or []]
+    d["mStickerItems"] = [{**st, "stickerVideoSlice": _vn_draft_slice(st["stickerVideoSlice"])}
+                          for st in d.get("mStickerItems") or [] if st.get("stickerVideoSlice")]
+    d["mSubtitleItems"] = [_vn_draft_subtitle(s) for s in d.get("mSubtitleItems") or []]
+    return d
+
+
 def read_vn(folder: Path) -> dict:
-    """Data/brief.json -> BriefSteps -> the latest page's Steps json (backups and cover steps sit beside it)."""
+    """Data/brief.json -> BriefSteps -> the latest page's Steps json (backups and cover steps sit beside it).
+    The page may be the filled schema or the older draft schema, which is translated to filled first."""
     data = folder / "Data"
-    load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))  # noqa: E731
-    brief = load(data / "brief.json")
-    pages = load(data / brief["briefSteps"][-1])
+    brief = _vn_load(data / "brief.json")
+    pages = _vn_load(data / brief["briefSteps"][-1])
     page = next(p for p in pages["pages"] if p["localID"] == pages["latestPageLocalID"])
-    d = vn_clean(load(data / page["step"].lstrip("/")))
-    meta = load(folder / "template.json") if (folder / "template.json").exists() else {}
+    d = vn_clean(_vn_load(data / page["step"].lstrip("/")))
+    if _vn_is_draft(d):
+        d = vn_draft_to_filled(d)
+    meta = _vn_load(folder / "template.json") if (folder / "template.json").exists() else {}
+    src_fps = float((brief.get("exportSettings") or {}).get("fps") or 30)
+    return vn_scene(d, meta.get("title") or folder.name, page["step"].lstrip("/"), src_fps,
+                    meta.get("video_filename"), meta.get("clips"))
+
+
+def read_vn_component(folder: Path) -> dict:
+    """Newer VN export (no brief.json): Data/FilledTemplate.json is the filled page, same slice schema as a Steps page.
+    The sealed .vnt that holds it is decrypted first (tools.vn_gold); the slot / sticker / subtitle loops are unchanged."""
+    d = vn_clean(_vn_load(folder / "Data" / "FilledTemplate.json"))
+    preview = next((p.name for p in folder.parent.glob("*.mp4")), None)  # the rendered reel sits beside the id folder
+    return vn_scene(d, folder.parent.name, "FilledTemplate.json", 30.0, preview, None)
+
+
+def vn_scene(d: dict, name: str, file_label: str, src_fps: float, preview: str | None, declared_clips: int | None) -> dict:
+    """One filled VN page (either export format) -> the neutral scene. Times are microseconds; the canvas is renderRatio."""
     w, h = d["renderRatioWidth"], d["renderRatioHeight"]
-    scene = {"app": "vn", "file": page["step"].lstrip("/"), "name": meta.get("title") or folder.name, "width": w, "height": h,
-             "src_fps": float((brief.get("exportSettings") or {}).get("fps") or 30), "duration": d["mDurationMs"] / 1000,
-             "layers": [], "slots": [], "transitions": [], "unsupported": [], "preview": meta.get("video_filename"),
-             "declared_clips": meta.get("clips"),
+    scene = {"app": "vn", "file": file_label, "name": name, "width": w, "height": h,
+             "src_fps": src_fps, "duration": d["mDurationMs"] / 1000,
+             "layers": [], "slots": [], "transitions": [], "unsupported": [], "preview": preview,
+             "declared_clips": declared_clips,
              "music": [{"name": m.get("name"), "start": m.get("startTimeUs", 0) / 1e6, "src_in": m.get("beginUs", 0) / 1e6,
                         "length": m.get("sliceDurationUs", 0) / 1e6, "fade_out": m.get("fadeOutDurationUs", 0) / 1e6 if m.get("hasFadeOut") else 0.0,
                         "volume": m.get("volume")} for m in d.get("mMusicItems") or []]}
@@ -750,6 +849,8 @@ def read(folder: Path) -> dict | None:
         return read_effectcraft(folder / "ae")
     if (folder / "Data" / "brief.json").exists():
         return read_vn(folder)
+    if (folder / "Data" / "FilledTemplate.json").exists():
+        return read_vn_component(folder)
     return None
 
 

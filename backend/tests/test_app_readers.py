@@ -168,3 +168,56 @@ def test_a_vn_collage_slot_draws_through_the_converter(tmp_path):
     p, report = convert.to_project(t)
     assert report == []  # the reader's collage is something the converter draws whole
     assert [x["name"] for x in next(v for v in p["items"].values() if "Sequence" in v["kind"])["kind"]["Sequence"]["video_tracks"]] == ["Slots", "Box 0", "Box 1"]
+
+
+def vn_component_write(tmp_path, page: dict):
+    """A newer VN export (decrypted .vnt): Data/FilledTemplate.json under <reel>/_decrypted, the .mp4 beside it."""
+    data = tmp_path / "reelX" / "_decrypted" / "Data"
+    data.mkdir(parents=True)
+    (data / "FilledTemplate.json").write_text(json.dumps(page))
+    (tmp_path / "reelX" / "render.mp4").write_bytes(b"\0")
+    return tmp_path / "reelX" / "_decrypted"
+
+
+def test_vn_component_reads_filled_template(tmp_path):
+    """The newer export uses the same slice schema; the reel name and preview come from the folder, not template.json."""
+    page = {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000,
+            "tailTransition": {"type": 1000, "intervalUs": 0},  # 1000 = no reel-end transition
+            "mVideoSlices": [clip(0, 1_000_000, PHOTO, scaleMode=1002, manualLocked=True),
+                             clip(1_000_000, 1_000_000, PHOTO, scaleMode=1002,
+                                  transition={"type": 2051, "intervalUs": 200_000})]}
+    scene = ar.read(vn_component_write(tmp_path, page))
+    assert scene["name"] == "reelX" and scene["preview"] == "render.mp4"  # from the id folder, not a template.json
+    t = ir.Template.model_validate(ar.to_template(scene, "reelX").model_dump(mode="json"))
+    assert [(s.start, s.end, s.media.value, s.media.binding) for s in t.slots] == [
+        (0, 30, "photo", "keep"), (30, 60, "photo", "swap")]
+    join = next(x for x in t.transitions if x.type.value != "cut")  # a code added after the vocabulary froze
+    assert join.type.value == "other" and join.type.raw == {"app": "vn", "code": 2051} and (join.start, join.end) == (27, 33)
+    assert any("scaleMode 1002" in u for u in scene["unsupported"])  # the fill mode is kept raw, not silently fitted
+
+
+def draft_slice(start, begin, end, **kw):
+    """A VN draft/authoring slice: begin/end + a flat transform (scaleX, mTranslation, renderRotation), no mediaInfo."""
+    return {"startTimeUs": start, "begin": begin, "end": end, "durationUsWithSpeed": end - begin, "scaleX": 1.0,
+            "mTranslationX": 0.0, "mTranslationY": 0.0, "opacity": 1.0, "renderRotation": 0.0, "manualLocked": False,
+            "videoInfo": {"previewVideoPath": "/x.mp4"}, "imageWidth": 1080, "imageHeight": 1920,
+            "transition": {"showType": 1000, "durationUs": 0}, **kw}
+
+
+def test_vn_draft_schema_translates_to_filled(tmp_path):
+    """The oldest export stores the page in the draft schema; read_vn translates it so one body reads both."""
+    sub = {"mZOrder": 0, "videoSubtitleDrawable": {"type": "TemplateSubtitle", "data": {
+        "normalizedCenterX": 0.5, "normalizedCenterY": 0.25, "scale": 1.0, "mStartTimeUs": 0, "mDurationUs": 1_000_000,
+        "mTextInputResult": ["HELLO", ""], "textDrawable": {"text": "HELLO", "fontName": "Love", "fontSize": 40,
+        "alignment": "ALIGN_CENTER", "textColor": -1, "strokeColor": 0, "strokeWidthFraction": 0.0}}}}
+    steps = {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 2000,
+             "mVideoSlices": [draft_slice(0, 0, 1_000_000, manualLocked=True),
+                              draft_slice(1_000_000, 0, 1_000_000, mTranslationY=0.1,
+                                          transition={"showType": 1001, "durationUs": 200_000})],
+             "mSubtitleItems": [sub]}
+    scene = ar.read(vn_write(tmp_path, steps, 2))
+    t = ir.Template.model_validate(ar.to_template(scene, "k").model_dump(mode="json"))
+    assert [(s.start, s.end, s.media.binding) for s in t.slots] == [(0, 30, "keep"), (30, 60, "swap")]
+    join = next(x for x in t.transitions if x.type.value != "cut")  # the draft code is its showType; 1001 is named
+    assert join.type.value == "dip_to_black" and (join.start, join.end) == (27, 33)
+    assert t.texts[0].text.value == "HELLO" and t.texts[0].style.fill == "#FFFFFF"  # recovered from the drawable blob
