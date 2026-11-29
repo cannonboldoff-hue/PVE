@@ -319,8 +319,49 @@ def report_lines(rep) -> list[str]:
 
 VN_PT_WIDTH = 375  # fontPointSize is in points of a 375-wide canvas: matched two titles of one preview, not more
 # integer codes named from one template's preview; every other code stays "other" with the raw number
-VN_TRANSITION = {1001: ("dip_to_black", 1.0)}  # 1001: brightness dip measured at 6 cuts; 1015 was seen once as a spin, no confirmed native id
-VN_MASK = {5: "circle"}
+# code -> (native id, confidence, params). 1000 is VN's "no transition"; 1001: brightness dip measured at 6 cuts. 2051 (white-out), 2021 (spin)
+# and 2031 (vertical roll): the closest of the rendered candidates on one reel (1b3dea84, 2026-11-29), so below 1.0.
+# 1015 was seen once as a spin, no confirmed native id
+VN_TRANSITION = {1000: ("cut", 1.0, {}), 1001: ("dip_to_black", 1.0, {}), 2051: ("glow", 0.6, {}), 2021: ("radial_blur", 0.6, {}),
+                 2031: ("push", 0.6, {"direction": "From North"}),
+                 # named from reference frames of reels 258a, 8136, fe03 and wedding (2026-11-30): zoom blurs, a push, a whip, dips
+                 1002: ("dip_to_white", 0.6, {}), 1009: ("push", 0.6, {"direction": "From West"}), 1015: ("zoom_blur", 0.6, {}),
+                 1016: ("zoom_blur", 0.6, {}), 2022: ("glow", 0.5, {}), 2032: ("dip_to_black", 0.5, {}),
+                 2034: ("whip", 0.5, {"direction": "From East"}), 2041: ("zoom_blur", 0.5, {})}
+VN_ZOOM = 1.2  # zoom of VN's motion presets, measured by registering the reference frames to its photo (one reel)
+VN_EDGE = (1 - 1 / VN_ZOOM) / 2  # how far a pan or tilt can move the view centre inside that zoom
+# mZoomType -> (camera label, view at the clip's start, at its end), a view being (zoom, centre x, centre y) in shares of the frame
+VN_MOVES = {
+    1001: ("zoom_out", (VN_ZOOM, 0.5, 0.5), (1.0, 0.5, 0.5)),
+    1002: ("zoom_in", (1.0, 0.5, 0.5), (VN_ZOOM, 0.5, 0.5)),
+    1003: ("pan_left", (VN_ZOOM, 0.5 + VN_EDGE, 0.5), (VN_ZOOM, 0.5 - VN_EDGE, 0.5)),
+    1004: ("pan_right", (VN_ZOOM, 0.5 - VN_EDGE, 0.5), (VN_ZOOM, 0.5 + VN_EDGE, 0.5)),
+    1005: ("tilt_down", (VN_ZOOM, 0.5, 0.5 - VN_EDGE), (VN_ZOOM, 0.5, 0.5 + VN_EDGE)),
+    1006: ("tilt_up", (VN_ZOOM, 0.5, 0.5 + VN_EDGE), (VN_ZOOM, 0.5, 0.5 - VN_EDGE)),
+}
+# grade calibration: the least mean pixel difference against one reel's frames (2026-11-29)
+VN_VIGNETTE = 190.0  # VN strength 0..1 -> FilmCraft vignette amount (negative darkens)
+VN_VIGNETTE_MIDPOINT = 90.0  # VN darkens the corners only
+VN_BRIGHTNESS = 240.0  # VN Brightness + Exposure -> FilmCraft brightness_contrast brightness
+VN_DEFOCUS_FRAMES = 6  # the defocus pulse is visible for about this long although VN stores a longer effect
+VN_BLUR = 25.0  # blurriness of that pulse
+# fxParametersArray uniqueKey -> (native effect, longest window in frames or None, params)
+VN_FX = {"snow": ("ec.sim.ccsnowfall", None, {}),
+         "A4015F2FDEF1F8CF296D0DA7F5D7C8E3": ("gaussian_blur", VN_DEFOCUS_FRAMES, {"blurriness": VN_BLUR}),
+         "D5D7E2B1A443614152E46ED0D1246FD0": ("ec.blur.ccradialfast", VN_DEFOCUS_FRAMES, {}),  # a short zoom blur as a clip starts
+         "V0002JRJ0FJ1V0RWUTMJUJZZKXW8LEMF": ("rgb_split", None, {})}  # on a layer in VN; drawn over the frame
+VN_LIGHT_BLEND = 5  # a locked (packaged) video sticker with this blend is a light leak over the picture
+VN_LIGHT_LEAD = 6  # the packaged leak clip of the measured reel starts black: it shows this many frames after the sticker starts
+VN_LIGHT = {"c1": "#FF6000", "c2": "#FF9040"}  # its orange
+VN_MASK = {5: "circle"}  # the label kept in raw["mask_shape"]
+# VN mask codes, decoded from reference frames (2026-11-30). A filled page: odd code = the shape, the next even code = the same
+# shape inverted. A draft page: 1 to 4, inverted by isForward.
+VN_SHAPE = {1: "linear", 3: "band", 5: "circle", 7: "rect"}
+VN_SHAPE_DRAFT = {1: "linear", 2: "band", 3: "circle", 4: "rect"}
+VN_CORNER = 0.5  # corner radius in px = cornerRadius * the window's short side * this; matched one preview by eye
+CORNER_POINTS = 5  # polygon points per rounded corner
+CIRCLE_POINTS = 24
+VN_BW_FILTER = 2002  # VN filter id seen as black and white on two reels
 VN_ANIM_IN, VN_ANIM_OUT = {0: "none"}, {100: "fade"}  # each seen on one text and one layer
 VN_MEDIA = {1000: "video", 1002: "photo"}
 VN_CLIP_KEYS = {  # clip fields this reader reads or knowingly keeps raw; any other field is reported, e.g. a speed curve
@@ -328,7 +369,7 @@ VN_CLIP_KEYS = {  # clip fields this reader reads or knowingly keeps raw; any ot
     "fadeInIntervalUs", "fadeOutIntervalUs", "fillCropMode", "fillingHighlight", "filter", "frameSVGInfo", "isFlip", "isMirror",
     "isReverse", "keyframeContext", "lockedInEditor", "lockedRatio", "mCropRectF", "mSpeed", "mZoomType", "manualLocked",
     "mediaInfo", "representationType", "rotation", "scaleMode", "startTimeUs", "svgColorMap", "transition", "transitionSliceId",
-    "uuid", "volume"}
+    "uuid", "volume", "fxParametersArray", "_draft"}
 VN_TOP_LISTS = {"mVideoSlices", "mStickerItems", "mSubtitleItems", "mMusicItems"}
 
 
@@ -351,11 +392,13 @@ def vn_rgb(c) -> str | None:
 
 
 def vn_fit(v: dict, w: int, h: int) -> tuple[float, float]:
-    """A clip's size at scale 1: its cropped media fitted inside the canvas (scaleMode 1001)."""
+    """A clip's size at scale 1: its cropped media fitted inside the canvas (scaleMode 1001), or covering it (1002).
+    The draft schema has no scale mode of its own (it is written 1002 there), so a draft clip is fitted."""
     m, c = v["mediaInfo"], v.get("mCropRectF") or {}
     mw = (m.get("imageWidth") or w) * (c.get("right", 1) - c.get("left", 0))
     mh = (m.get("imageHeight") or h) * (c.get("bottom", 1) - c.get("top", 0))
-    f = min(w / mw, h / mh) if mw > 0 and mh > 0 else 1.0
+    fill = v.get("scaleMode") == 1002 and not v.get("_draft")
+    f = (max if fill else min)(w / mw, h / mh) if mw > 0 and mh > 0 else 1.0
     return mw * f, mh * f
 
 
@@ -369,9 +412,134 @@ def vn_samples(ctx: dict, w: int, h: int, start: float, dur: float, size) -> lis
     out = []
     for k in ks:
         bw, bh = size(k)
-        out.append({"t": start + min(max(k.get("timeOffsetUs", 0), 0), us) / 1e6, "opacity": k.get("alpha", 1.0),
-                    "box": [k.get("centerX", 0.5) * w - bw / 2, k.get("centerY", 0.5) * h - bh / 2, bw, bh]})
+        cx, cy = k.get("centerX", 0.5) * w, k.get("centerY", 0.5) * h
+        sample = {"t": start + min(max(k.get("timeOffsetUs", 0), 0), us) / 1e6, "opacity": k.get("alpha", 1.0), "box": [cx - bw / 2, cy - bh / 2, bw, bh]}
+        m = k.get("mask") or {}
+        if pts := mask_points(m, sample["box"], w, h, bool(ctx.get("draft"))):
+            sample["mask"], sample["inverted"] = pts, vn_shape(m, bool(ctx.get("draft")))[1]
+        out.append(sample)
     return [{**out[0], "t": start}, *out] if out[0]["t"] > start else out  # the first key's pose holds from the item's start
+
+
+STILL_ZOOM = 1.01  # below this a held zoom is rounding, not framing
+
+
+def vn_view(rect: list, box: list, zoom: float) -> tuple[float, float, float]:
+    """(zoom, centre x, centre y) of the view that shows a clip drawn at `rect` through `box` (both [x, y, w, h] pixels)."""
+    return (zoom, 0.5 + (box[0] + box[2] / 2 - rect[0] - rect[2] / 2) / (zoom * box[2]),
+            0.5 + (box[1] + box[3] / 2 - rect[1] - rect[3] / 2) / (zoom * box[3]))
+
+
+def view_path(views: list[tuple[int, tuple]], still: bool = False) -> list[ir.Key]:
+    """[(frame, (zoom, cx, cy))] -> camera keys (box = the view region); empty when the view never moves, unless `still`
+    asks to keep a view that does not move but is not the resting one."""
+    last = {f: tuple(round(x, 4) for x in v) for f, v in views}  # two keys on one frame: the later wins
+    if len(set(last.values())) < 2 and not (still and set(last.values()) - {(1.0, 0.5, 0.5)}):
+        return []
+    return [ir.Key(frame=f, box=ir.Box(x=cx - 0.5 / z, y=cy - 0.5 / z, w=1 / z, h=1 / z)) for f, (z, cx, cy) in sorted(last.items())]
+
+
+def box_path(samples: list[dict], crop: dict | None, box: ir.Box, w: int, h: int) -> list[ir.Key]:
+    """The view of the user's shot inside a collage box: the rectangles its clip is drawn at, widened back to the whole
+    media (the clip's crop is part of the framing), against the shot covering the box. A resting view needs no path."""
+    c = crop or {}
+    left, top = c.get("left", 0.0), c.get("top", 0.0)
+    cw, ch = c.get("right", 1.0) - left, c.get("bottom", 1.0) - top
+    b = [box.x * w, box.y * h, box.w * w, box.h * h]
+    views = []
+    for s in samples:
+        x, y, rw, rh = s["box"]
+        full = [x - left * rw / cw, y - top * rh / ch, rw / cw, rh / ch]
+        views.append((frame(s["t"]), vn_view(full, b, max(1.0, min(full[2] / b[2], full[3] / b[3])))))
+    return view_path(views, still=True)
+
+
+def vn_grade(f: dict) -> tuple[list[tuple[str, dict, dict]], list[str]]:
+    """A clip's adjustArray (applied even with filter id 0, "Original") -> [(effect, params, raw)] and the names not drawn."""
+    adj = {a["name"]: a["value"] for a in (f or {}).get("adjustArray") or [] if a.get("value")}
+    out = []
+    if sat := adj.pop("Saturation", None):
+        out.append(("black_white", {}, {"Saturation": sat}) if sat <= -0.99 else
+                   ("proc_amp", {"saturation": round((1 + sat) * 100, 1)}, {"Saturation": sat}))  # not lumetri: FilmCraft lumetri lifts black even at neutral
+    light = {k: adj.pop(k) for k in ("Brightness", "Exposure") if k in adj}
+    if light:
+        out.append(("brightness_contrast", {"brightness": round(sum(light.values()) * VN_BRIGHTNESS, 1)}, light))
+    if v := adj.pop("Vignette", None):
+        out.append(("vignette", {"amount": round(max(-100.0, -v * VN_VIGNETTE), 1), "midpoint": VN_VIGNETTE_MIDPOINT}, {"Vignette": v}))
+    return out, sorted(adj)
+
+
+def vn_path(m: dict) -> str:
+    """The media file's name as the project refers to it."""
+    return Path(m.get("videoPath") or m.get("imagePath") or "").name
+
+
+def vn_shape(mask: dict, draft: bool) -> tuple[str | None, bool]:
+    """(shape, inverted) of a VN mask; (None, False) for no mask or a code not decoded."""
+    code = mask.get("type")
+    if draft:
+        shape = VN_SHAPE_DRAFT.get(code)
+        return shape, bool(shape and mask.get("isForward"))
+    if code in VN_SHAPE:
+        return VN_SHAPE[code], False
+    if isinstance(code, int) and code - 1 in VN_SHAPE:
+        return VN_SHAPE[code - 1], True
+    return None, False
+
+
+def mask_points(mask: dict, box: list, w: int, h: int, draft: bool) -> list[tuple[float, float]] | None:
+    """The shape of a VN mask on a clip drawn at `box` ([x, y, w, h] canvas pixels), as polygon corners in shares of the
+    frame. The count of corners depends only on the shape, so keys of one mask can be interpolated."""
+    shape, _ = vn_shape(mask, draft)
+    if not shape:
+        return None
+    bx, by, bw, bh = box
+    cx, cy = bx + mask.get("centerX", 0.5) * bw, by + mask.get("centerY", 0.5) * bh
+    r = mask.get("rotation") or 0.0
+    ux, uy = math.cos(r), math.sin(r)  # along the mask's line
+    long = 4.0 * max(w, h)
+    if shape == "linear":  # the side kept at rotation 0 is the one above the line
+        vx, vy = math.sin(r), -math.cos(r)
+        pts = [(cx - long * ux, cy - long * uy), (cx + long * ux, cy + long * uy),
+               (cx + long * (ux + vx), cy + long * (uy + vy)), (cx + long * (vx - ux), cy + long * (vy - uy))]
+    elif shape == "band":  # radius is the half width of the strip as a share of the clip's width
+        half = (mask.get("radius") or 0.0) * bw
+        nx, ny = -uy * half, ux * half
+        pts = [(cx - long * ux + nx, cy - long * uy + ny), (cx + long * ux + nx, cy + long * uy + ny),
+               (cx + long * ux - nx, cy + long * uy - ny), (cx - long * ux - nx, cy - long * uy - ny)]
+    elif shape == "circle":
+        rad = (mask.get("radius") or 0.0) * bw
+        pts = [(cx + rad * math.cos(math.tau * i / CIRCLE_POINTS), cy + rad * math.sin(math.tau * i / CIRCLE_POINTS)) for i in range(CIRCLE_POINTS)]
+    else:
+        ww = mask.get("areaWidth", 0.5) * bw
+        wh = mask.get("areaHeight", mask.get("areaHight", 0.5)) * bh
+        c = (mask.get("cornerRadius") or 0.0) * min(ww, wh) * VN_CORNER
+        x1, y1 = ww / 2, wh / 2
+        corners = ((x1 - c, -y1 + c, -90), (x1 - c, y1 - c, 0), (-x1 + c, y1 - c, 90), (-x1 + c, -y1 + c, 180))
+        local = [(px + c * math.cos(math.radians(a + 90 * i / (CORNER_POINTS - 1))), py + c * math.sin(math.radians(a + 90 * i / (CORNER_POINTS - 1))))
+                 for px, py, a in corners for i in range(CORNER_POINTS)]
+        pts = [(cx + x * ux - y * uy, cy + x * uy + y * ux) for x, y in local]
+    return [(round(x / w, 5), round(y / h, 5)) for x, y in pts]
+
+
+def card_rect(v: dict, box: list, w: int, h: int) -> list:
+    """Where a colour card is drawn. A draft card's size is its backgroundScale on top of covering the frame."""
+    if not v.get("_draft"):
+        return box
+    x, y, bw, bh = box
+    k = max(w / bw, h / bh) * (v.get("backgroundScale") or 1.0)
+    return [x + bw / 2 - bw * k / 2, y + bh / 2 - bh * k / 2, bw * k, bh * k]
+
+
+def vn_masks(samples: list[dict]) -> list[ir.Mask]:
+    """The keyed polygon mask of a layer or clip from its samples."""
+    keyed = {frame(s["t"]): s["mask"] for s in samples if s.get("mask")}
+    if not keyed:
+        return []
+    keys = sorted(keyed.items())
+    inverted = next(s["inverted"] for s in samples if s.get("mask"))
+    moving = len({str(p) for _, p in keys}) > 1
+    return [ir.Mask(shape="polygon", points=keys[0][1], inverted=inverted, keys=keys if moving else [])]
 
 
 def vn_raw(v: dict) -> dict:
@@ -383,7 +551,7 @@ def vn_raw(v: dict) -> dict:
            "blend": v.get("blendMode"), "flip": v.get("isFlip"), "mirror": v.get("isMirror"), "crop": v.get("mCropRectF"),
            "background": v.get("backgroundModel"), "animator": v.get("animatorParameters"),
            "transform": {k: x for k, x in o.items() if k != "mask"}, "mask": mask,
-           "mask_shape": VN_MASK.get(mask.get("type")) if mask else None,
+           "mask_shape": (vn_shape(mask, bool(v.get("_draft")))[0] if mask else None),
            "mask_keys": [[k["timeOffsetUs"], k["mask"]] for k in ctx.get("keyframeArray") or [] if k.get("mask")]}
     return {k: x for k, x in raw.items() if x not in (None, [], False, 0)}
 
@@ -410,7 +578,10 @@ def _vn_load(p: Path) -> dict:
 # 1002) that vn_scene already flags; media type is not recoverable from the draft, so it stays "other" with raw.
 
 def _vn_draft_transform(s: dict) -> dict:
-    """A draft slice or keyframe's flat transform -> a filled keyframe dict (centre, scale, alpha, rotation, mask)."""
+    """A draft slice or keyframe's flat transform -> a filled keyframe dict (centre, scale, alpha, rotation, mask).
+    A draft page's keyframeArray is already written the filled way (centerX, scale): those pass through."""
+    if "centerX" in s:
+        return s
     o = {"timeOffsetUs": s.get("timeOffsetUs", 0), "alpha": s.get("opacity", 1.0),
          "centerX": 0.5 + (s.get("mTranslationX") or 0.0), "centerY": 0.5 + (s.get("mTranslationY") or 0.0),
          "scale": s.get("scaleX", 1.0)}
@@ -421,19 +592,26 @@ def _vn_draft_transform(s: dict) -> dict:
     return o
 
 
+def _upright(vi: dict) -> tuple:
+    """(width, height) of a draft video as it is shown."""
+    size = (vi.get("width"), vi.get("height"))
+    return size[::-1] if vi.get("rotation") in (90, 270) else size
+
+
 def _vn_draft_slice(s: dict) -> dict:
     """One draft mVideoSlice (or a sticker's draft slice) -> the filled slice shape the vn_scene loops read."""
     vi = s.get("videoInfo") or {}
-    out = {"startTimeUs": s.get("startTimeUs", 0),
+    out = {"_draft": True, "startTimeUs": s.get("startTimeUs", 0),
            "displayDurationUs": s.get("durationUsWithSpeed", (s.get("end") or 0) - (s.get("begin") or 0)),
            "beginUs": s.get("begin", 0), "endUs": s.get("end", 0), "mSpeed": s.get("mSpeed", 1.0),
            "isReverse": s.get("isReverse"), "isFlip": s.get("isFlip"), "isMirror": s.get("isMirror"),
            "mCropRectF": s.get("mCropRectF"), "mZoomType": s.get("mZoomType"), "scaleMode": 1002,
            "manualLocked": s.get("manualLocked"), "blendMode": s.get("blend"), "filter": s.get("filter"),
-           "backgroundModel": s.get("background"),
-           "mediaInfo": {"type": None, "imageWidth": s.get("imageWidth"), "imageHeight": s.get("imageHeight"),
-                         "videoPath": vi.get("previewVideoPath"), "originalFileName": None},
-           "keyframeContext": {"original": _vn_draft_transform(s),
+           "backgroundModel": s.get("background"), "backgroundScale": s.get("backgroundScale"),
+           # a video's own size is in videoInfo; the slice's imageWidth / imageHeight can be the canvas
+           "mediaInfo": {"type": None, "imageWidth": _upright(vi)[0] or s.get("imageWidth"), "imageHeight": _upright(vi)[1] or s.get("imageHeight"),
+                         "videoPath": vi.get("previewVideoPath"), "imagePath": s.get("imagePath"), "originalFileName": None},
+           "keyframeContext": {"draft": True, "original": _vn_draft_transform(s),
                                "keyframeArray": [_vn_draft_transform(k) for k in s.get("keyframeArray") or []]}}
     tr = s.get("transition") or {}
     # the filled schema carries a transition on every slice (showType 1000 = no transition, kept so the boundary
@@ -515,7 +693,7 @@ def vn_scene(d: dict, name: str, file_label: str, src_fps: float, preview: str |
     def note(v: dict, at: float):
         for k in v.keys() - VN_CLIP_KEYS:
             unknown.setdefault(k, at)
-        if v.get("scaleMode") not in (None, 1001):
+        if v.get("scaleMode") not in (None, 1001) and (v.get("_draft") or v.get("scaleMode") != 1002):
             scene["unsupported"].append(f"vn: scaleMode {v['scaleMode']} at {at:.2f}s: the box assumes fit-inside (1001)")
         if v["keyframeContext"]["original"].get("radians"):
             scene["unsupported"].append(f"vn: rotation {v['keyframeContext']['original']['radians']:.3f} rad at {at:.2f}s is kept raw; the box is unrotated")
@@ -524,12 +702,19 @@ def vn_scene(d: dict, name: str, file_label: str, src_fps: float, preview: str |
         m, a = s["mediaInfo"], s["startTimeUs"] / 1e6
         colour = vn_colour(m)
         fw, fh = vn_fit(s, w, h)
-        scene["slots"].append({"start": a, "end": a + s["displayDurationUs"] / 1e6, "swap": not s.get("manualLocked"), "colour": colour,
+        samples = vn_samples(s["keyframeContext"], w, h, a, s["displayDurationUs"] / 1e6,
+                             lambda k: (fw * k.get("scale", 1.0), fh * k.get("scale", 1.0)))
+        grade, ungraded = vn_grade(s.get("filter"))
+        if (s.get("filter") or {}).get("id") == VN_BW_FILTER and not any(g[0] == "black_white" for g in grade):
+            grade.append(("black_white", {}, {"filter": VN_BW_FILTER}))
+        grade += [(ty, {}, {flag: True}) for flag, ty in (("isMirror", "horizontal_flip"), ("isFlip", "vertical_flip")) if s.get(flag)]
+        for k in ungraded:
+            scene["unsupported"].append(f"vn: adjustment {k} at {a:.2f}s is not read")
+        scene["slots"].append({"path": vn_path(m), "samples": samples, "grade": grade, "fx": s.get("fxParametersArray") or [], "start": a, "end": a + s["displayDurationUs"] / 1e6, "swap": not s.get("manualLocked"), "colour": colour,
                                "media": "other" if colour else VN_MEDIA.get(m.get("type"), "other"), "speed": s.get("mSpeed") or 1.0,
                                "reverse": bool(s.get("isReverse")), "effects": vn_fx(s), "raw": vn_raw(s),
                                # the clip's fitted, cropped rectangle in canvas pixels: a collage box when stickers cover the slot
-                               "fit": vn_samples(s["keyframeContext"], w, h, a, s["displayDurationUs"] / 1e6,
-                                                 lambda k: (fw * k.get("scale", 1.0), fh * k.get("scale", 1.0)))[0]["box"]})
+                               "fit": samples[0]["box"]})
         if not colour:
             note(s, a)
         if s.get("transition") and i:  # sits at this clip's head, centred on the cut (measured on the preview)
@@ -537,17 +722,27 @@ def vn_scene(d: dict, name: str, file_label: str, src_fps: float, preview: str |
     if d.get("tailTransition"):  # the reel's own fade-out: ir.Transition only joins two slots, so it stays in narrative.source
         scene["tail"] = {"code": d["tailTransition"]["type"], "type": VN_TRANSITION.get(d["tailTransition"]["type"], ("other",))[0],
                          "frames": frame(d["tailTransition"]["intervalUs"] / 1e6)}
-        scene["unsupported"].append(f"vn: reel-end transition {scene['tail']['type']} over the last {scene['tail']['frames']} frames has no template field (narrative.source.tail)")
+        if scene["tail"]["type"] != "cut":
+            scene["unsupported"].append(f"vn: reel-end transition {scene['tail']['type']} over the last {scene['tail']['frames']} frames has no template field (narrative.source.tail)")
     for s in d.get("mStickerItems") or []:  # every layer above the main track: clips, photos, stickers
         v = s["stickerVideoSlice"]
         m, a, dur = v["mediaInfo"], v["startTimeUs"] / 1e6, v["displayDurationUs"] / 1e6
         fw, fh = vn_fit(v, w, h)
         note(v, a)
+        samples = vn_samples(v["keyframeContext"], w, h, a, dur, lambda k: (fw * k.get("scale", 1.0), fh * k.get("scale", 1.0)))
+        extra = vn_raw(v)
+        if (v.get("filter") or {}).get("id") == VN_BW_FILTER:
+            extra["grade"] = "black_white"
+        mask = v["keyframeContext"]["original"].get("mask") or {}
+        if vn_colour(m) and vn_shape(mask, bool(v.get("_draft")))[0]:
+            pts = mask_points(mask, card_rect(v, samples[0]["box"], w, h), w, h, bool(v.get("_draft")))
+            samples = [{"t": a, "opacity": samples[0]["opacity"], "box": [0, 0, w, h], "mask": pts,
+                        "inverted": vn_shape(mask, bool(v.get("_draft")))[1]}]
         scene["layers"].append(layer(
-            "footage", m.get("originalFileName") or Path(m.get("videoPath") or m.get("imagePath") or "").name, a, a + dur,
+            "footage", m.get("originalFileName") or vn_path(m), a, a + dur, path=vn_path(m),
             track=1 + s.get("mZOrder", 0), media=VN_MEDIA.get(m.get("type"), "other"), color=vn_colour(m), swap=not v.get("manualLocked"),
-            samples=vn_samples(v["keyframeContext"], w, h, a, dur, lambda k: (fw * k.get("scale", 1.0), fh * k.get("scale", 1.0))),
-            effects=vn_fx(v), speed=v.get("mSpeed") or 1.0, reverse=bool(v.get("isReverse")), raw=vn_raw(v)))
+            samples=samples, fx=v.get("fxParametersArray") or [],
+            effects=vn_fx(v), speed=v.get("mSpeed") or 1.0, reverse=bool(v.get("isReverse")), raw=extra))
     for s in d.get("mSubtitleItems") or []:
         ctx = s["keyframeContext"]
         o, a, dur = ctx["original"], s["startUs"] / 1e6, s["lengthUs"] / 1e6
@@ -593,6 +788,16 @@ def sample_keys(samples, w: int, h: int) -> list[ir.Key]:
             continue
         keys.append(k)
     return keys
+
+
+def layer_keys(samples: list[dict], w: int, h: int) -> list[ir.Key]:
+    """Keys of a floating media layer. Unlike sample_keys it keeps both ends of a hold, or the layer would drift through it."""
+    keys = []
+    for s in samples:
+        x, y, bw, bh = s["box"]
+        keys.append(ir.Key(frame=frame(s["t"]), box=ir.Box(x=x / w, y=y / h, w=bw / w, h=bh / h), opacity=round(float(s.get("opacity", 1.0)), 3)))
+    same = lambda a, b: a.box == b.box and a.opacity == b.opacity  # noqa: E731
+    return [k for i, k in enumerate(keys) if not (0 < i < len(keys) - 1 and same(keys[i - 1], k) and same(k, keys[i + 1]))]
 
 
 def rest_key(keys: list[ir.Key], end: int) -> ir.Key:
@@ -663,6 +868,23 @@ def clip_box(b: ir.Box) -> tuple[ir.Box | None, bool]:
     return ir.Box(x=x0, y=y0, w=x1 - x0, h=y1 - y0), cut
 
 
+BOX_STEADY = 0.02  # a layer is a collage box only while its visible rectangle stays this close to its first (share of the frame)
+
+
+def steady(samples: list[dict], w: int, h: int) -> bool:
+    """The part of the layer on screen holds still (it may pan inside): a layer that slides, grows or is masked floats."""
+    rects = []
+    for x in samples or []:
+        if "mask" in x:
+            return False
+        bx, by, bw, bh = x["box"]
+        box, _ = clip_box(ir.Box(x=bx / w, y=by / h, w=bw / w, h=bh / h))
+        if box is None:
+            return False
+        rects.append((box.x, box.y, box.w, box.h))
+    return all(max(abs(a - b) for a, b in zip(r, rects[0])) <= BOX_STEADY for r in rects)
+
+
 def vn_collage(scene: dict, slots: list[ir.Slot], at: list[str | None], L: list[dict], n: int, low: list[str], unsupported: list[str]) -> set[int]:
     """Turn VN main-track slots into collage slots. A swappable photo or video above the main track that plays across a whole
     slot is one box of it (a sticker that covers only part of a slot stays an overlay). The boxes are the clips' fitted,
@@ -676,7 +898,8 @@ def vn_collage(scene: dict, slots: list[ir.Slot], at: list[str | None], L: list[
     # only a layer that starts and ends on slot edges is a box: one that spills into a slot it does not cover would lose that part
     edge = lambda f, side: any(abs(f - getattr(s, side)) <= 1 for s in slots)  # noqa: E731
     paths = {id(x): sample_keys(x.get("samples"), w, h) for x in L
-             if x["kind"] == "footage" and x.get("swap") and edge(frame(x["start"]), "start") and edge(min(n, frame(x["end"])), "end")}
+             if x["kind"] == "footage" and x.get("swap") and edge(frame(x["start"]), "start") and edge(min(n, frame(x["end"])), "end")
+             and steady(x.get("samples"), w, h) and not (x.get("raw") or {}).get("grade")}
     for sc, sid in zip(scene["slots"], at):
         if sid is None:
             continue
@@ -693,8 +916,6 @@ def vn_collage(scene: dict, slots: list[ir.Slot], at: list[str | None], L: list[
                 continue
             if cut:
                 low.append(f"slots.{sid}.layout_boxes.{len(boxes)}")
-            if x is not None and len(paths[id(x)]) > 1:
-                unsupported.append(f"vn: box {x['name']} at {sc['start']:.2f}s moves; the template keeps its first rectangle")
             boxes.append(box)
             owners.append(x)
         if not above and blur > 0:  # no stickers: is the background visible round the fitted clip?
@@ -709,8 +930,17 @@ def vn_collage(scene: dict, slots: list[ir.Slot], at: list[str | None], L: list[
         slot.layout_boxes = boxes
         slot.tiles = [ir.Tile(box=j, speed=[(0.0, float(x["speed"] if x else sc["speed"]))], reverse=bool(x["reverse"] if x else sc["reverse"]),
                               continues=x is not None and j < len(before) and before[j] is x) for j, x in enumerate(owners)]
+        for tile, x, box in zip(slot.tiles, owners, boxes):  # motion belongs on the tiles
+            drawn = x or sc
+            tile.camera_path = box_path(drawn["samples"], (drawn.get("raw") or {}).get("crop"), box, w, h)
+            if not tile.camera_path and x is None:  # a preset on the main clip plays in its box
+                tile.camera_path = slot.camera_path
+            if tile.camera_path:
+                tile.camera = "other"
+        slot.camera_path, slot.camera = [], ir.F[ir.CameraMove](value="static", raw=slot.camera.raw, source=scene["app"])
         slot.speed, slot.reverse = [(0.0, 1.0)], False  # the motion belongs on the tiles
         used |= {id(x) for x in owners if x is not None}
+        sc["owners"] = owners  # box -> its layer, None for the main clip
         before = owners
     return used
 
@@ -743,15 +973,56 @@ def to_template(scene: dict, key: str) -> ir.Template:
                 continue
             sid = f"s{len(slots) + 1:02d}"
             at.append(sid)
+            s["sid"] = sid
             zoom = s["raw"].get("zoom_type")
+            full = [0, 0, w, h]
+            path = view_path([(frame(x["t"]), vn_view(x["box"], full, min(x["box"][2] / w, x["box"][3] / h))) for x in s.get("samples") or []])
+            label, conf = ("other", 0.5) if path or zoom not in (None, 1000) else ("static", 1.0)
+            if not path and zoom in VN_MOVES:
+                label, v0, v1 = VN_MOVES[zoom]
+                path, conf = view_path([(a, v0), (b, v1)]), 0.7
+            if not path and s["swap"] and (still := s.get("samples")):  # a shot zoomed in and left there is framing, not movement
+                z = min(still[0]["box"][2] / w, still[0]["box"][3] / h)
+                if z > STILL_ZOOM:
+                    path = view_path([(a, vn_view(still[0]["box"], full, z))], still=True)
             slots.append(ir.Slot(
-                id=sid, start=a, end=b, speed=[(0.0, float(s["speed"]))], reverse=s["reverse"],
+                id=sid, start=a, end=b, speed=[(0.0, float(s["speed"]))], reverse=s["reverse"], masks=vn_masks((s.get("samples") or [])[:1]),
                 media=ir.F[ir.Media](value=s["media"], raw={"colour": s["colour"], **s["raw"]}, source=scene["app"], binding="swap" if s["swap"] else "keep"),
-                camera=ir.F[ir.CameraMove](value="static" if zoom in (None, 1000) else "other", raw={"zoom_type": zoom}, source=scene["app"],
-                                           conf=1.0 if zoom in (None, 1000) else 0.5)))
+                camera=ir.F[ir.CameraMove](value=label, raw={"zoom_type": zoom}, source=scene["app"], conf=conf), camera_path=path))
             add_fx(sid, a, b, s.get("effects", []))
         if slots:
             slots[0].start, slots[-1].end = 0, n  # slots tile 0..n
+            runs: list[list] = []  # [effect, params, raw, start, end]: one grade across neighbouring slots is one effect
+            for s, sid in zip(scene["slots"], at):
+                if sid is None:
+                    continue
+                slot = next(x for x in slots if x.id == sid)
+                for ty, params, raw in s.get("grade") or []:
+                    run = next((r for r in runs if r[0] == ty and r[1] == params and r[4] == slot.start), None)
+                    if run:
+                        run[4] = slot.end
+                    else:
+                        runs.append([ty, params, raw, slot.start, slot.end])
+                for fx in s.get("fx") or []:
+                    if fx.get("uniqueKey") not in VN_FX:
+                        unsupported.append(f"vn: effect {fx.get('uniqueKey')!r} at {s['start']:.2f}s is not named")
+                        continue
+                    ty, longest, params = VN_FX[fx["uniqueKey"]]
+                    a = slot.start + frame(fx.get("localStart", 0.0))
+                    length = frame(fx.get("length", 0.0))
+                    runs.append([ty, params, fx, a, min(n, a + (min(length, longest) if longest else length))])
+            for x in L:  # an effect VN puts on a layer, timed from the layer's start
+                for fx in x.get("fx") or []:
+                    if fx.get("uniqueKey") not in VN_FX:
+                        unsupported.append(f"vn: effect {fx.get('uniqueKey')!r} on a layer at {x['start']:.2f}s is not named")
+                        continue
+                    ty, longest, params = VN_FX[fx["uniqueKey"]]
+                    a, length = frame(x["start"] + fx.get("localStart", 0.0)), frame(fx.get("length", 0.0))
+                    runs.append([ty, params, fx, a, min(n, a + (min(length, longest) if longest else length))])
+            for ty, params, raw, a, b in runs:
+                if b > a:
+                    effects.append(ir.Effect(id=f"e{len(effects) + 1:02d}", start=a, end=b, params=params,
+                                             type=ir.F[ir.EffectType](value=ty, raw={"app": scene["app"], **raw}, source=scene["app"], conf=0.7)))
             used = vn_collage(scene, slots, at, L, n, low, unsupported)
         joins = {tr["before"]: tr for tr in scene.get("transitions", []) if tr["before"] < len(at)}
         for a, b in zip(slots, slots[1:]):  # one entry per boundary, hard cuts included, so slots tile with no gap
@@ -760,10 +1031,10 @@ def to_template(scene: dict, key: str) -> ir.Template:
                 transitions.append(ir.Transition(after_slot=a.id, start=b.start, end=b.start,
                                                  type=ir.F[ir.TransitionType](value="cut", source=scene["app"])))
                 continue
-            half = frame(tr["dur"]) / 2  # the window sits centred on the cut
-            name, conf = VN_TRANSITION.get(tr["code"], ("other", 0.5))
+            name, conf, params = VN_TRANSITION.get(tr["code"], ("other", 0.5, {}))
+            half = 0 if name == "cut" else frame(tr["dur"]) / 2  # the window sits centred on the cut
             transitions.append(ir.Transition(
-                after_slot=a.id, start=max(0, round(b.start - half)), end=min(n, round(b.start + half)), params={"seconds": tr["dur"]},
+                after_slot=a.id, start=max(0, round(b.start - half)), end=min(n, round(b.start + half)), params={"seconds": tr["dur"], **params},
                 type=ir.F[ir.TransitionType](value=name, raw={"app": scene["app"], "code": tr["code"]}, conf=conf, source=scene["app"])))
     else:
         cuts = sorted({frame(x["start"]) for x in foot if 0 < frame(x["start"]) < n}) if foot else []
@@ -815,11 +1086,19 @@ def to_template(scene: dict, key: str) -> ir.Template:
                                    outline_w=x.get("outline_px", 0) / h, shadow=bool((x.get("raw_style") or {}).get("shadow")), align=x["align"] or "center"),
                 anim_in=ir.F[ir.TextAnim](value=ai, raw={"edge_frames": ai_n, **how}, source=scene["app"], conf=0.5 if x.get("animators") else x.get("anim_conf", 1.0)), anim_in_frames=ai_n,
                 anim_out=ir.F[ir.TextAnim](value=ao, raw={"edge_frames": ao_n, **how}, source=scene["app"], conf=0.5 if x.get("animators") else x.get("anim_conf", 1.0)), anim_out_frames=ao_n))
+        elif x["kind"] == "footage" and not x.get("swap") and x.get("media") == "video" and (x.get("raw") or {}).get("blend") == VN_LIGHT_BLEND:
+            effects.append(ir.Effect(id=f"e{len(effects) + 1:02d}", start=min(a + VN_LIGHT_LEAD, b - 1), end=b, params=dict(VN_LIGHT),
+                                     type=ir.F[ir.EffectType](value="light_leaks", raw={"app": scene["app"], "file": x["name"], "blend": VN_LIGHT_BLEND},
+                                                              source=scene["app"], conf=0.5)))
         elif x["kind"] == "footage" and id(x) not in used and (x["blend"] != "normal" or x not in foot):
             vn = {"track": x["track"], "colour": x["color"], "speed": x["speed"], "reverse": x["reverse"], **x["raw"]} if "raw" in x else {}
-            overlays.append(ir.Overlay(id=f"o{len(overlays) + 1:02d}", start=a, end=b,
+            x["oid"] = f"o{len(overlays) + 1:02d}"  # for tools/render_gold.py: which layer an overlay came from
+            if vn and not x["color"] and not x.get("swap") and str(x.get("path") or "").lower().endswith(".svg"):
+                vn["vector"] = True  # the template's own locked vector art: not a shot, and not something a clip can be made from
+            overlays.append(ir.Overlay(id=x["oid"], start=a, end=b,
+                                       masks=vn_masks(x.get("samples") or []) if vn else [],
                                        # After Effects footage keeps its full-frame key: its stored labels were built that way
-                                       keys=(sample_keys(x.get("samples"), w, h) if vn else None) or [ir.Key(frame=a, box=ir.Box(x=0, y=0, w=1, h=1))],
+                                       keys=(layer_keys(x.get("samples") or [], w, h) if vn else None) or [ir.Key(frame=a, box=ir.Box(x=0, y=0, w=1, h=1))],
                                        kind=ir.F[ir.OverlayKind](value="other", raw={"media": x["media"], "blend": x["blend"], **vn}, source=scene["app"]),
                                        description=ir.F[str](value=x["name"]), binding="swap" if x.get("swap") else "keep"))
         elif x["kind"] in ("solid", "shape", "other", "precomp_fx"):

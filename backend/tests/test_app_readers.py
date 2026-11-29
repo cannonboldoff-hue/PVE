@@ -185,15 +185,15 @@ def test_vn_component_reads_filled_template(tmp_path):
             "tailTransition": {"type": 1000, "intervalUs": 0},  # 1000 = no reel-end transition
             "mVideoSlices": [clip(0, 1_000_000, PHOTO, scaleMode=1002, manualLocked=True),
                              clip(1_000_000, 1_000_000, PHOTO, scaleMode=1002,
-                                  transition={"type": 2051, "intervalUs": 200_000})]}
+                                  transition={"type": 2099, "intervalUs": 200_000})]}
     scene = ar.read(vn_component_write(tmp_path, page))
     assert scene["name"] == "reelX" and scene["preview"] == "render.mp4"  # from the id folder, not a template.json
     t = ir.Template.model_validate(ar.to_template(scene, "reelX").model_dump(mode="json"))
     assert [(s.start, s.end, s.media.value, s.media.binding) for s in t.slots] == [
         (0, 30, "photo", "keep"), (30, 60, "photo", "swap")]
     join = next(x for x in t.transitions if x.type.value != "cut")  # a code added after the vocabulary froze
-    assert join.type.value == "other" and join.type.raw == {"app": "vn", "code": 2051} and (join.start, join.end) == (27, 33)
-    assert any("scaleMode 1002" in u for u in scene["unsupported"])  # the fill mode is kept raw, not silently fitted
+    assert join.type.value == "other" and join.type.raw == {"app": "vn", "code": 2099} and (join.start, join.end) == (27, 33)
+    assert not any("scaleMode 1002" in u for u in scene["unsupported"])  # the fill mode is read (a filled page covers the frame)
 
 
 def draft_slice(start, begin, end, **kw):
