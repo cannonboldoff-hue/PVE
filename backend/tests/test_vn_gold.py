@@ -30,14 +30,16 @@ def make_reel(root, name, data_files, mp4=True):
     return root / name
 
 
-def test_gold_one_writes_valid_template(tmp_path, monkeypatch):
+def test_gold_one_writes_reel_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(vg, "GOLD", tmp_path / "gold")
     reel = make_reel(tmp_path, "reelA", {"FilledTemplate.json": FILLED})
     row = vg.gold_one(reel)
     assert row["status"] == "ok" and row["slots"] == 2 and row["mp4"] == "unpacked/render.mp4"
-    out = (vg.GOLD / "reelA.template.json")
-    t = ir.Template.model_validate_json(out.read_text(encoding="utf-8"))  # the gold file is a real ir.Template
+    out = vg.GOLD / "reelA"  # one folder per reel, like the synth reels
+    assert (out / "reel.mp4").exists() and (out / "reel.fcproj").exists() and (out / "record.json").exists()
+    t = ir.Template.model_validate_json((out / "template.json").read_text(encoding="utf-8"))
     assert [(s.start, s.end, s.media.binding) for s in t.slots] == [(0, 30, "keep"), (30, 60, "swap")]
+    assert json.loads((out / "record.json").read_text(encoding="utf-8"))["reel_id"] == "reelA"
 
 
 def test_project_dir_finds_old_format_nested(tmp_path):

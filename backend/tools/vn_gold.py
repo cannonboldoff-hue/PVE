@@ -11,11 +11,14 @@ A reel is one folder under data/vn/. It holds, in some order:
 A sealed .vnt is a ZIP whose entries use classic ZipCrypto. VN reuses one global password across every
 template, so one recovered set of internal keys (VN_KEYS) opens them all; bkcrack rewrites the archive with
 a throwaway password and we extract it to <reel>/_decrypted. Then tools.app_readers.read turns the VN folder
-into the neutral scene and to_template into the compact ir.Template. Writes gold/<reel>.template.json.
+into the neutral scene and to_template into the compact ir.Template. Each reel becomes gold/<reel>/ holding, like
+the synth reels (data/synth_d1/out/<reel>/): template.json (ir.Template), reel.mp4 (the reference video),
+reel.fcproj (the converter's FilmCraft project) and record.json (provenance and the converter's loss report).
 
 Decrypting .vnt reverses the earlier "keep .vnt sealed" decision (see docs/Implementation-Plan.md) and may
 breach VN's terms; it is a hackathon reverse-engineering exercise on reels we hold, and the keys stay local."""
 import json
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -23,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app import convert  # noqa: E402
 from tools import app_readers as ar  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -80,12 +84,24 @@ def gold_one(reel: Path) -> dict:
     if scene is None:
         return {"reel": reel.name, "status": f"skipped: {d.name} has no reader match"}
     t = ar.to_template(scene, reel.name)
-    GOLD.mkdir(exist_ok=True)
-    (GOLD / f"{reel.name}.template.json").write_text(t.model_dump_json(indent=2), encoding="utf-8")
+    fmt = "vnt" if (reel / "_decrypted").exists() else "unpacked"
     src = t.narrative.get("source", {}) if isinstance(t.narrative, dict) else {}
-    return {"reel": reel.name, "status": "ok", "format": "vnt" if (reel / "_decrypted").exists() else "unpacked",
-            "mp4": reel_mp4(reel), "slots": len(t.slots), "swappable": src.get("swappable"),
-            "declared_clips": src.get("declared_clips"), "unsupported": len(scene["unsupported"])}
+    mp4 = reel_mp4(reel)
+
+    out = GOLD / reel.name  # one folder per reel, like data/synth_d1/out/<reel>/
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "template.json").write_text(t.model_dump_json(), encoding="utf-8")  # compact, as the synth reels are
+    if mp4:
+        shutil.copyfile(reel / mp4, out / "reel.mp4")  # the reference video, named reel.mp4
+    project, report = convert.to_project(t)  # the converter's FilmCraft project and its loss report
+    (out / "reel.fcproj").write_text(json.dumps(project), encoding="utf-8")
+    (out / "record.json").write_text(json.dumps({
+        "reel_id": reel.name, "source": f"vn ({fmt})", "frames": t.n_frames, "has_video": bool(mp4),
+        "slots": len(t.slots), "swappable": src.get("swappable"), "declared_clips": src.get("declared_clips"),
+        "unsupported": scene["unsupported"], "convert_report": report}, indent=1), encoding="utf-8")
+    return {"reel": reel.name, "status": "ok", "format": fmt, "mp4": mp4, "slots": len(t.slots),
+            "swappable": src.get("swappable"), "declared_clips": src.get("declared_clips"),
+            "unsupported": len(scene["unsupported"]), "report": len(report)}
 
 
 def safe_gold(reel: Path) -> dict:
