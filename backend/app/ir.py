@@ -262,6 +262,7 @@ class Mask(BaseModel):
     expansion: float = 0.0
     opacity: float = 1.0
     inverted: bool = False
+    keys: list[tuple[int, list[tuple[float, float]]]] = Field(default_factory=list)  # a moving polygon: (frame, corners), same count each; drawn on overlays
 
 
 class Word(BaseModel):

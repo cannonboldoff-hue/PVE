@@ -79,6 +79,7 @@ LOSS_EFFECT_CLAMPED = "window clamped to the reel"
 LOSS_NO_EFFECT_PARAM = "this effect has no such parameter, or the value is not usable"
 LOSS_PARAM_FLAT = "this setting is measured to draw nothing (docs/capability.json), so it is not written"
 LOSS_FONT = "a font outside the measured list: FilmCraft may fall back to Inter"
+DIPS = {"dip_to_black": "#000000", "dip_to_white": "#FFFFFF"}  # drawn as a full-frame matte when a collage is on either side
 RAMP_STEP = 3  # frames per constant piece of a smooth speed ramp: smaller follows the curve more closely, but every piece is a clip in the project
 LOSS_BAD_SPEED = "speed factors must be positive and positions 0..1"
 LOSS_BAD_FREEZE = "freeze range outside the slot"
@@ -343,6 +344,18 @@ def camera_keys(t: ir.Template, s: ir.Slot, w: int, h: int, a: int, b: int) -> d
         for name, kind, val in (("scale", "Float", 100 * z), ("position", "Vec2", pos), ("rotation", "Float", rot)):
             ks[name].append({"time": tk(f - a), "value": {kind: val}, "interp": "Linear"})
     return ks
+
+
+def source_time_keys(c: dict) -> None:
+    """FilmCraft reads a clip effect's keyframe times against the source, not the clip's start (measured 2026-11-29 with a
+    keyed scale on clips with a source_in and a speed of 2). Turn times counted from the clip start into source times.
+    shortcut: a reversed or held clip is left as written, its time base is not measured."""
+    if c.get("reverse") or "frame_hold" in c:
+        return
+    for fx in c["effects"]:
+        for p in fx.get("params", {}).values():
+            for k in p.get("keyframes") or []:
+                k["time"] = c["source_in"] + round(k["time"] * c["speed"])
 
 
 def grow(c: dict, before: int, after: int) -> None:
@@ -952,6 +965,41 @@ def ec_drawn(field: str, id_: str) -> bool:
     return row is None or row["renders"] is not False
 
 
+def view_between(views: list, f: float) -> tuple[float, float, float]:
+    """(scale factor, position x, position y) of a layer at frame f from its (frame, view, opacity) keys, linear between them."""
+    pick = lambda v: (v["scale"] / 100, v["x"], v["y"])  # noqa: E731
+    if f <= views[0][0]:
+        return pick(views[0][1])
+    for (f0, v0, _), (f1, v1, _) in zip(views, views[1:]):
+        if f <= f1:
+            u = (f - f0) / max(1, f1 - f0)
+            return tuple(a + u * (b - a) for a, b in zip(pick(v0), pick(v1)))  # type: ignore[return-value]
+    return pick(views[-1][1])
+
+
+def layer_mask(m: ir.Mask, views: list, start: int, sw: float, sh: float, w: int, h: int) -> dict:
+    """A polygon given in frame shares as a mask on a floating layer, whose path is in the layer's own source pixels."""
+    def path(f: int, points: list) -> dict:
+        s, x, y = view_between(views, f)
+        s = max(s, 1e-4)
+        return {"Path": {"vertices": [{"p": {"x": (px * w - x) / s + sw / 2, "y": (py * h - y) / s + sh / 2}} for px, py in points], "closed": True}}
+
+    # a layer that moves under a still mask needs a path key wherever the layer has one
+    keys = [(max(0, f - start), p) for f, p in m.keys] or [(f, m.points) for f, _, _ in views]
+    made = mask_effect(m.model_copy(update={"keys": []}), w, h)
+    made["path"] = {"value": path(*keys[0])}
+    if len({str(path(f, p)) for f, p in keys}) > 1:
+        made["path"]["keyframes"] = [{"time": tk(f), "value": path(f, p), "interp": "Linear"} for f, p in keys]
+    return made
+
+
+def media_overlays(t: ir.Template) -> list[ir.Overlay]:
+    """Overlays that are a floating shot: a photo, video or colour card with keys and a normal blend (raw as the VN reader
+    writes it). Their fill clips follow the slot assets, in this order."""
+    return [o for o in t.overlays if o.kind.value == "other" and isinstance(o.kind.raw, dict) and "media" in o.kind.raw
+            and o.kind.raw.get("blend") in (None, 0, "normal") and not o.kind.raw.get("vector") and o.keys and o.end > o.start]
+
+
 def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None = None,
                fill: Path | list[Path] | None = None, effectcraft: Path | None = None, filters: dict[str, Path] | None = None) -> tuple[dict, list[dict]]:
     """The .fcproj dict and the loss report. slots_only switches every track but the slots off (a clean render of the
@@ -1088,6 +1136,10 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             elif "camera" in use:
                 for name_, keys in camera_keys(t, sl, w, h, sl.start + pc["a"], sl.start + pc["b"]).items():
                     c["effects"][0]["params"][name_] = {"value": keys[0]["value"], "keyframes": keys}
+            if geom is None and getattr(sl, "fit", "native") != "fit" and size.get(item, (w, h)) != (w, h):  # a shot of another size than the frame:
+                sw, sh = size[item]  # turn and place it about its own centre, or it is drawn off to a corner
+                c["effects"][0]["params"]["anchor"] = P("Vec2", {"x": sw / 2, "y": sh / 2})
+            source_time_keys(c)
             cl.append(c)
         if item in need:
             need[item] = max(need[item], end + hi + 1)
@@ -1243,6 +1295,36 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             if x is None:
                 lose("mask", f"{e.id}:{e.masks.index(m)}", m.shape, win[0], win[1], LOSS_BAD_MASK)
         b.track(f"Fx {e.id}", [b.clip(adj, f"{e.id} {ty}", win[0], win[1], [fx])], enabled=not slots_only)
+    # floating shots, under the texts: the clip covers the overlay's box and its keys move, size and fade it
+    floating = media_overlays(t)
+    first = 1 + max((a for row in ids for a in row), default=-1)
+    for n_o, o in enumerate(floating):
+        raw = o.kind.raw
+        if raw.get("colour"):
+            item = b.matte(f"{o.id} colour", rgba(raw["colour"]), tk(n))
+            size[item] = (w, h)
+        else:
+            item = canvas(f"{o.id} placeholder", first + n_o)
+            if item in need:
+                need[item] = n
+        sw, sh = size[item]
+        c = b.clip(item, f"{o.id} media", o.start, o.end)
+        ks = sorted(o.keys, key=lambda k: k.frame)
+        views = [(max(0, k.frame - o.start), box_view(sw, sh, ir.Box(x=k.box.x, y=k.box.y, w=max(k.box.w, 1e-3), h=max(k.box.h, 1e-3)), w, h), k.opacity)
+                 for k in ks]
+        motion, op = c["effects"][0]["params"], c["effects"][1]["params"]
+        motion["anchor"] = P("Vec2", {"x": sw / 2, "y": sh / 2})
+        motion["scale"] = keyed("Float", [(f, round(v["scale"], 4)) for f, v, _ in views])
+        motion["position"] = keyed("Vec2", [(f, {"x": v["x"], "y": v["y"]}) for f, v, _ in views])
+        op["opacity"] = keyed("Float", [(f, round(a * 100, 2)) for f, _, a in views])
+        left, top, right, bottom = max(views, key=lambda v: v[1]["scale"])[1]["crop"]  # the largest pose: a circle may start at nothing
+        if any(x > 1e-6 for x in (left, top, right, bottom)):
+            c["effects"].append(crop_effect(left, top, right, bottom))
+        if raw.get("grade") == "black_white":
+            c["effects"].append({"effect": "black_white", "enabled": True, "params": {}})
+        if made := [layer_mask(m, views, o.start, sw, sh, w, h) for m in o.masks if m.shape == "polygon" and len(m.points) >= 3]:
+            c["effects"][1]["masks"] = made
+        b.track(f"Overlay {o.id}", [c], enabled=not slots_only)
     # texts, one track each (FilmCraft track items may not overlap)
     for x in t.texts:
         if not x.keys:  # no box path: nothing to place the text on
@@ -1289,6 +1371,8 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
                     lose("text_preset", f"{x.id}:{side}", v, x.start, x.end, why_not or why("text_preset", v))
         b.marker(x.start, x.end, f"{x.id} in:{x.anim_in.value} out:{x.anim_out.value}", f"{x.text.value} | font {x.style.font}")
     for o in t.overlays:
+        if o in floating:
+            continue
         k = o.kind.value
         if k in ("sticker", "emoji") and o.keys and o.end > o.start:  # C8: drawn from a bundled picture, not a shape
             path = stickers().get(o.asset)
@@ -1317,6 +1401,13 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         if ty == "cut":
             continue
         w_ = window(t, tr)
+        if ty in DIPS and w_ and drawn("transition", ty) and (collage[slot_at[tr.after_slot]] or collage[slot_at[tr.after_slot] + 1]):
+            a, z = w_  # a track transition would dip one box's track only, so the whole frame fades to the colour and back
+            matte = b.clip(b.matte(f"{tr.after_slot} {ty}", rgba(DIPS[ty]), tk(n)), f"{tr.after_slot} {ty}", a, z)
+            peak = min(max(t.slots[slot_at[tr.after_slot]].end - a, 1), z - a - 1)
+            matte["effects"][1]["params"]["opacity"] = keyed("Float", [(0, 0.0), (peak, 100.0), (z - a - 1, 0.0)])
+            b.track(f"Dip {tr.after_slot}", [matte], enabled=not slots_only)
+            continue
         mixed = w_ is not None and collage[slot_at[tr.after_slot]] != collage[slot_at[tr.after_slot] + 1] and tr.after_slot not in lifted
         if not drawn("transition", ty) or w_ is None or mixed:
             b.marker(tr.start, tr.end, f"transition {ty}", json.dumps(tr.params))
