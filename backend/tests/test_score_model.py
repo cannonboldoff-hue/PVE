@@ -1,0 +1,57 @@
+"""E1 (tools/score_model.py): the gold labels score 1.0 against themselves on every track, one cut moved past the
+tolerance drops only the cut tracks, and an unusable prediction is counted and scored as an empty template."""
+import copy
+
+from app import ir
+from tools import score_model as sm
+
+
+def _reel():
+    """A hand-built template: three shots (cuts at 100 and 200), one text with a fade-in, one dissolve."""
+    return ir.expand({"v": 1, "key": "k", "n_frames": 300,
+                      "slots": [{"id": "s01", "start": 0, "end": 100}, {"id": "s02", "start": 100, "end": 200},
+                                {"id": "s03", "start": 200, "end": 300}],
+                      "texts": [{"id": "t01", "start": 20, "end": 80, "text": "hello", "anim_in": "fadeIn"}],
+                      "transitions": [{"after_slot": "s02", "type": "cross_dissolve", "start": 198, "end": 205}]})
+
+
+def _score(pred, gold):
+    total = {}
+    sm.add_counts(total, pred, gold)
+    return sm.report(total)
+
+
+def test_identity_scores_one_on_every_track():
+    r = _score(_reel(), _reel())
+    assert r["macro_f1"] == 1.0
+    for track in ("cut", "cut@2", "transition", "text", "text_anim"):
+        assert r[track]["f1"] == 1.0, track
+
+
+def test_a_cut_moved_past_tolerance_drops_only_the_cut_tracks():
+    gold = _reel()
+    moved = copy.deepcopy(ir.compact(gold))
+    moved["slots"][0]["end"] = 103  # the cut at 100 -> 103, three frames (TOL is 2)
+    moved["slots"][1]["start"] = 103
+    r = _score(ir.expand(moved), gold)
+    assert r["cut"]["f1"] < 1.0 and r["cut@2"]["f1"] < 1.0  # one of two cuts now misses, exactly and within TOL
+    assert r["transition"]["f1"] == 1.0 and r["text"]["f1"] == 1.0  # every other track untouched
+
+
+def test_a_cut_one_frame_off_misses_exactly_but_not_within_tolerance():
+    gold = _reel()
+    moved = copy.deepcopy(ir.compact(gold))
+    moved["slots"][0]["end"] = moved["slots"][1]["start"] = 101  # one frame
+    r = _score(ir.expand(moved), gold)
+    assert r["cut"]["f1"] < 1.0  # exact frame: a miss
+    assert r["cut@2"]["f1"] == 1.0  # within two frames: still the same edit
+
+
+def test_unusable_json_is_counted_and_scored_empty():
+    import json
+    gold = json.dumps(ir.compact(_reel()))  # score_chunks reads pred/target as compact-JSON strings
+    rows = [{"pred": "{ not json", "target": gold}, {"pred": gold, "target": gold}]
+    rep = sm.score_chunks(rows)
+    assert rep["chunks"] == 2 and rep["unusable_json"] == 1
+    # the broken chunk's cuts are all misses, the good chunk's all hits: recall 2/4 over the two chunks
+    assert rep["cut"]["tp"] == 2 and rep["cut"]["fn"] == 2

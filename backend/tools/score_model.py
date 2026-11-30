@@ -1,0 +1,136 @@
+"""E1: score a model's template JSON against the gold labels, per track.
+
+    cd backend && .venv\\Scripts\\python -m tools.score_model <preds.jsonl> [--out gold/history.jsonl]
+
+Each track is scored by F1 over matched items: a predicted item counts as a hit when a gold item of the same kind
+lies within TOL frames (cuts are scored both exactly and within TOL). The core works on tp/fp/fn counts, so the
+caller can score whole reels (one (pred, gold) pair a reel) or single chunks (one pair a chunk, counts summed): the
+notebook does the latter, since F3's whole-reel join does not exist yet. Scoring the gold labels against themselves
+gives F1 1.0 on every track; moving one cut by more than TOL drops only the cut track (tests/test_score_model.py).
+
+preds.jsonl: one JSON object a chunk, {"reel_id","S","E","pred","target"} (the notebook's eval writes it). `pred`
+and `target` are compact ir.Template JSON for [S, E); a `pred` that does not parse or expand scores as an empty
+template (every gold item in that chunk is a miss), which is the honest cost of an unusable answer."""
+import argparse
+import json
+import time
+from pathlib import Path
+
+from app import ir
+
+TOL = 2  # frames: a predicted boundary within this many frames of a gold one is the same edit
+
+
+def _cuts(t):
+    return [s.start for s in t.slots[1:]]  # slot starts after the first; the chunk start S is not a cut
+
+
+def _windows(xs):
+    return [(x.type.value, x.start, x.end) for x in xs]
+
+
+def _tracks(t):
+    """Each track as a list of comparable items. Cuts are bare frames (matched within TOL); every other item is a
+    tuple whose first field is the label (matched exactly) and whose remaining fields are frames (within TOL)."""
+    return {
+        "cut": _cuts(t),
+        "transition": _windows([x for x in t.transitions if x.start != x.end]),
+        "effect": _windows(t.effects),
+        "text": [(x.text, x.start, x.end) for x in t.texts],
+        "text_anim": [(x.anim_in.value, x.start) for x in t.texts if x.anim_in.value != "none"],
+        "speed": [(tuple(map(tuple, s.speed)), s.start) for s in t.slots if s.speed != [(0.0, 1.0)]],
+        "camera": [(s.camera.value, s.start) for s in t.slots if s.camera.value != "static"],
+        "layout": [(s.layout.value, s.start) for s in t.slots if s.layout.value != "single"],
+    }
+
+
+def _match(pred, gold, within):
+    """Greedy tp/fp/fn between two item lists: each gold item pairs with at most one still-free pred item for
+    which within(pred_item, gold_item) is true. Order-independent; ties go to the earliest free pred item."""
+    free = list(pred)
+    tp = 0
+    for g in gold:
+        for i, p in enumerate(free):
+            if within(p, g):
+                del free[i]
+                tp += 1
+                break
+    return tp, len(free), len(gold) - tp  # tp, fp (pred left over), fn (gold left over)
+
+
+def _near_tuple(a, b):
+    return a[0] == b[0] and all(abs(x - y) <= TOL for x, y in zip(a[1:], b[1:]))
+
+
+def _within_for(track):
+    return (lambda a, b: a == b) if track == "cut" else _near_tuple  # the "cut" track is exact; "cut@TOL" is within TOL
+
+
+def f1(tp, fp, fn):
+    if tp + fp + fn == 0:
+        return 1.0  # nothing to find and nothing wrongly found
+    if tp == 0:
+        return 0.0
+    p, r = tp / (tp + fp), tp / (tp + fn)
+    return round(2 * p * r / (p + r), 4)
+
+
+def add_counts(total, pred_t, gold_t):
+    """Add one (pred, gold) pair's tp/fp/fn into `total` (a dict track -> [tp, fp, fn]); cuts also as cut@TOL."""
+    pt, gt = _tracks(pred_t), _tracks(gold_t)
+    for track, within in [(k, _within_for(k)) for k in gt] + [("cut@%d" % TOL, lambda a, b: abs(a - b) <= TOL)]:
+        key = "cut" if track.startswith("cut@") else track
+        tp, fp, fn = _match(pt[key], gt[key], within)
+        c = total.setdefault(track, [0, 0, 0])
+        c[0] += tp; c[1] += fp; c[2] += fn
+
+
+def report(total):
+    """total (track -> [tp, fp, fn]) -> track -> {tp, fp, fn, f1}, plus a macro-F1 over the non-empty tracks."""
+    out = {t: {"tp": tp, "fp": fp, "fn": fn, "f1": f1(tp, fp, fn)} for t, (tp, fp, fn) in total.items()}
+    seen = [r["f1"] for t, r in out.items() if total[t][0] + total[t][2] > 0]  # tracks with any gold item
+    out["macro_f1"] = round(sum(seen) / len(seen), 4) if seen else 1.0
+    return out
+
+
+def _expand(s):
+    try:
+        return ir.expand(json.loads(s))
+    except Exception:
+        return None
+
+
+def score_chunks(rows):
+    """rows: dicts with `pred` and `target` (compact chunk templates). A pred that will not expand scores empty."""
+    total, unusable = {}, 0
+    empty = ir.expand({"v": 1, "key": "_", "n_frames": 1, "slots": []})  # an unusable answer sees no edits at all
+    for r in rows:
+        gold = _expand(r["target"])
+        pred = _expand(r["pred"])
+        if pred is None:
+            unusable += 1
+            pred = empty
+        add_counts(total, pred, gold)
+    rep = report(total)
+    rep["chunks"] = len(rows)
+    rep["unusable_json"] = unusable
+    return rep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("preds", type=Path, help="preds.jsonl from the notebook's eval (pred + target a chunk)")
+    ap.add_argument("--out", type=Path, help="append the report as one line to this history file")
+    a = ap.parse_args()
+    rows = [json.loads(line) for line in a.preds.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rep = score_chunks(rows)
+    print(json.dumps(rep, indent=1))
+    if a.out:
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        with open(a.out, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **rep}) + "\n")
+        print("appended to", a.out)
+
+
+if __name__ == "__main__":
+    main()
