@@ -17,8 +17,8 @@ def test_items_lists_images_and_gaps_in_order_and_always_shows_the_first_frame()
 
 
 def test_plan_ends_on_the_calmest_frame_and_overlaps_exactly_one_second():
-    # every 3rd frame kept: an image and a gap line cost 528, so 62 images fit (budget 33,247) and the 63rd (frame 186) does not
-    assert chunk.budget() == 33_247
+    # every 3rd frame kept: an image and a gap line cost 528, so 62 images fit (budget 32,942) and the 63rd (frame 186) does not
+    assert chunk.budget() == 32_942 == chunk.CHUNK_TOKENS - chunk.SYSTEM_TOKENS - chunk.HEADER_TOKENS - chunk.TARGET_RESERVE
     assert chunk.plan(_gated(calm=150))[0] == (0, 150)  # frame 150 is the calm one in 140..186
     assert chunk.plan(_gated())[0] == (0, 186)  # all equal: the latest frame
     cs = chunk.plan(_gated())
@@ -38,7 +38,7 @@ def test_system_prompt_is_the_fenced_block():
     p = chunk.system_prompt()
     assert p.startswith("You are a video-edit decoder.") and p.endswith("Never skip a shot, a cut or a text.")
     assert "```" not in p
-    assert "Nothing starts or ends inside a gap" not in p and "key=K" in p and "NO EFFECTS" in p  # 2026-11-28: the rule was false for 1 boundary in 10
+    assert "Nothing starts or ends inside a gap" not in p and "key=K" in p and 'go in "effects"' in p  # 2026-11-28: the rule was false for 1 boundary in 10; 2026-11-30: effects are back
     assert not any(f in p for f in ("shot_size", "shake_windows", "clip_params", "highlight", "conf"))  # fields no T0 target holds
     assert len(p) < 1000 and all(r in p for r in ('"f=<n>"', '"gap a-b"', "chunk S-E", "Slots tile", '"other"'))  # 2026-11-29: the short form keeps only these rules
 
@@ -83,3 +83,13 @@ def test_clip_of_the_whole_reel_changes_nothing_but_ids():
 def test_clip_keeps_a_speed_change_inside_the_chunk_at_its_new_position():
     c = chunk.clip(_template(), 120, 300)
     assert c.slots[0].speed == [(0.0, 1.0), (0.375, 2.0)]  # 150 is 30 of 80 frames into 120..200
+
+
+def test_clip_cuts_a_moving_mask_to_the_chunk():
+    k = ir.Key(frame=0, box=ir.Box(x=0.1, y=0.1, w=0.5, h=0.5))
+    moving = ir.Mask(shape="circle", center=(0.0, 0.5), size=(0.2, 0.2), keys=[(0, (0.0, 0.5), (0.2, 0.2), 0.0), (90, (0.9, 0.5), (0.2, 0.2), 0.0)])
+    t = ir.Template(v=1, key="m", n_frames=90, slots=[ir.Slot(id="s01", start=0, end=90)],
+                    overlays=[ir.Overlay(id="o01", kind="picture", start=0, end=90, keys=[k], masks=[moving])])
+    m = chunk.clip(t, 30, 60).overlays[0].masks[0]
+    assert [(key[0], round(key[1][0], 3)) for key in m.keys] == [(30, 0.3), (59, 0.59)]
+    assert round(m.center[0], 3) == 0.3  # the resting state is the chunk's first

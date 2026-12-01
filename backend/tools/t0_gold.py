@@ -40,7 +40,7 @@ def prep_reel(mp4: Path, template: dict, report: list, dest: Path):
     shown = sorted(set(g.kept) | {s for s, _ in plan})
     t0_prep.extract(mp4, shown, dest)
     samples = [{"reel_id": label.key, "split": "gold", "n_frames": g.n_frames, "S": s, "E": e, "items": chunk.items(g, s, e),
-                "target": json.dumps(ir.compact(chunk.clip(label, s, e)), separators=(",", ":"))} for s, e in plan]
+                "target": t0_prep.target_json(chunk.clip(label, s, e))} for s, e in plan]
     return samples, {"reel_id": label.key, "kept": len(g.kept), "n_frames": g.n_frames, "chunks": len(plan)}
 
 

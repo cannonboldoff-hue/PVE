@@ -29,3 +29,27 @@ def test_split_is_stable_and_holds_out_about_one_in_twenty():
     val = [i for i in ids if t0_prep.split_of(i) == "val"]
     assert t0_prep.split_of("synth_7") == t0_prep.split_of("synth_7")
     assert 60 <= len(val) <= 140
+
+
+def test_a_model_target_carries_no_raw_conf_or_source_and_reads_back_to_the_same_labels():
+    vn = {"app": "vn", "code": 7}
+    t = ir.Template(v=1, key="k", n_frames=60, narrative={"source": {"app": "vn", "width": 1080}},
+                    slots=[ir.Slot(id="s01", start=0, end=30, camera=ir.F[ir.CameraMove](value="other", raw="drift", conf=0.5, source="vn"),
+                                   media=ir.F[ir.Media](value="photo", raw=vn, source="vn", binding="swap")),
+                           ir.Slot(id="s02", start=30, end=60)],
+                    transitions=[ir.Transition(after_slot="s01", type=ir.F[ir.TransitionType](value="glow", raw=vn, conf=0.6), start=26, end=34)],
+                    effects=[ir.Effect(id="e01", start=0, end=9, type=ir.F[ir.EffectType](value="other", raw={"app": "vn", "name": "x"}))],
+                    texts=[ir.TextEvent(id="t01", start=0, end=20, text=ir.F[str](value="hi", raw="hi", source="vn", binding="swap"))],
+                    overlays=[ir.Overlay(id="o01", start=0, end=30, kind=ir.F[ir.OverlayKind](value="picture", raw=vn, source="vn"))])
+    s = t0_prep.target_json(t)
+    assert not [word for word in ('"raw"', '"conf"', '"source"', '"binding"', '"app"') if word in s]
+    got = ir.expand(json.loads(s))
+    assert (got.slots[0].camera.value, got.slots[0].media.value, got.transitions[0].type.value) == ("other", "photo", "glow")
+    assert (got.effects[0].type.value, got.texts[0].text.value, got.overlays[0].kind.value) == ("other", "hi", "picture")
+    assert json.loads(s)["slots"][0]["camera"] == {"v": "other"}
+
+
+def test_real_reels_are_used_with_their_effects_and_old_effect_reels_are_not():
+    assert t0_prep.usable({"source": "synthetic_real", "effects": True})
+    assert t0_prep.usable({"source": "synthetic", "effects": False})
+    assert not t0_prep.usable({"source": "synthetic", "effects": True}) and not t0_prep.usable({"source": "synthetic"})

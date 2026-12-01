@@ -695,12 +695,58 @@ LOSS_BAD_MASK = "a mask with no box (ellipse, rect) or fewer than three points (
 LOSS_MASK_COLLAGE = "a mask on a collage slot: only a single-shot slot is masked"
 
 
+LINE_REACH = 4.0  # a linear or band mask runs this many frame sides each way, so it crosses the frame at any angle
+CIRCLE_POINTS = 24  # corners of a parametric circle: more is rounder, but every moving key carries them all
+CORNER_POINTS = 5  # corners per rounded corner, the same trade-off
+PARAMETRIC = ("circle", "rounded_rect", "band", "linear")
+
+
+def mask_polygon(m: ir.Mask, frame: int | None, w: int, h: int) -> list[tuple[float, float]] | None:
+    """A mask's corners in shares of a w x h frame at `frame` (None: its resting state), or None when it has no usable shape.
+    The count of corners depends only on the shape, so the keys of one mask can be interpolated."""
+    moving = bool(m.keys) and frame is not None
+    if m.shape == "polygon":
+        pts = ir.mask_at(m.keys, frame)[0] if moving and len(m.keys[0]) == 2 else m.points
+        return [(x, y) for x, y in pts] if len(pts) >= 3 else None
+    center, size, rotation = m.center, m.size, m.rotation
+    if m.shape in ("ellipse", "rect"):
+        b = m.box
+        center, size = ((b.x + b.w / 2, b.y + b.h / 2), (b.w, b.h)) if b and b.w > 0 and b.h > 0 else (None, None)
+    elif moving and len(m.keys[0]) == 4:
+        center, size, rotation = ir.mask_at(m.keys, frame)
+    if center is None or (size is None and m.shape != "linear"):
+        return None
+    cx, cy = center[0] * w, center[1] * h
+    r = math.radians(rotation)
+    ux, uy = math.cos(r), math.sin(r)  # along the mask's own x axis, in pixels
+    long = LINE_REACH * max(w, h)
+    if m.shape == "linear":  # the side kept at rotation 0 is the one above the line
+        vx, vy = uy, -ux
+        pts = [(cx - long * ux, cy - long * uy), (cx + long * ux, cy + long * uy),
+               (cx + long * (ux + vx), cy + long * (uy + vy)), (cx + long * (vx - ux), cy + long * (vy - uy))]
+    elif m.shape == "band":
+        half = max(0.0, size[1]) * h / 2
+        nx, ny = -uy * half, ux * half
+        pts = [(cx - long * ux + nx, cy - long * uy + ny), (cx + long * ux + nx, cy + long * uy + ny),
+               (cx + long * ux - nx, cy + long * uy - ny), (cx - long * ux - nx, cy - long * uy - ny)]
+    else:
+        x1, y1 = max(0.0, size[0]) * w / 2, max(0.0, size[1]) * h / 2
+        if m.shape in ("circle", "ellipse"):
+            local = [(x1 * math.cos(math.tau * i / CIRCLE_POINTS), y1 * math.sin(math.tau * i / CIRCLE_POINTS)) for i in range(CIRCLE_POINTS)]
+        else:
+            c = min(max(m.radius, 0.0), 0.5) * 2 * min(x1, y1)
+            corners = ((x1 - c, -y1 + c, -90), (x1 - c, y1 - c, 0), (-x1 + c, y1 - c, 90), (-x1 + c, -y1 + c, 180))
+            local = [(px + c * math.cos(math.radians(a + 90 * i / (CORNER_POINTS - 1))), py + c * math.sin(math.radians(a + 90 * i / (CORNER_POINTS - 1))))
+                     for px, py, a in corners for i in range(CORNER_POINTS)]
+        pts = [(cx + x * ux - y * uy, cy + x * uy + y * ux) for x, y in local]
+    return [(x / w, y / h) for x, y in pts]
+
+
 def mask_path(m: ir.Mask, w: int, h: int) -> dict | None:
     """A FilmCraft mask path (filmcraft_project::mask::MaskPath) in clip pixels, or None when the mask has no usable shape."""
-    if m.shape == "polygon":
-        if len(m.points) < 3:
-            return None
-        return {"vertices": [{"p": {"x": x * w, "y": y * h}} for x, y in m.points], "closed": True}
+    if m.shape == "polygon" or m.shape in PARAMETRIC:
+        pts = mask_polygon(m, None, w, h)
+        return {"vertices": [{"p": {"x": x * w, "y": y * h}} for x, y in pts], "closed": True} if pts else None
     if m.box is None or m.box.w <= 0 or m.box.h <= 0:
         return None
     x0, y0, x1, y1 = m.box.x * w, m.box.y * h, (m.box.x + m.box.w) * w, (m.box.y + m.box.h) * h
@@ -978,14 +1024,15 @@ def view_between(views: list, f: float) -> tuple[float, float, float]:
 
 
 def layer_mask(m: ir.Mask, views: list, start: int, sw: float, sh: float, w: int, h: int) -> dict:
-    """A polygon given in frame shares as a mask on a floating layer, whose path is in the layer's own source pixels."""
+    """A mask given in frame shares on a floating layer, whose path is in the layer's own source pixels. The mask must have a shape."""
     def path(f: int, points: list) -> dict:
         s, x, y = view_between(views, f)
         s = max(s, 1e-4)
         return {"Path": {"vertices": [{"p": {"x": (px * w - x) / s + sw / 2, "y": (py * h - y) / s + sh / 2}} for px, py in points], "closed": True}}
 
     # a layer that moves under a still mask needs a path key wherever the layer has one
-    keys = [(max(0, f - start), p) for f, p in m.keys] or [(f, m.points) for f, _, _ in views]
+    still = mask_polygon(m, None, w, h)
+    keys = [(max(0, k[0] - start), mask_polygon(m, k[0], w, h)) for k in m.keys] or [(f, still) for f, _, _ in views]
     made = mask_effect(m.model_copy(update={"keys": []}), w, h)
     made["path"] = {"value": path(*keys[0])}
     if len({str(path(f, p)) for f, p in keys}) > 1:
@@ -994,10 +1041,12 @@ def layer_mask(m: ir.Mask, views: list, start: int, sw: float, sh: float, w: int
 
 
 def media_overlays(t: ir.Template) -> list[ir.Overlay]:
-    """Overlays that are a floating shot: a photo, video or colour card with keys and a normal blend (raw as the VN reader
-    writes it). Their fill clips follow the slot assets, in this order."""
-    return [o for o in t.overlays if o.kind.value == "other" and isinstance(o.kind.raw, dict) and "media" in o.kind.raw
-            and o.kind.raw.get("blend") in (None, 0, "normal") and not o.kind.raw.get("vector") and o.keys and o.end > o.start]
+    """Overlays drawn from a clip: every `picture` (the user's shot, from its own fields), and the VN extras that are not one
+    (colour cards, locked art: kind other with raw media and a normal blend). Their fill clips follow the slot assets, in this order."""
+    def extra(o: ir.Overlay) -> bool:
+        return (o.kind.value == "other" and isinstance(o.kind.raw, dict) and "media" in o.kind.raw
+                and o.kind.raw.get("blend") in (None, 0, "normal") and not o.kind.raw.get("vector"))
+    return [o for o in t.overlays if (o.kind.value == "picture" or extra(o)) and o.keys and o.end > o.start]
 
 
 def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None = None,
@@ -1299,12 +1348,12 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
     floating = media_overlays(t)
     first = 1 + max((a for row in ids for a in row), default=-1)
     for n_o, o in enumerate(floating):
-        raw = o.kind.raw
+        raw = o.kind.raw if isinstance(o.kind.raw, dict) else {}  # a model's picture carries none
         if raw.get("colour"):
             item = b.matte(f"{o.id} colour", rgba(raw["colour"]), tk(n))
             size[item] = (w, h)
         else:
-            item = canvas(f"{o.id} placeholder", first + n_o)
+            item = canvas(f"{o.id} placeholder", o.fill if o.fill >= 0 else first + n_o)
             if item in need:
                 need[item] = n
         sw, sh = size[item]
@@ -1322,7 +1371,15 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
             c["effects"].append(crop_effect(left, top, right, bottom))
         if raw.get("grade") == "black_white":
             c["effects"].append({"effect": "black_white", "enabled": True, "params": {}})
-        if made := [layer_mask(m, views, o.start, sw, sh, w, h) for m in o.masks if m.shape == "polygon" and len(m.points) >= 3]:
+        if o.blend != "normal":
+            op["blend"] = P("Choice", BLEND_INDEX[o.blend])
+        made = []
+        for i, m in enumerate(o.masks):
+            if mask_polygon(m, None, w, h):
+                made.append(layer_mask(m, views, o.start, sw, sh, w, h))
+            else:
+                lose("mask", f"{o.id}:{i}", m.shape, o.start, o.end, LOSS_BAD_MASK)
+        if made:
             c["effects"][1]["masks"] = made
         b.track(f"Overlay {o.id}", [c], enabled=not slots_only)
     # texts, one track each (FilmCraft track items may not overlap)
@@ -1374,6 +1431,9 @@ def to_project(t: ir.Template, *, slots_only: bool = False, preview: Path | None
         if o in floating:
             continue
         k = o.kind.value
+        if k == "picture":  # not in `floating`, so it has no keys or no frames
+            lose("overlay", o.id, k, o.start, o.end, LOSS_NO_OVERLAY_KEYS)
+            continue
         if k in ("sticker", "emoji") and o.keys and o.end > o.start:  # C8: drawn from a bundled picture, not a shape
             path = stickers().get(o.asset)
             oc = sticker_clip(b, o, path, w, h) if path else None

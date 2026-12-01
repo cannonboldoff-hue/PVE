@@ -10,10 +10,10 @@ from . import config, ir
 if TYPE_CHECKING:
     from .gate import Gated
 
-CHUNK_TOKENS = 36_000  # about 2 s a chunk (the user, 2026-11-29): T0 measured 7.1 of 14.6 GB at 20.6k tokens with a whole model per T4; larger fits more frames, risks running out of memory
-SYSTEM_TOKENS = 213  # docs/model-prompt.md SYSTEM, measured with the Qwen3-VL-2B tokenizer (2026-11-29, the short form; training/t0 was chunked at the long form's 1,506)
+CHUNK_TOKENS = 36_003  # about 2 s a chunk (the user, 2026-11-29): T0 measured 7.1 of 14.6 GB at 20.6k tokens with a whole model per T4; larger fits more frames, risks running out of memory
+SYSTEM_TOKENS = 216  # docs/model-prompt.md SYSTEM, measured with the Qwen3-VL-2B tokenizer (2026-11-30, with the effects line)
 HEADER_TOKENS = 40  # key / reel / chunk lines and the chat template's own tokens (estimate)
-TARGET_RESERVE = 2_500  # room for the JSON answer (estimate; t0_prep reports the real spread)
+TARGET_RESERVE = 2_805  # room for the JSON answer: gold p99 2,337 tokens (measured 2026-11-30) plus 20%; larger leaves fewer frames a chunk
 FRAME_TOKENS = 17 * 30 + 10  # a 544 x 960 image is 17 x 30 merged 32 px patches, plus the "f=" line and vision markers (estimate; the notebook checks it)
 GAP_TOKENS = 8  # one "gap a-b" line (estimate)
 OVERLAP_FRAMES = 10  # frames both chunks describe, for the F3 join; 30 (1 s) gave 84 chunks a reel against 24 at 10 (2026-11-28, 10 reels)
@@ -110,6 +110,20 @@ def cut_keys(keys: list[ir.Key], s: int, e: int) -> list[ir.Key]:
     return head + inside + tail
 
 
+def cut_mask(m: ir.Mask, s: int, e: int) -> ir.Mask:
+    """A moving mask's keys inside [s, e), plus the state at s and at e-1 when it goes on past them; its resting state is the first."""
+    if not m.keys:
+        return m
+    ks = sorted(m.keys, key=lambda k: k[0])
+    at = lambda f: (f, *ir.mask_at(ks, f))  # noqa: E731
+    inside = [k for k in ks if s <= k[0] < e]
+    head = [at(s)] if ks[0][0] < s and not any(k[0] == s for k in inside) else []
+    tail = [at(e - 1)] if ks[-1][0] > e - 1 and not any(k[0] == e - 1 for k in inside) else []
+    keys = head + inside + tail or [at(s)]
+    first = dict(zip(("points",) if len(keys[0]) == 2 else ("center", "size", "rotation"), keys[0][1:]))
+    return ir.Mask.model_validate(m.model_dump() | first | {"keys": keys if len({str(k[1:]) for k in keys}) > 1 else []})
+
+
 def _ranges(rs: list, shift: int, n: int) -> list:
     """Slot-relative (start, end) ranges after the slot lost `shift` frames at its start and is n frames long."""
     out = []
@@ -181,7 +195,8 @@ def clip(t: ir.Template, s: int, e: int) -> ir.Template:
         if x.end > e:
             up |= {"anim_out": ir.F[ir.TextAnim](value="none"), "anim_out_frames": 0}
         texts.append(_span(x, s, e).model_copy(update=up))
-    keyed = lambda xs: [_span(x, s, e).model_copy(update={"keys": cut_keys(x.keys, s, e)}) for x in _over(xs, s, e)]  # noqa: E731
+    keyed = lambda xs: [_span(x, s, e).model_copy(update={"keys": cut_keys(x.keys, s, e), "masks": [cut_mask(m, s, e) for m in x.masks]})  # noqa: E731
+                        for x in _over(xs, s, e)]
     caps = [c.model_copy(update={"captions": [_span(x, s, e) for x in _over(c.captions, s, e)]}) for c in t.captions]
     out = t.model_copy(update={
         "slots": slots, "transitions": trans,

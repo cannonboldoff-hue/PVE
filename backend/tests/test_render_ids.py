@@ -45,7 +45,7 @@ def test_capability_covers_the_vocabulary():
     assert ids("key_ease") == set(ir.Interp.__args__) == set(rc.EASE_KINDS)
     assert ids("key") == set(rc.KEY_SHOWN) <= set(convert.CLIP_EFFECTS)
     assert ids("text_preset") == {i for i in rc.real(ir.TextAnim) if i != "none"}
-    assert ids("overlay") == set(rc.real(ir.OverlayKind))
+    assert ids("overlay") == set(rc.real(ir.OverlayKind)) - {"picture"}  # a picture is the user's shot: nothing to measure
     assert all(f in ids(f) for f in rc.MOTION)  # a row per motion field, its id the field name
     assert ids("effect_strength") == set(convert.EFFECT_PRIMARY) and ids("layer") == {"rotation"}
     assert ids("crop") == set(rc.CROP_CASES)

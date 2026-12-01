@@ -19,6 +19,8 @@ from pathlib import Path
 from app import ir
 
 TOL = 2  # frames: a predicted boundary within this many frames of a gold one is the same edit
+BASELINE = ("cut", "cut@2", "transition", "effect", "text", "text_anim", "speed", "camera", "layout")  # macro_f1's tracks: fixed, so runs compare
+LABELLED = ("transition", "effect", "camera", "layout", "overlay")  # also scored by label alone: wrong label and wrong timing told apart
 
 
 def _cuts(t):
@@ -41,6 +43,8 @@ def _tracks(t):
         "speed": [(tuple(map(tuple, s.speed)), s.start) for s in t.slots if s.speed != [(0.0, 1.0)]],
         "camera": [(s.camera.value, s.start) for s in t.slots if s.camera.value != "static"],
         "layout": [(s.layout.value, s.start) for s in t.slots if s.layout.value != "single"],
+        "overlay": [(o.kind.value, o.start, o.end) for o in t.overlays],
+        "text_norm": [(x.text.value.strip().casefold(), x.start, x.end) for x in t.texts],
     }
 
 
@@ -78,18 +82,23 @@ def f1(tp, fp, fn):
 def add_counts(total, pred_t, gold_t):
     """Add one (pred, gold) pair's tp/fp/fn into `total` (a dict track -> [tp, fp, fn]); cuts also as cut@TOL."""
     pt, gt = _tracks(pred_t), _tracks(gold_t)
-    for track, within in [(k, _within_for(k)) for k in gt] + [("cut@%d" % TOL, lambda a, b: abs(a - b) <= TOL)]:
-        key = "cut" if track.startswith("cut@") else track
-        tp, fp, fn = _match(pt[key], gt[key], within)
+    rows = [(k, pt[k], gt[k], _within_for(k)) for k in gt] + [("cut@%d" % TOL, pt["cut"], gt["cut"], lambda a, b: abs(a - b) <= TOL)]
+    rows += [(f"{k}_label", [x[0] for x in pt[k]], [x[0] for x in gt[k]], lambda a, b: a == b) for k in LABELLED]
+    for track, pred, gold, within in rows:
+        tp, fp, fn = _match(pred, gold, within)
         c = total.setdefault(track, [0, 0, 0])
         c[0] += tp; c[1] += fp; c[2] += fn
 
 
 def report(total):
-    """total (track -> [tp, fp, fn]) -> track -> {tp, fp, fn, f1}, plus a macro-F1 over the non-empty tracks."""
+    """total (track -> [tp, fp, fn]) -> track -> {tp, fp, fn, f1}, plus macro_f1 (the BASELINE tracks) and macro_f1_all (every
+    track), each over the tracks that have any gold item."""
     out = {t: {"tp": tp, "fp": fp, "fn": fn, "f1": f1(tp, fp, fn)} for t, (tp, fp, fn) in total.items()}
-    seen = [r["f1"] for t, r in out.items() if total[t][0] + total[t][2] > 0]  # tracks with any gold item
-    out["macro_f1"] = round(sum(seen) / len(seen), 4) if seen else 1.0
+
+    def macro(tracks) -> float:
+        seen = [out[t]["f1"] for t in tracks if t in total and total[t][0] + total[t][2] > 0]
+        return round(sum(seen) / len(seen), 4) if seen else 1.0
+    out["macro_f1"], out["macro_f1_all"] = macro(BASELINE), macro(total)
     return out
 
 

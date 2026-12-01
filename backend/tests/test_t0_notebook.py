@@ -3,6 +3,10 @@ train reels every session, and refuses a resume whose settings changed (hand-bui
 import ast
 import json
 import random
+import shutil
+from pathlib import Path
+
+import pytest
 
 from app import chunk, config
 
@@ -78,9 +82,75 @@ def test_frames_are_found_across_the_two_datasets(tmp_path):
 
 def test_resume_refuses_changed_settings():
     ns = _functions("run_key", "resume_problems")
-    saved = ns["run_key"](18_660, 2)
-    assert ns["resume_problems"](saved, ns["run_key"](18_660, 2)) == []
-    assert ns["resume_problems"](saved, ns["run_key"](18_660, 1)) == ["world_size: checkpoint 2, now 1"]
-    assert ns["resume_problems"](saved, ns["run_key"](18_000, 2)) == ["train_chunks: checkpoint 18660, now 18000"]  # MAX_LEN or the data changed
+    saved = ns["run_key"](18_660, 2, "abc")
+    assert ns["resume_problems"](saved, ns["run_key"](18_660, 2, "abc")) == []
+    assert ns["resume_problems"](saved, ns["run_key"](18_660, 1, "abc")) == ["world_size: checkpoint 2, now 1"]
+    assert ns["resume_problems"](saved, ns["run_key"](18_000, 2, "abc")) == ["train_chunks: checkpoint 18660, now 18000"]  # MAX_LEN or the data changed
+    assert ns["resume_problems"](saved, ns["run_key"](18_660, 2, "def")) == ["data: checkpoint 'abc', now 'def'"]  # another samples.jsonl
     assert ns["resume_problems"]({}, saved)  # a checkpoint without the file's keys never passes
     assert ns["SAVE_STEPS"] == 25
+
+
+def _placing(tmp_path):
+    ns = _functions("run_key", "resume_problems", "place_checkpoint", "earlier_checkpoint", "find")
+    ns.update(json=json, shutil=shutil, Path=Path, INPUT=tmp_path / "input", CKPT=tmp_path / "work" / "ckpt", INIT=tmp_path / "work" / "init",
+              OUT=tmp_path / "work" / "out")
+    return ns
+
+
+def _output(tmp_path, name, step, key, folder="ckpt"):
+    """An attached notebook output holding one checkpoint and a loss log."""
+    root = tmp_path / "input" / name
+    ck = root / folder / f"checkpoint-{step}"
+    ck.mkdir(parents=True)
+    (ck / "pve_run.json").write_text(json.dumps(key))
+    (root / "out").mkdir(exist_ok=True)
+    (root / "out" / "loss.jsonl").write_text("{}")
+    return ck
+
+
+def test_a_checkpoint_of_another_run_only_gives_its_weights(tmp_path):
+    ns = _placing(tmp_path)
+    now = ns["run_key"](4_000, 2, "new")
+    old = _output(tmp_path, "t0", 350, ns["run_key"](13_917, 2, "old"))
+    assert ns["earlier_checkpoint"]() == old
+    with pytest.raises(AssertionError, match="RESUME is True"):
+        ns["place_checkpoint"](old, now, True, False)
+    with pytest.raises(AssertionError, match="INIT_FROM"):
+        ns["place_checkpoint"](old, now, False, False)  # attached but neither wanted
+    assert ns["place_checkpoint"](old, now, False, True) == "init"
+    assert (ns["INIT"] / "checkpoint-350" / "pve_run.json").exists() and not ns["CKPT"].exists() and not ns["OUT"].exists()
+    assert (ns["INIT"] / "source.txt").read_text() == str(old)
+
+
+def test_a_checkpoint_of_this_run_is_resumed_with_its_loss_log(tmp_path):
+    ns = _placing(tmp_path)
+    now = ns["run_key"](4_000, 2, "new")
+    mine = _output(tmp_path, "t0b", 115, now)
+    _output(tmp_path, "t0b", 350, ns["run_key"](13_917, 2, "old"), folder="init")  # what the earlier session started from: not resumed
+    assert ns["earlier_checkpoint"]() == mine
+    assert ns["place_checkpoint"](mine, now, True, False) == "resume"
+    assert (ns["CKPT"] / "checkpoint-115").is_dir() and (ns["OUT"] / "loss.jsonl").exists() and not ns["INIT"].exists()
+
+
+def test_nothing_attached_is_only_fine_when_nothing_is_asked_for(tmp_path):
+    ns = _placing(tmp_path)
+    (tmp_path / "input").mkdir()
+    now = ns["run_key"](4_000, 2, "new")
+    assert ns["earlier_checkpoint"]() is None and ns["place_checkpoint"](None, now, False, False) is None
+    for resume, init in ((True, False), (False, True)):
+        with pytest.raises(AssertionError):
+            ns["place_checkpoint"](None, now, resume, init)
+
+
+def test_evaluation_only_takes_whatever_checkpoint_is_attached(tmp_path):
+    ns = _placing(tmp_path)
+    old = _output(tmp_path, "t0", 350, ns["run_key"](13_917, 2, "old"))
+    assert ns["place_checkpoint"](old, ns["run_key"](4_000, 2, "new"), False, False, train=False) == "resume"
+
+
+def test_the_init_adapter_must_be_the_notebook_s_lora():
+    ns = _functions("init_problems")
+    cfg = {"r": ns["LORA_R"], "lora_alpha": ns["LORA_ALPHA"], "lora_dropout": ns["LORA_DROPOUT"], "target_modules": ns["LORA_TARGETS"]}
+    assert ns["init_problems"](cfg) == []
+    assert ns["init_problems"]({**cfg, "r": 8}) == [f"r: checkpoint 8, notebook {ns['LORA_R']}"]

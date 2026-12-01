@@ -359,8 +359,6 @@ VN_MASK = {5: "circle"}  # the label kept in raw["mask_shape"]
 VN_SHAPE = {1: "linear", 3: "band", 5: "circle", 7: "rect"}
 VN_SHAPE_DRAFT = {1: "linear", 2: "band", 3: "circle", 4: "rect"}
 VN_CORNER = 0.5  # corner radius in px = cornerRadius * the window's short side * this; matched one preview by eye
-CORNER_POINTS = 5  # polygon points per rounded corner
-CIRCLE_POINTS = 24
 VN_BW_FILTER = 2002  # VN filter id seen as black and white on two reels
 VN_ANIM_IN, VN_ANIM_OUT = {0: "none"}, {100: "fade"}  # each seen on one text and one layer
 VN_MEDIA = {1000: "video", 1002: "photo"}
@@ -414,9 +412,8 @@ def vn_samples(ctx: dict, w: int, h: int, start: float, dur: float, size) -> lis
         bw, bh = size(k)
         cx, cy = k.get("centerX", 0.5) * w, k.get("centerY", 0.5) * h
         sample = {"t": start + min(max(k.get("timeOffsetUs", 0), 0), us) / 1e6, "opacity": k.get("alpha", 1.0), "box": [cx - bw / 2, cy - bh / 2, bw, bh]}
-        m = k.get("mask") or {}
-        if pts := mask_points(m, sample["box"], w, h, bool(ctx.get("draft"))):
-            sample["mask"], sample["inverted"] = pts, vn_shape(m, bool(ctx.get("draft")))[1]
+        if made := vn_mask(k.get("mask") or {}, sample["box"], w, h, bool(ctx.get("draft"))):
+            sample["mask"] = made
         out.append(sample)
     return [{**out[0], "t": start}, *out] if out[0]["t"] > start else out  # the first key's pose holds from the item's start
 
@@ -487,39 +484,26 @@ def vn_shape(mask: dict, draft: bool) -> tuple[str | None, bool]:
     return None, False
 
 
-def mask_points(mask: dict, box: list, w: int, h: int, draft: bool) -> list[tuple[float, float]] | None:
-    """The shape of a VN mask on a clip drawn at `box` ([x, y, w, h] canvas pixels), as polygon corners in shares of the
-    frame. The count of corners depends only on the shape, so keys of one mask can be interpolated."""
-    shape, _ = vn_shape(mask, draft)
+def vn_mask(mask: dict, box: list, w: int, h: int, draft: bool) -> ir.Mask | None:
+    """The shape of a VN mask on a clip drawn at `box` ([x, y, w, h] canvas pixels), as a parametric mask in shares of the
+    frame; None for no mask or a code not decoded."""
+    shape, inverted = vn_shape(mask, draft)
     if not shape:
         return None
     bx, by, bw, bh = box
-    cx, cy = bx + mask.get("centerX", 0.5) * bw, by + mask.get("centerY", 0.5) * bh
-    r = mask.get("rotation") or 0.0
-    ux, uy = math.cos(r), math.sin(r)  # along the mask's line
-    long = 4.0 * max(w, h)
-    if shape == "linear":  # the side kept at rotation 0 is the one above the line
-        vx, vy = math.sin(r), -math.cos(r)
-        pts = [(cx - long * ux, cy - long * uy), (cx + long * ux, cy + long * uy),
-               (cx + long * (ux + vx), cy + long * (uy + vy)), (cx + long * (vx - ux), cy + long * (vy - uy))]
+    center = (round((bx + mask.get("centerX", 0.5) * bw) / w, 5), round((by + mask.get("centerY", 0.5) * bh) / h, 5))
+    radius, corner = (mask.get("radius") or 0.0) * bw, 0.0
+    if shape == "linear":
+        size = (1.0, 0.0)  # unused: a line has no size
     elif shape == "band":  # radius is the half width of the strip as a share of the clip's width
-        half = (mask.get("radius") or 0.0) * bw
-        nx, ny = -uy * half, ux * half
-        pts = [(cx - long * ux + nx, cy - long * uy + ny), (cx + long * ux + nx, cy + long * uy + ny),
-               (cx + long * ux - nx, cy + long * uy - ny), (cx - long * ux - nx, cy - long * uy - ny)]
+        size = (1.0, 2 * radius / h)
     elif shape == "circle":
-        rad = (mask.get("radius") or 0.0) * bw
-        pts = [(cx + rad * math.cos(math.tau * i / CIRCLE_POINTS), cy + rad * math.sin(math.tau * i / CIRCLE_POINTS)) for i in range(CIRCLE_POINTS)]
+        size = (2 * radius / w, 2 * radius / h)
     else:
-        ww = mask.get("areaWidth", 0.5) * bw
-        wh = mask.get("areaHeight", mask.get("areaHight", 0.5)) * bh
-        c = (mask.get("cornerRadius") or 0.0) * min(ww, wh) * VN_CORNER
-        x1, y1 = ww / 2, wh / 2
-        corners = ((x1 - c, -y1 + c, -90), (x1 - c, y1 - c, 0), (-x1 + c, y1 - c, 90), (-x1 + c, -y1 + c, 180))
-        local = [(px + c * math.cos(math.radians(a + 90 * i / (CORNER_POINTS - 1))), py + c * math.sin(math.radians(a + 90 * i / (CORNER_POINTS - 1))))
-                 for px, py, a in corners for i in range(CORNER_POINTS)]
-        pts = [(cx + x * ux - y * uy, cy + x * uy + y * ux) for x, y in local]
-    return [(round(x / w, 5), round(y / h, 5)) for x, y in pts]
+        shape, corner = "rounded_rect", (mask.get("cornerRadius") or 0.0) * VN_CORNER
+        size = (mask.get("areaWidth", 0.5) * bw / w, mask.get("areaHeight", mask.get("areaHight", 0.5)) * bh / h)
+    return ir.Mask(shape=shape, inverted=inverted, center=center, size=(round(size[0], 5), round(size[1], 5)), radius=round(corner, 5),
+                   rotation=round(math.degrees(mask.get("rotation") or 0.0), 3))
 
 
 def card_rect(v: dict, box: list, w: int, h: int) -> list:
@@ -532,14 +516,13 @@ def card_rect(v: dict, box: list, w: int, h: int) -> list:
 
 
 def vn_masks(samples: list[dict]) -> list[ir.Mask]:
-    """The keyed polygon mask of a layer or clip from its samples."""
+    """The keyed parametric mask of a layer or clip from its samples."""
     keyed = {frame(s["t"]): s["mask"] for s in samples if s.get("mask")}
     if not keyed:
         return []
-    keys = sorted(keyed.items())
-    inverted = next(s["inverted"] for s in samples if s.get("mask"))
-    moving = len({str(p) for _, p in keys}) > 1
-    return [ir.Mask(shape="polygon", points=keys[0][1], inverted=inverted, keys=keys if moving else [])]
+    keys = [(f, m.center, m.size, m.rotation) for f, m in sorted(keyed.items())]
+    first = keyed[keys[0][0]]
+    return [first.model_copy(update={"keys": keys if len({k[1:] for k in keys}) > 1 else []})]
 
 
 def vn_raw(v: dict) -> dict:
@@ -735,9 +718,8 @@ def vn_scene(d: dict, name: str, file_label: str, src_fps: float, preview: str |
             extra["grade"] = "black_white"
         mask = v["keyframeContext"]["original"].get("mask") or {}
         if vn_colour(m) and vn_shape(mask, bool(v.get("_draft")))[0]:
-            pts = mask_points(mask, card_rect(v, samples[0]["box"], w, h), w, h, bool(v.get("_draft")))
-            samples = [{"t": a, "opacity": samples[0]["opacity"], "box": [0, 0, w, h], "mask": pts,
-                        "inverted": vn_shape(mask, bool(v.get("_draft")))[1]}]
+            samples = [{"t": a, "opacity": samples[0]["opacity"], "box": [0, 0, w, h],
+                        "mask": vn_mask(mask, card_rect(v, samples[0]["box"], w, h), w, h, bool(v.get("_draft")))}]
         scene["layers"].append(layer(
             "footage", m.get("originalFileName") or vn_path(m), a, a + dur, path=vn_path(m),
             track=1 + s.get("mZOrder", 0), media=VN_MEDIA.get(m.get("type"), "other"), color=vn_colour(m), swap=not v.get("manualLocked"),
@@ -1095,11 +1077,14 @@ def to_template(scene: dict, key: str) -> ir.Template:
             x["oid"] = f"o{len(overlays) + 1:02d}"  # for tools/render_gold.py: which layer an overlay came from
             if vn and not x["color"] and not x.get("swap") and str(x.get("path") or "").lower().endswith(".svg"):
                 vn["vector"] = True  # the template's own locked vector art: not a shot, and not something a clip can be made from
-            overlays.append(ir.Overlay(id=x["oid"], start=a, end=b,
+            # a floating photo or video the user would replace is a picture; colour cards, locked art and other blends stay other
+            picture = bool(vn and x.get("swap") and not x["color"] and x["blend"] == "normal" and x["raw"].get("blend") in (None, 0))
+            shot = x["media"] if x.get("media") in ("photo", "video") else "video" if str(x.get("path") or "").lower().endswith((".mp4", ".mov")) else "photo"
+            overlays.append(ir.Overlay(id=x["oid"], start=a, end=b, media=shot if picture else "photo",
                                        masks=vn_masks(x.get("samples") or []) if vn else [],
                                        # After Effects footage keeps its full-frame key: its stored labels were built that way
                                        keys=(layer_keys(x.get("samples") or [], w, h) if vn else None) or [ir.Key(frame=a, box=ir.Box(x=0, y=0, w=1, h=1))],
-                                       kind=ir.F[ir.OverlayKind](value="other", raw={"media": x["media"], "blend": x["blend"], **vn}, source=scene["app"]),
+                                       kind=ir.F[ir.OverlayKind](value="picture" if picture else "other", raw={"media": x["media"], "blend": x["blend"], **vn}, source=scene["app"]),
                                        description=ir.F[str](value=x["name"]), binding="swap" if x.get("swap") else "keep"))
         elif x["kind"] in ("solid", "shape", "other", "precomp_fx"):
             lk = sample_keys(x.get("samples"), w, h)

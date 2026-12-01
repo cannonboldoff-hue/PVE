@@ -148,7 +148,7 @@ def test_a_sticker_draws_inside_its_window_only(tmp_path, monkeypatch):
 # C8 H6: every value of a vocabulary that decides how something is drawn is accounted for. "row" = a converter row in docs/capability.json;
 # anything else says where it is drawn. A new value in ir.py fails here until someone says how it is drawn.
 ACCOUNTED = {
-    "OverlayKind": ("overlay", {"sticker": "row", "emoji": "row", "shape": "row", "frame": "row", "progress_bar": "row", "logo": "row", "other": "label"}),
+    "OverlayKind": ("overlay", {"sticker": "row", "emoji": "row", "shape": "row", "frame": "row", "progress_bar": "row", "logo": "row", "picture": "convert.media_overlays", "other": "label"}),
     "LayerKind": ("layer", {"shape_mask": "convert.layer_kind", "cutout": "convert.layer_kind", "moving_layer": "convert.layer_kind", "other": "label"}),
     "Layout": ("tiles", {"single": "slot", "blur_fill": "convert blur_fill", "letterbox": "label", "split_h": "tiles", "split_v": "tiles", "collage": "tiles",
                          "pip": "tiles", "other": "label"}),

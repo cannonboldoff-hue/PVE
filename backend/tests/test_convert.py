@@ -625,3 +625,64 @@ def test_generated_looks_are_screened_over_the_shots_and_filters_are_reported(tm
     assert (c["start"], c["duration"]) == (convert.tk(10), convert.tk(30))
     assert c["effects"][1]["params"]["blend"] == convert.P("Choice", 8) and c["effects"][1]["params"]["opacity"] == convert.P("Float", 50.0)
     assert [r["reason"] for r in convert.to_project(t)[1]][-2:] == [convert.LOSS_NO_EC, convert.LOSS_FILTER]  # without EffectCraft
+
+
+def spread_of(points):
+    xs, ys = zip(*points)
+    return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(xs) - min(xs), max(ys) - min(ys)
+
+
+def test_mask_polygon_gives_the_centre_and_size_it_was_asked_for():
+    m = ir.Mask(shape="circle", center=(0.4, 0.6), size=(0.5, 0.25))
+    assert spread_of(convert.mask_polygon(m, 0, 1080, 1920)) == pytest.approx((0.4, 0.6, 0.5, 0.25), abs=1e-3)
+    r = ir.Mask(shape="rounded_rect", center=(0.5, 0.5), size=(0.4, 0.2), radius=0.1)
+    assert spread_of(convert.mask_polygon(r, 0, 1080, 1920)) == pytest.approx((0.5, 0.5, 0.4, 0.2), abs=1e-3)
+    turned = r.model_copy(update={"rotation": 90.0})  # a quarter turn swaps the sides in pixels
+    assert spread_of(convert.mask_polygon(turned, 0, 1000, 1000))[2:] == pytest.approx((0.2, 0.4), abs=1e-3)
+    band = ir.Mask(shape="band", center=(0.5, 0.5), size=(1.0, 0.2))
+    ys = [y for _, y in convert.mask_polygon(band, 0, 1080, 1920)]
+    assert (min(ys), max(ys)) == pytest.approx((0.4, 0.6), abs=1e-3)
+    above = convert.mask_polygon(ir.Mask(shape="linear", center=(0.5, 0.5)), 0, 1080, 1920)
+    assert max(y for _, y in above) == pytest.approx(0.5, abs=1e-3) and min(y for _, y in above) < 0
+    assert convert.mask_polygon(ir.Mask(shape="circle", center=(0.5, 0.5)), 0, 1080, 1920) is None  # no size: nothing to draw
+
+
+def test_a_moving_parametric_mask_is_interpolated_between_its_keys():
+    m = ir.Mask(shape="circle", center=(0.2, 0.5), size=(0.2, 0.2), keys=[(10, (0.2, 0.5), (0.2, 0.2), 0.0), (30, (0.6, 0.5), (0.4, 0.2), 0.0)])
+    at = lambda f: spread_of(convert.mask_polygon(m, f, 1000, 1000))  # noqa: E731
+    assert at(20) == pytest.approx((0.4, 0.5, 0.3, 0.2), abs=1e-3)
+    assert at(0) == pytest.approx(at(10)) and at(99) == pytest.approx(at(30))
+
+
+def test_a_picture_overlay_is_drawn_from_its_own_fields():
+    keys = [ir.Key(frame=10, box=ir.Box(x=0.1, y=0.1, w=0.5, h=0.5)), ir.Key(frame=40, box=ir.Box(x=0.4, y=0.1, w=0.5, h=0.5))]
+    mask = ir.Mask(shape="circle", center=(0.35, 0.35), size=(0.3, 0.2))
+    t = template(overlays=[ir.Overlay(id="o01", kind="picture", start=10, end=45, keys=keys, masks=[mask])])
+    proj, report = convert.to_project(t)
+    assert report == [] and convert.media_overlays(t) == t.overlays
+    clip = next(tr for tr in sequence(proj)["video_tracks"] if tr["name"] == "Overlay o01")["items"][0]
+    motion = clip["effects"][0]["params"]
+    assert [k["time"] for k in motion["position"]["keyframes"]] == [0, convert.tk(30)]
+    pos, s = motion["position"]["value"]["Vec2"], motion["scale"]["value"]["Float"] / 100
+    verts = clip["effects"][1]["masks"][0]["path"]["value"]["Path"]["vertices"]  # the source is the 1080 x 1920 canvas
+    on_frame = [(((v["p"]["x"] - 540) * s + pos["x"]) / 1080, ((v["p"]["y"] - 960) * s + pos["y"]) / 1920) for v in verts]
+    assert spread_of(on_frame) == pytest.approx((0.35, 0.35, 0.3, 0.2), abs=1e-3)
+
+
+def test_a_picture_fill_index_and_blend_are_used():
+    k = ir.Key(frame=0, box=ir.Box(x=0.1, y=0.1, w=0.5, h=0.5))
+    t = template(overlays=[ir.Overlay(id="o01", kind="picture", fill=0, blend="screen", start=0, end=45, keys=[k])])
+    proj, _ = convert.to_project(t)
+    tracks = {tr["name"]: tr["items"] for tr in sequence(proj)["video_tracks"]}
+    clip = tracks["Overlay o01"][0]
+    assert clip["effects"][1]["params"]["blend"] == convert.P("Choice", convert.BLEND_INDEX["screen"])
+    assert proj["items"][str(clip["item"])]["kind"]["Media"]["media"] == {"Generator": {"ColorMatte": {"color": [*convert.asset_colour("check", 0), 1.0]}}}
+
+
+def test_a_picture_with_no_keys_or_a_shapeless_mask_is_reported():
+    t = template(overlays=[ir.Overlay(id="o01", kind="picture", start=0, end=45),
+                           ir.Overlay(id="o02", kind="picture", start=0, end=45, keys=[KEY], masks=[ir.Mask(shape="circle")])])
+    _, report = convert.to_project(t)
+    assert rows(report) == {("overlay", "o01"), ("mask", "o02:0")}
+    label = convert.rendered_label(t, report)
+    assert [o.id for o in label.overlays] == ["o02"] and label.overlays[0].masks == []

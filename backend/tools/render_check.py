@@ -928,7 +928,7 @@ def measure_ec(root: Path, jobs: int) -> list[dict]:
     rows = []
     with ThreadPoolExecutor(jobs) as ex:
         base = render(project(template()), root / "base_o")
-        rows += list(ex.map(lambda k: case_overlay(k, root / f"o_{k}", base), [k for k in real(ir.OverlayKind) if k not in NO_OVERLAY]))
+        rows += list(ex.map(lambda k: case_overlay(k, root / f"o_{k}", base), [k for k in real(ir.OverlayKind) if k not in (*NO_OVERLAY, "picture")]))
         rows += not_measured("overlay", NO_OVERLAY, "no licensed source for the picture")
         names = [i for i in real(ir.TextAnim) if i != "none"]
         if ec.available():

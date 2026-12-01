@@ -55,3 +55,44 @@ def test_unusable_json_is_counted_and_scored_empty():
     assert rep["chunks"] == 2 and rep["unusable_json"] == 1
     # the broken chunk's cuts are all misses, the good chunk's all hits: recall 2/4 over the two chunks
     assert rep["cut"]["tp"] == 2 and rep["cut"]["fn"] == 2
+
+
+def _with_overlay():
+    d = ir.compact(_reel())
+    d["overlays"] = [{"id": "o01", "kind": "picture", "start": 40, "end": 90}]
+    d["effects"] = [{"id": "e01", "type": "vignette", "start": 0, "end": 30}]
+    d["slots"][0]["camera"], d["slots"][1]["layout"] = "zoom_in", "blur_fill"
+    return ir.expand(d)
+
+
+NEW = ("overlay", "text_norm", "transition_label", "effect_label", "camera_label", "layout_label", "overlay_label")
+
+
+def test_identity_scores_one_on_every_new_track():
+    r = _score(_with_overlay(), _with_overlay())
+    assert [r[t]["f1"] for t in NEW] == [1.0] * len(NEW) and all(r[t]["tp"] == 1 for t in NEW)
+    assert r["macro_f1_all"] == 1.0
+
+
+def test_a_moved_transition_keeps_its_label():
+    gold = _reel()
+    d = ir.compact(gold)
+    d["transitions"][0].update(start=203, end=210)  # 5 frames later (TOL is 2)
+    r = _score(ir.expand(d), gold)
+    assert r["transition"]["f1"] == 0.0 and r["transition_label"]["f1"] == 1.0
+
+
+def test_case_and_spacing_do_not_fail_the_normalised_text():
+    gold = ir.compact(_reel())
+    gold["texts"][0]["text"] = "agar"
+    pred = ir.compact(_reel())
+    pred["texts"][0]["text"] = "Agar "
+    r = _score(ir.expand(pred), ir.expand(gold))
+    assert r["text"]["f1"] == 0.0 and r["text_norm"]["f1"] == 1.0
+
+
+def test_new_tracks_do_not_change_the_baseline_macro():
+    gold, pred = _with_overlay(), ir.compact(_with_overlay())
+    pred["overlays"] = []  # only new tracks are hurt
+    r = _score(ir.expand(pred), gold)
+    assert r["macro_f1"] == 1.0 and r["macro_f1_all"] < 1.0

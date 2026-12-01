@@ -4,8 +4,8 @@
 
 Per reel: the target is what the pixels show (convert.rendered_label of the template and its render report), the frames are the F1
 gate's (app/gate.py), the chunks F2's (app/chunk.py), one sample line per chunk. Output in training/t0/ (gitignored), uploaded as a
-private Kaggle Dataset. Resumes per reel. Reels rendered with effects (no "effects" field, reels 1 to 51) are skipped: the model does
-not learn effects for now (decisions log 2026-11-27). Gold reels are never read here."""
+private Kaggle Dataset. Resumes per reel. Of the d1 reels, those rendered with effects (no "effects" field, reels 1 to 51) are skipped
+(decisions log 2026-11-27); real-mode reels (data/synth_d2) keep theirs. Gold reels are never read here."""
 import argparse
 import hashlib
 import json
@@ -25,6 +25,25 @@ CODE = ["__init__.py", "config.py", "ir.py", "chunk.py"]  # what the notebook ne
 
 def split_of(reel_id: str) -> str:
     return "val" if int(hashlib.sha1(reel_id.encode()).hexdigest(), 16) % VAL_EVERY == 0 else "train"
+
+
+BOOKKEEPING = {"raw", "conf", "source", "binding", "app", "narrative"}  # nothing a model can read off the frames
+
+
+def _bare(o):
+    if isinstance(o, list):
+        return [_bare(x) for x in o]
+    if not isinstance(o, dict):
+        return o
+    if "v" in o and set(o) <= {"v", *BOOKKEEPING}:  # a labelled value: bare, except "other", which stays {"v": "other"}
+        return {"v": "other"} if o["v"] == "other" else _bare(o["v"])
+    return {k: _bare(v) for k, v in o.items() if k not in BOOKKEEPING}
+
+
+def target_json(t: ir.Template) -> str:
+    """The text the model is trained and scored on: the compact template without raw, conf, source, binding or narrative. This is a
+    projection only: template files on disk keep the raw value of every label (CLAUDE.md: a label never travels without it)."""
+    return json.dumps(_bare(ir.compact(t)), separators=(",", ":"))
 
 
 def boundaries(t: ir.Template) -> dict[str, list[int]]:
@@ -62,13 +81,18 @@ def prep_reel(mp4: Path, template: dict, record: dict, dest: Path) -> tuple[list
     extract(mp4, shown, dest)
     split = split_of(label.key)
     samples = [{"reel_id": label.key, "split": split, "n_frames": g.n_frames, "S": s, "E": e, "items": chunk.items(g, s, e),
-                "target": json.dumps(ir.compact(chunk.clip(label, s, e)), separators=(",", ":"))} for s, e in plan]
+                "target": target_json(chunk.clip(label, s, e))} for s, e in plan]
     seen = set(shown)
     stats = {"reel_id": label.key, "split": split, "kept": len(g.kept), "n_frames": g.n_frames, "chunks": len(plan),
              "target_chars": [len(x["target"]) for x in samples],
              "unseen": {k: sum(f not in seen for f in v) for k, v in boundaries(label).items()},
              "boundaries": {k: len(v) for k, v in boundaries(label).items()}}
     return samples, stats
+
+
+def usable(record: dict) -> bool:
+    """Real-mode reels (tools.synth_real) hold effects on purpose; of the older reels, only those rendered without effects."""
+    return record.get("source") == "synthetic_real" or record.get("effects") is False
 
 
 def reels(tar: tarfile.TarFile):
@@ -118,7 +142,7 @@ def main() -> None:
                 if a.limit is not None and n >= a.limit:
                     break
                 record = json.load(tar.extractfile(m["record.json"]))
-                if record.get("effects") is not False:
+                if not usable(record):
                     continue
                 n += 1
                 dest = out / "frames" / record["reel_id"]

@@ -36,8 +36,8 @@ def test_pack_splits_frames_and_chunks_into_two_datasets(tmp_path):
     assert not (frames / "samples.jsonl").exists() and not (chunks / "frames_01").exists()
     assert (chunks / "system.txt").read_text(encoding="utf-8") == "SYSTEM" and (chunks / "code" / "app" / "chunk.py").exists()
     f, m = (json.loads((d / "dataset-metadata.json").read_text()) for d in (frames, chunks))
-    assert f["id"] == "someone/pve-t0"
-    assert (m["id"], m["title"], m["licenses"]) == ("someone/pve-t0-chunks", "pve-t0-chunks", [{"name": "other"}])
+    assert (f["id"], f["title"]) == ("someone/pve-t0b", "pve-t0b")  # the T0b datasets, whatever the --meta file named
+    assert (m["id"], m["title"], m["licenses"]) == ("someone/pve-t0b-chunks", "pve-t0b-chunks", [{"name": "other"}])
     assert all(20 <= len(x["subtitle"]) <= 80 for x in (f, m))  # Kaggle refuses a version otherwise
     assert t0_pack.pack(src, tmp_path / "up2", train_reels=4, part_reels=3) == got  # the same draw every time
 

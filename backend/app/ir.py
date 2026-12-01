@@ -149,7 +149,7 @@ TextAnim = Literal[
     "other",
 ]
 Layout = Literal["single", "blur_fill", "letterbox", "split_h", "split_v", "collage", "pip", "other"]
-OverlayKind = Literal["sticker", "emoji", "shape", "frame", "progress_bar", "logo", "other"]
+OverlayKind = Literal["sticker", "emoji", "shape", "frame", "progress_bar", "logo", "picture", "other"]  # picture: a user's shot in a box above the slots
 Role = Literal["hook", "establish", "detail", "action", "reveal", "reaction", "payoff", "cta", "other"]
 TextRole = Literal["hook_line", "title", "list_item", "label", "punchline", "cta", "caption", "other"]
 # every closed vocabulary keeps "other": meaning.normalise maps out-of-vocabulary answers there
@@ -254,7 +254,8 @@ class Tile(BaseModel):
 class Mask(BaseModel):
     """A shape that cuts the thing it is on: inside it shows, or outside when inverted. All sizes are shares of the frame
     (feather and expansion of its width; a negative expansion shrinks), so the same mask fits any frame size."""
-    shape: Literal["ellipse", "rect", "polygon"] = "ellipse"
+    # circle, rounded_rect, band and linear are parametric (center, size, rotation): the form a model can write
+    shape: Literal["ellipse", "rect", "polygon", "circle", "rounded_rect", "band", "linear"] = "ellipse"
     box: Box | None = None  # ellipse and rect: where it is
     points: list[tuple[float, float]] = Field(default_factory=list)  # polygon: corners, [x, y] each
     mode: MaskMode = "add"
@@ -262,7 +263,28 @@ class Mask(BaseModel):
     expansion: float = 0.0
     opacity: float = 1.0
     inverted: bool = False
-    keys: list[tuple[int, list[tuple[float, float]]]] = Field(default_factory=list)  # a moving polygon: (frame, corners), same count each; drawn on overlays
+    center: tuple[float, float] | None = None  # parametric: [x share of the width, y share of the height]
+    size: tuple[float, float] | None = None  # [width, height] shares; a band's height is its thickness, measured across it
+    rotation: float = 0.0  # degrees, clockwise
+    radius: float = 0.0  # rounded_rect corner, a share of its short side
+    # a moving mask, drawn on overlays: (frame, corners) for a polygon, (frame, center, size, rotation) for a parametric one
+    keys: list[tuple[int, list[tuple[float, float]]] | tuple[int, tuple[float, float], tuple[float, float], float]] = Field(default_factory=list)
+
+
+def _mix(a, b, u: float):
+    """Linear between two numbers, or two equally nested sequences of numbers."""
+    return a + (b - a) * u if isinstance(a, (int, float)) else tuple(_mix(x, y, u) for x, y in zip(a, b))
+
+
+def mask_at(keys: list, frame: int) -> tuple:
+    """The values of mask keys (frame, *values) at a frame: held outside them, straight between neighbours."""
+    ks = sorted(keys, key=lambda k: k[0])
+    if frame <= ks[0][0]:
+        return tuple(ks[0][1:])
+    for a, b in zip(ks, ks[1:]):
+        if frame <= b[0]:
+            return tuple(_mix(x, y, (frame - a[0]) / max(1, b[0] - a[0])) for x, y in zip(a[1:], b[1:]))
+    return tuple(ks[-1][1:])
 
 
 class Word(BaseModel):
@@ -414,6 +436,8 @@ class Overlay(BaseModel):
     style: ShapeStyle | None = None  # only for kind "shape"
     params: dict = Field(default_factory=dict)  # C8: any FilmCraft shape-layer setting by its id ("corner_radius": 20, "stroke_type": "Inner"), for shape, frame and progress bar
     asset: str = ""  # C8: kind sticker or emoji: the id of a bundled picture (backend/assets/stickers/<id>.png); empty when none fits
+    media: Literal["photo", "video"] = "photo"  # kind picture: what the user drops in
+    fill: int = -1  # kind picture: index into the fill pool; -1: the converter takes the next one, as for a slot
 
 
 class Layer(BaseModel):

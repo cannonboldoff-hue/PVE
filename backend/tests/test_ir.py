@@ -114,3 +114,24 @@ def test_compact_keys_are_arrays_and_straight_runs_collapse():
     assert [k[0] for k in out] == [0, 7, 8, 10]  # line, then the opacity step, then the line again
     e = ir.expand(ir.compact(t)).texts[0].keys
     assert e[1] == ir.Key(frame=7, box=ir.Box(x=0.17, y=0.2, w=0.3, h=0.1))
+
+
+def test_picture_overlay_and_parametric_mask_round_trip():
+    k = ir.Key(frame=0, box=ir.Box(x=0.1, y=0.2, w=0.3, h=0.4))
+    still = ir.Mask(shape="circle", center=(0.5, 0.5), size=(0.4, 0.2))
+    moving = ir.Mask(shape="rounded_rect", center=(0.5, 0.5), size=(0.4, 0.2), radius=0.1,
+                     keys=[(0, (0.5, 0.5), (0.4, 0.2), 0.0), (30, (0.6, 0.5), (0.4, 0.2), 45.0)])
+    t = _template()
+    t.overlays = [ir.Overlay(id="o01", kind="picture", media="video", fill=2, start=0, end=45, keys=[k], masks=[still, moving])]
+    c = ir.compact(t)
+    o = ir.expand(json.loads(json.dumps(c))).overlays[0]
+    assert (o.kind.value, o.media, o.fill) == ("picture", "video", 2)
+    assert o.masks == [still, moving]
+
+
+def test_an_older_template_without_the_new_fields_still_loads():
+    d = {"v": 1, "key": "k", "n_frames": 30, "slots": [{"id": "s01", "start": 0, "end": 30}],
+         "overlays": [{"id": "o01", "kind": "other", "start": 0, "end": 30, "masks": [{"shape": "polygon", "points": [[0, 0], [1, 0], [1, 1]],
+                                                                                    "keys": [[0, [[0, 0], [1, 0], [1, 1]]]]}]}]}
+    o = ir.expand(d).overlays[0]
+    assert (o.media, o.fill, o.masks[0].center, o.masks[0].keys[0][1][1]) == ("photo", -1, None, (1.0, 0.0))

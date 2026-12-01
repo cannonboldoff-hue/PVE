@@ -45,8 +45,8 @@ def test_a_growing_circle_is_a_window_that_grows():
     circle = lambda r: {"type": 3, "radius": r, "centerX": 0.5, "centerY": 0.5}  # noqa: E731
     t = template([draft_slice(0, 1_000_000, [key(0, 0.5, 0.5, 1.0, mask=circle(0.05)), key(500_000, 0.5, 0.5, 1.0, mask=circle(0.25))])])
     m = t.overlays[0].masks[0]
-    assert [f for f, _ in m.keys] == [0, 15]
-    wide, tall = spread(m.keys[1][1])
+    assert [k[0] for k in m.keys] == [0, 15]
+    wide, tall = spread(convert.mask_polygon(m, 15, 1080, 1920))
     assert (round(wide, 3), round(tall * 1920 / 1080, 3)) == (0.5, 0.5)  # a circle: half the layer's width across
 
 
@@ -76,7 +76,7 @@ def test_mask_code_3_is_a_circle_on_a_draft_page_and_a_strip_on_a_filled_one():
     page = {"renderRatioWidth": 1080, "renderRatioHeight": 1920, "mDurationMs": 1000, "mVideoSlices": [main],
             "mStickerItems": [{"mZOrder": 0, "stickerVideoSlice": sticker}]}
     t = ar.to_template(ar.vn_scene(page, "r", "f.json", 30.0, None, None), "r")
-    assert len(t.overlays[0].masks[0].points) == 4  # the strip; a circle has many corners
+    assert t.overlays[0].masks[0].shape == "band"  # the strip, not a circle
 
 
 def test_a_swappable_svg_placeholder_is_still_the_users_shot():

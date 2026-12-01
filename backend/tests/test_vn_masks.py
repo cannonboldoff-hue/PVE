@@ -34,7 +34,7 @@ def inside(points, x, y):
 
 def shown(code, x, y, **kw):
     m = template(clip(original=key(mask=mask(code, **kw)))).overlays[0].masks[0]
-    return inside(m.points, x, y) != m.inverted
+    return inside(convert.mask_polygon(m, 0, 1080, 1920), x, y) != m.inverted
 
 
 @pytest.mark.parametrize("code,yes,no", [
@@ -63,8 +63,8 @@ def test_mask_keys_animate_the_polygon():
     grow = clip(keys=[key(0, mask=mask(3, radius=0.0)), key(500_000, mask=mask(3, radius=0.5))])
     t = template(grow)
     m = t.overlays[0].masks[0]
-    assert [f for f, _ in m.keys] == [0, 15] and len(m.keys[0][1]) == len(m.keys[1][1])
-    ys = [p[1] for p in m.keys[1][1]]
+    assert [k[0] for k in m.keys] == [0, 15]
+    ys = [p[1] for p in convert.mask_polygon(m, 15, 1080, 1920)]
     assert max(ys) - min(ys) > 0.4
     proj, _ = convert.to_project(t)
     track = next(tr for v in proj["items"].values() for tr in v.get("kind", {}).get("Sequence", {}).get("video_tracks", []) if tr["name"] == "Overlay o01")
@@ -80,7 +80,7 @@ def test_a_main_clip_keeps_its_static_zoom():
 
 def test_a_masked_main_clip_keeps_the_mask():
     s = template(main=clip(original=key(mask=mask(7)))).slots[0]
-    assert s.masks and s.masks[0].shape == "polygon"
+    assert s.masks and s.masks[0].shape == "rounded_rect"
 
 
 def test_filter_2002_is_black_and_white_on_clips_and_layers():
@@ -110,3 +110,20 @@ def test_a_layer_effect_is_timed_from_the_layer():
 
 def test_locked_template_art_gets_no_framing_zoom():
     assert template(main=clip(original=key(scale=40.0), manualLocked=True)).slots[0].camera_path == []
+
+
+def test_a_floating_photo_is_a_picture_with_its_box():
+    photo = clip(original=key(scale=0.5), displayDurationUs=500_000, mediaInfo={"type": 1002, "imageWidth": 1080, "imageHeight": 1920, "imagePath": "a/p.jpg"})
+    o = template(photo).overlays[0]
+    assert (o.kind.value, o.media, o.fill) == ("picture", "photo", -1)
+    assert [round(v, 4) for v in (o.keys[0].box.x, o.keys[0].box.y, o.keys[0].box.w, o.keys[0].box.h)] == [0.25, 0.25, 0.5, 0.5]
+    assert o.kind.raw["media"] == "photo"
+    locked = template(clip(manualLocked=True)).overlays[0]
+    assert locked.kind.value == "other"  # locked art is not the user's shot
+
+
+@pytest.mark.parametrize("code,shape,inverted", [(1, "linear", False), (3, "band", False), (5, "circle", False), (7, "rounded_rect", False),
+                                                 (8, "rounded_rect", True)])
+def test_the_reader_writes_parametric_masks(code, shape, inverted):
+    m = template(clip(original=key(mask=mask(code)))).overlays[0].masks[0]
+    assert (m.shape, m.inverted, m.center, m.points) == (shape, inverted, (0.5, 0.5), [])

@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import config, export, ir  # noqa: E402  (config loads .env: HF_TOKEN)
-from tools import synth_reels as sr, synth_vocab as sv  # noqa: E402
+from tools import synth_real as sy, synth_reels as sr, synth_vocab as sv  # noqa: E402
 
 OUT = config.DATA / "synth_d1"
 SHARD = 100  # reels per tar shard: the most work a crash can lose
@@ -44,6 +44,39 @@ EFFECT_FIELDS = ("effect", "effect_strength", "effect_param", "param", "key", "l
 REPO = "nkp37/OpenVid-1M"
 N_PHOTO_SLOTS = 3
 PANDA = re.compile(r"^[\w-]{11}_\d+_\d+to\d+\.mp4$")  # Panda-70M's (YouTube) file name shape; recorded as a source hint
+
+
+MODE = "d1"
+REAL_REELS = 600  # the user, 2026-11-30 (T0b): the plan said 800
+
+
+def use_mode(mode: str) -> None:
+    """d1: the coverage dealer, no effects, data/synth_d1. real: tools.synth_real, effects on, data/synth_d2. The mode goes into the
+    environment too: each render job is a new process that imports this module again."""
+    global MODE, OUT, EFFECTS
+    MODE = os.environ["PVE_SYNTH_MODE"] = mode
+    OUT, EFFECTS = config.DATA / ("synth_d2" if mode == "real" else "synth_d1"), mode == "real"
+
+
+def frozen(f: Path, out: Path) -> Path:
+    """A still clip made again from its first frame. D1's stills drift in slowly (synth_reels.normalise), which in a real reel would be a
+    camera move that no label names."""
+    if not out.exists():
+        tmp = out.with_suffix(".part.mp4")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", f"loop=loop=-1:size=1:start=0,setpts=N/30/TB", "-frames:v",
+                        str(sr.SOURCE_SECONDS * 30), "-an", "-c:v", "h264_nvenc", "-pix_fmt", "yuv420p", str(tmp)], check=True, timeout=300)
+        tmp.replace(out)
+    return out
+
+
+def real_media() -> list[dict]:
+    """The D1 fill pool for real mode: videos as they are, stills frozen into data/synth_d2/media. Nothing is downloaded."""
+    pool = [e for e in jsonl(config.DATA / "synth_d1" / "media_index.jsonl") if Path(e["path"]).exists()]
+    assert pool, "no fill pool: data/synth_d1/media is missing (run the d1 media step first)"
+    mdir = OUT / "media"
+    mdir.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(CONVERT_JOBS) as ex:
+        return list(ex.map(lambda e: e if e["kind"] == "video" else {**e, "path": str(frozen(Path(e["path"]), mdir / Path(e["path"]).name))}, pool))
 
 
 def cap_cpu() -> None:
@@ -122,10 +155,11 @@ def media(index: list[dict]) -> list[dict]:
 
 
 def pick_media(r: int, videos: list[dict], photos: list[dict]) -> list[dict]:
-    """The 11 fills of reel r, N_PHOTO_SLOTS of them stills; the same r always picks the same media, and a clip may come twice."""
+    """The fills of reel r, stills among them; the same r always picks the same media, and a clip may come twice."""
     rng = random.Random(r)
-    photo_at = set(rng.sample(range(11), N_PHOTO_SLOTS))
-    return [rng.choice(photos if i in photo_at else videos) for i in range(11)]
+    n, stills = (sy.N_FILLS, round(sy.N_FILLS * sy.PHOTO_SHARE)) if MODE == "real" else (11, N_PHOTO_SLOTS)
+    photo_at = set(rng.sample(range(n), stills))
+    return [rng.choice(photos if i in photo_at else videos) for i in range(n)]
 
 
 def structure_hash(t: ir.Template) -> str:
@@ -140,6 +174,8 @@ def capability() -> dict[str, list[str]]:
 
 
 def build_reel(r: int, fills: list[Path]) -> ir.Template:
+    if MODE == "real":
+        return ir.expand(ir.compact(sy.build_real(r, fills)))
     t = sv.deal(sr.build(r, capability(), fills), r, r // ROUND)
     if not EFFECTS:
         t.effects = []  # colour grades, effect settings and masks on effects go with them
@@ -211,9 +247,9 @@ def render_reel(x: dict, by_id: dict) -> dict:
             sr.shrink(d / "reel.mp4")
             j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames,width,height",
                                            "-of", "json", str(d / "reel.mp4")], capture_output=True, text=True, check=True).stdout)["streams"][0]
-            assert (int(j["nb_read_frames"]), j["width"], j["height"]) == (sr.N, sr.W, sr.H), f"bad output {j}"
-            keys = sv.all_covers(t)
-            rec = {"reel_id": t.key, "source": "synthetic", "frames": t.n_frames, "gap_notes": gaps, "label": "template.json", "covers": sorted(keys),
+            assert (int(j["nb_read_frames"]), j["width"], j["height"]) == (t.n_frames, sr.W, sr.H), f"bad output {j}"
+            keys = set() if MODE == "real" else sv.all_covers(t)  # vocabulary coverage is the d1 dealer's business
+            rec = {"reel_id": t.key, "source": "synthetic_real" if MODE == "real" else "synthetic", "frames": t.n_frames, "gap_notes": gaps, "label": "template.json", "covers": sorted(keys),
                    "invisible_rows": sv.invisible(keys), "media_ids": x["media"],
                    "source_hints": sorted({e["source_hint"] for e in m}), "sha1": x["sha1"], "plan_r": x["r"], "gpu": os.environ.get("WGPU_POWER_PREF"),
                    "effects": EFFECTS}
@@ -291,20 +327,26 @@ def run(rows: list[dict], by_id: dict, limit_shards: int | None) -> None:
             p.shutdown()
 
 
+use_mode(os.environ.get("PVE_SYNTH_MODE", "d1"))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reels", type=int, default=1000)
+    ap.add_argument("--mode", choices=("d1", "real"), default="d1")
+    ap.add_argument("--reels", type=int, help=f"default: 1000 for d1, {REAL_REELS} for real")
     ap.add_argument("--limit-shards", type=int)
     a = ap.parse_args()
+    use_mode(a.mode)
+    a.reels = a.reels or (REAL_REELS if a.mode == "real" else 1000)
     cap_cpu()
     OUT.mkdir(parents=True, exist_ok=True)
     assert export.filmcraft_cli(), "filmcraft-cli not found"
-    index = media(jsonl(OUT / "media_index.jsonl"))
+    index = real_media() if a.mode == "real" else media(jsonl(OUT / "media_index.jsonl"))
     by_id = {e["id"]: e for e in index}
     print("media:", collections.Counter(e["kind"] for e in index), flush=True)
     rows = plan(a.reels, index)
     cov = OUT / "coverage_plan.json"
-    if not cov.exists() or json.loads(cov.read_text())["reels"] != len(rows):
+    if a.mode == "d1" and (not cov.exists() or json.loads(cov.read_text())["reels"] != len(rows)):
         c = coverage(rows, by_id)
         cov.write_text(json.dumps(c, indent=1))
         print(f"planned {len(rows)} | not dealt {len(c['not_dealt'])} | under {sv.MIN_EXAMPLES} reels: {len(c['under_min_examples'])} (a 1,000-reel run cannot reach it)", flush=True)
