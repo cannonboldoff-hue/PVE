@@ -54,13 +54,13 @@ def test_the_sampled_rates_stay_inside_the_priors(reels):
     assert 0.20 <= share(slots, lambda s: s.layout.value == "blur_fill") <= 0.30
     assert 0.01 <= share(slots, lambda s: s.layout.value not in ("single", "blur_fill")) <= 0.05
     assert 0.32 <= share(slots, lambda s: s.camera.value != "static" or any(x.camera != "static" for x in s.tiles)) <= 0.48
-    assert 0.015 <= share(slots, lambda s: s.speed != [(0.0, 1.0)] or s.reverse or any(x.reverse or x.speed != [(0.0, 1.0)] for x in s.tiles)) <= 0.045
+    assert 0.035 <= share(slots, lambda s: s.speed != [(0.0, 1.0)] or s.reverse or any(x.reverse or x.speed != [(0.0, 1.0)] for x in s.tiles)) <= 0.065
     assert 12 <= sorted(s.end - s.start for s in slots)[len(slots) // 2] <= 28
-    assert 0.40 <= share(reels, lambda t: bool(t.overlays)) <= 0.60
+    assert 0.80 <= share(reels, lambda t: bool(t.overlays)) <= 1.0  # T0c: 0.90, to reach gold's overlays a chunk
     assert 0.30 <= share(reels, lambda t: bool(t.effects)) <= 0.50
     assert 0.80 <= share(texts, lambda x: x.anim_in.value == "none") <= 0.90
     assert 0.27 <= share(pictures, lambda o: bool(o.masks)) <= 0.43 and 0.37 <= share(pictures, lambda o: len({tuple(k.box.model_dump().values()) for k in o.keys}) > 1) <= 0.53
-    assert 0.25 <= share(slots, lambda s: s.media.value == "photo") <= 0.35
+    assert 0.22 <= share(slots, lambda s: s.media.value == "photo") <= 0.35  # measured mean 0.25 over 1,000 reels (2026-12-03): the old 0.25 floor sat on it
 
 
 def test_no_more_than_three_effects_at_once(reels):
@@ -77,6 +77,12 @@ def test_real_mode_has_its_own_folder_and_keeps_effects(monkeypatch):
         assert sl.build_reel(3, FILLS) == ir.expand(ir.compact(sy.build_real(3, FILLS)))
     finally:
         sl.MODE, sl.OUT, sl.EFFECTS = before
+
+
+def test_the_camera_kinds_follow_golds_mix_not_a_third_each(reels):
+    kinds = Counter(s.camera.value for t in reels for s in t.slots if s.camera.value not in ("static",) and not s.tiles)
+    n = sum(kinds.values())
+    assert 0.45 <= kinds["other"] / n <= 0.62 and 0.14 <= kinds["zoom_in"] / n <= 0.27 and 0.09 <= kinds["zoom_out"] / n <= 0.23, kinds
 
 
 def test_two_effects_of_one_kind_never_overlap(reels):  # stacked they look like one: a label no frame shows

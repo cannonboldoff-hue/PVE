@@ -1,6 +1,7 @@
 """E1 (tools/score_model.py): the gold labels score 1.0 against themselves on every track, one cut moved past the
 tolerance drops only the cut tracks, and an unusable prediction is counted and scored as an empty template."""
 import copy
+import json
 
 from app import ir
 from tools import score_model as sm
@@ -96,3 +97,26 @@ def test_new_tracks_do_not_change_the_baseline_macro():
     pred["overlays"] = []  # only new tracks are hurt
     r = _score(ir.expand(pred), gold)
     assert r["macro_f1"] == 1.0 and r["macro_f1_all"] < 1.0
+
+
+def _fx(*effects):
+    return ir.expand({"v": 1, "key": "k", "n_frames": 100, "slots": [{"id": "s01", "start": 0, "end": 100}],
+                      "effects": [{"id": f"e{i}", "type": t, "start": a, "end": b} for i, (t, a, b) in enumerate(effects)]})
+
+
+def test_by_id_counts_each_effect_id_apart():
+    """Gold has vignette (found) and black_white (missed); the pred invents rgb_split and puts vignette 10 frames late once more."""
+    gold = _fx(("vignette", 10, 20), ("black_white", 30, 40))
+    pred = _fx(("vignette", 10, 20), ("rgb_split", 50, 60), ("vignette", 70, 80))
+    total = {}
+    sm.add_by_id(total, pred, gold)
+    r = sm.report_by_id(total)["effect"]
+    assert (r["vignette"]["tp"], r["vignette"]["fp"], r["vignette"]["fn"]) == (1, 1, 0)
+    assert (r["black_white"]["tp"], r["black_white"]["fp"], r["black_white"]["fn"]) == (0, 0, 1)
+    assert (r["rgb_split"]["tp"], r["rgb_split"]["fp"], r["rgb_split"]["fn"]) == (0, 1, 0)
+    assert list(r) == ["black_white", "rgb_split", "vignette"]  # most misses plus false alarms first, ties by name
+
+
+def test_by_id_scores_an_unusable_pred_as_all_misses():
+    rows = [{"pred": "not json", "target": json.dumps(ir.compact(_fx(("vignette", 10, 20))))}]
+    assert sm.score_by_id(rows)["effect"]["vignette"] == {"tp": 0, "fp": 0, "fn": 1, "f1": 0.0}

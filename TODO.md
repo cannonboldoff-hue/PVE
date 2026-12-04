@@ -46,6 +46,20 @@ Sorted by priority (P0 first). Each item follows the same fields. The detector, 
 
 ---
 
+### T0c-EFFECTS — Teach effects and other hard-to-see edits from before / after clips
+- **Priority:** P2
+- **Category:** Model / Data
+- **Description:** Build a per-feature training set: the same source photo or video rendered twice with FilmCraft / EffectCraft, once plain ("before") and once with one change ("after"). Each pair becomes training chunks whose target is that one entry (id, frames), so rare ids get isolated, clean examples instead of the 0.1 spread in the T0b reel sampler (`docs/T0b-Data-Plan.md` C1). Start with effects (the ids gold holds, 143 effects in the gold templates, and the ids the model gets wrong after T0b), then the other tracks that scored low in T0b session 4: overlays (floating picture on or off, size and place), speed (normal vs slowed or sped up), camera (static vs zoom, pan, shake, `other`), text and text animation (none vs one caption and preset), transitions (hard cut vs one type), layout (full frame vs `blur_fill` or collage) and masks. Plan and table: `docs/artifacts/melies-training-journey.html` section 7.
+- **Why required:** T0b effect rows are sparse (40% of reels, 0.1 weight over the long tail); isolated pairs raise per-id coverage cheaply.
+- **Dependencies:** T0b plateau on gold (stage rule); per-effect error list from the T0b gold run; converter draws the id (`pytest -m render`).
+- **Suggested order:** after the T0b gold runs finish; decide from the per-track effect F1.
+- **Complexity:** M.
+- **Success criteria:** effect track F1 on gold rises over the T0b baseline without lowering the other tracks.
+- **Open:** (1) the model sees only the "after" clip at run time, so the "before" clip is for building the label and for a contrast check, not a model input (a diff input would break the one prompt); (2) pairs must not use gold footage; (3) effects with `drew: false` in `docs/vocabulary.json` cannot be paired.
+- **Found via:** user idea, 2026-12-03.
+
+---
+
 ### D1-ZIP — One gated zip per 100 synthetic reels
 - **Priority:** P0
 - **Category:** Data

@@ -65,3 +65,20 @@ def test_write_shard_tars_ok_reels_and_records_all(tmp_path, monkeypatch):
         assert sorted(tf.getnames()) == sorted([f"reel_{i:05d}/{f}" for i in (1, 2) for f in ("reel.mp4", "template.json", "record.json", "reel.fcproj")] + ["reel_00001", "reel_00002"])
     assert [json.loads(x)["i"] for x in (tmp_path / "manifest.jsonl").read_text().splitlines()] == [0, 1, 2]
     assert not (tmp_path / "out" / "reel_00001").exists()  # an ok reel's folder goes once its shard is written
+
+
+def test_a_later_real_batch_has_its_own_folder_and_reel_numbers(monkeypatch, tmp_path):
+    """T0c batch 2: --out keeps T0b's synth_d2 untouched, --first starts the reel numbers after T0b's, so no reel_id repeats."""
+    before = (L.MODE, L.OUT, L.EFFECTS, L.FIRST)
+    monkeypatch.setenv("PVE_SYNTH_MODE", "d1")
+    monkeypatch.setenv("PVE_SYNTH_OUT", "")
+    try:
+        L.use_mode("real", out="synth_d4")
+        assert L.OUT.name == "synth_d4" and L.EFFECTS
+        monkeypatch.setattr(L, "OUT", tmp_path)
+        monkeypatch.setattr(L, "FIRST", 600)
+        index = [{"id": f"v{k}", "kind": "video", "path": f"v{k}_vid.mp4"} for k in range(6)] + [{"id": f"p{k}", "kind": "photo", "path": f"p{k}_photo.mp4"} for k in range(3)]
+        rows = L.plan(3, index)
+        assert [r["r"] for r in rows] == [600, 601, 602] and [r["i"] for r in rows] == [0, 1, 2]
+    finally:
+        L.MODE, L.OUT, L.EFFECTS, L.FIRST = before

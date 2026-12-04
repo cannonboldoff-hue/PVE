@@ -33,10 +33,10 @@ BOXED = 0.03  # collage, pip and splits together
 BOXED_LAYOUTS = ["collage", "pip", "split_h", "split_v"]
 
 MOVES_SHARE = 0.40  # slots with a camera move
-MOVES = {"zoom_in": 0.30, "zoom_out": 0.30, "other": 0.30, "tilt_up": 0.025, "tilt_down": 0.025, "pan_left": 0.025, "pan_right": 0.025}
+MOVES = {"zoom_in": 0.20, "zoom_out": 0.16, "other": 0.54, "tilt_up": 0.025, "tilt_down": 0.025, "pan_left": 0.025, "pan_right": 0.025}  # gold's kind mix (aggregate counts, session-4 score_model --by-id): T0b drew 30% each of the three, and its model never answered `other`
 ZOOM = (1.1, 1.35)  # how far a zoom, tilt or pan goes in
 
-SPEED_SHARE = 0.03  # slots with a speed change or reverse
+SPEED_SHARE = 0.05  # slots with a speed change or reverse: T0b's 0.03 gave 0.044 a chunk against gold's 0.075
 MAX_SOURCE = 330  # source frames a clip may use: the fills are 360 long
 
 TEXTS_P = 0.159  # geometric number of texts a reel, median 3
@@ -59,8 +59,8 @@ WORDS = ("about across again alone always around beach begin better between brig
          "water way week weekend well where while white whole why wide wild window winter wish with without wonder wood work world year yellow yet "
          "young your").split()
 
-PICTURE_REELS = 0.50
-PICTURES_P = 0.29  # geometric number of pictures in such a reel, from 1, median 2
+PICTURE_REELS = 0.90  # T0b's 0.5 and 0.29 gave 0.48 floating pictures a chunk against gold's 1.97; these two give about 1.7 (estimate, checked with data_stats)
+PICTURES_P = 0.15  # geometric number of pictures in such a reel, from 1, median 5
 MAX_PICTURES = 35
 PICTURE_FRAMES = (40, 8, 300)
 PICTURE_SIGMA = 0.7
@@ -141,9 +141,9 @@ def view(z: float, cx: float, cy: float) -> ir.Box:
     return ir.Box(x=round(clamp(cx) - side / 2, 4), y=round(clamp(cy) - side / 2, 4), w=round(side, 4), h=round(side, 4))
 
 
-def camera(rng: random.Random, a: int, b: int) -> tuple[str, list[ir.Key]]:
-    """(label, keys) of one camera move over the frames [a, b), in VN's sense of the labels."""
-    name, z = pick(rng, MOVES), rng.uniform(*ZOOM)
+def camera(rng: random.Random, a: int, b: int, name: str | None = None) -> tuple[str, list[ir.Key]]:
+    """(label, keys) of one camera move over the frames [a, b), in VN's sense of the labels. `name` forces the kind (tools/synth_pairs.py)."""
+    name, z = name or pick(rng, MOVES), rng.uniform(*ZOOM)
     edge, last = (1 - 1 / z) / 2, b - 1
     two = lambda v0, v1: [ir.Key(frame=a, box=view(*v0)), ir.Key(frame=last, box=view(*v1))]  # noqa: E731
     full = (1.0, 0.5, 0.5)
@@ -182,13 +182,14 @@ def slot_move(rng: random.Random, s: ir.Slot) -> None:
         target.camera, target.camera_path = (name if tile else ir.F[ir.CameraMove](value=name)), keys
 
 
-def layout(rng: random.Random, s: ir.Slot, photo: bool) -> None:
+def layout(rng: random.Random, s: ir.Slot, photo: bool, kind: str | None = None) -> None:
+    """`kind` forces blur_fill or a boxed layout (tools/synth_pairs.py); the roll is still drawn, so a default call's stream is unchanged."""
     roll = rng.random()
-    if roll < BLUR_FILL[photo]:
+    if kind == "blur_fill" or (kind is None and roll < BLUR_FILL[photo]):
         w, h = rng.uniform(0.8, 1.0), rng.uniform(0.35, 0.75)
         boxes, kind = [ir.Box(x=round((1 - w) / 2, 4), y=round((1 - h) / 2, 4), w=round(w, 4), h=round(h, 4))], "blur_fill"
-    elif roll < BLUR_FILL[photo] + BOXED:
-        kind = rng.choice(BOXED_LAYOUTS)
+    elif kind in BOXED_LAYOUTS or (kind is None and roll < BLUR_FILL[photo] + BOXED):
+        kind = kind or rng.choice(BOXED_LAYOUTS)
         boxes = [sr.box(*b) for b in sr.BOXES[kind]]
     else:
         return
@@ -245,12 +246,16 @@ def words(rng: random.Random, most: int = 3) -> str:
     return pick(rng, {text: 0.5, text.upper(): 0.3, text.capitalize(): 0.2})
 
 
-def text_event(rng: random.Random, i: int, a: int, b: int, text: str, size: float, y: float) -> ir.TextEvent:
+def text_event(rng: random.Random, i: int, a: int, b: int, text: str, size: float, y: float, anim: str | None = None) -> ir.TextEvent:
+    """`anim` forces an entrance preset, or "none" for plain (tools/synth_pairs.py); None leaves it to PRESET_SHARE as before."""
     fill, font = pick(rng, FILLS_TEXT), rng.choice(FONTS)
-    anim, frames = "none", 0
-    if rng.random() < PRESET_SHARE:
-        presets = [p for p in drawable()["text_preset"] if ec.presets()[p]["direction"] == "in"]
-        anim = rng.choice(presets)
+    frames = 0
+    if anim is None:
+        anim = "none"
+        if rng.random() < PRESET_SHARE:
+            presets = [p for p in drawable()["text_preset"] if ec.presets()[p]["direction"] == "in"]
+            anim = rng.choice(presets)
+    if anim != "none":
         frames = min(12, b - a) if anim == "fadeIn" else ec.shown_frames(anim, b - a)
     style = ir.TextStyle(size=round(size, 4), fill=fill, font=font, outline=None)
     if anim == "none":  # a preset draws fill, font and size only
@@ -288,9 +293,9 @@ def texts_for(rng: random.Random, n: int) -> list[ir.TextEvent]:
     return out
 
 
-def mask_for(rng: random.Random, box: ir.Box) -> ir.Mask:
-    """A simple mask sitting on a picture's box."""
-    shape = pick(rng, MASK_SHAPES)
+def mask_for(rng: random.Random, box: ir.Box, shape: str | None = None) -> ir.Mask:
+    """A simple mask sitting on a picture's box. `shape` forces it (tools/synth_pairs.py)."""
+    shape = shape or pick(rng, MASK_SHAPES)
     center = (round(box.x + box.w / 2, 4), round(box.y + box.h / 2, 4))
     m = ir.Mask(shape=shape, center=center, size=(1.0, 0.0), inverted=rng.random() < INVERTED_SHARE)
     if shape == "circle":

@@ -91,8 +91,8 @@ def prep_reel(mp4: Path, template: dict, record: dict, dest: Path) -> tuple[list
 
 
 def usable(record: dict) -> bool:
-    """Real-mode reels (tools.synth_real) hold effects on purpose; of the older reels, only those rendered without effects."""
-    return record.get("source") == "synthetic_real" or record.get("effects") is False
+    """Real-mode reels (tools.synth_real) and pair clips (tools.synth_pairs, T0c) hold effects on purpose; of the older reels, only those rendered without effects."""
+    return record.get("source") in ("synthetic_real", "synthetic_pair") or record.get("effects") is False
 
 
 def reels(tar: tarfile.TarFile):

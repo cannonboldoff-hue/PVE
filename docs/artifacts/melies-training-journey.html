@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Melies: the whole journey</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--ink:#1d2433;--mute:#5b6577;--line:#e3e7ee;--bg:#f7f8fb;--card:#fff;--blue:#2563b8;--orange:#d9620f;--green:#1f8a4c;--red:#c0392b;--amber:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:22px;margin:44px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:8px 0}
+.lede{color:var(--mute);font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.2}
+.stat span{color:var(--mute);font-size:14px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.chart canvas{width:100%!important;max-height:340px}
+.note{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef1f6;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tl{border-left:3px solid var(--line);margin:14px 0 14px 6px;padding-left:18px}
+.tl div{margin:0 0 16px;position:relative}
+.tl div:before{content:"";position:absolute;left:-26px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--blue)}
+.tl .bad:before{background:var(--red)}.tl .good:before{background:var(--green)}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid var(--line);background:#fff;color:var(--mute);margin-left:6px}
+.good-t{color:var(--green)}.bad-t{color:var(--red)}
+code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:13.5px}
+ul{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.callout{border-left:4px solid var(--amber);background:#fff8ea;padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Training Melies: the whole journey</h1>
+<p class="lede">Melies is our small AI model (Qwen3-VL-2B) that watches a short reel and writes down how it was edited: the cuts, transitions, effects, text and so on, as a template an editor can open. This page tells the full story of how we trained it, what worked, what did not, and what we do next. Written 3 December 2026.</p>
+
+<div class="grid">
+  <div class="stat"><b>2</b><span>training chapters: first on old made-up data (T0), then on realistic data (T0b)</span></div>
+  <div class="stat"><b>0.052 → 0.30</b><span>score on 13 real reels (106 chunks), from the first run to the latest</span></div>
+  <div class="stat"><b>~10 h</b><span>per Kaggle session on two T4 GPUs; 4 sessions in chapter 2</span></div>
+  <div class="stat"><b>flat</b><span>both loss and score have stopped improving: time to change the data, not train longer</span></div>
+</div>
+
+<h2>1. The idea in plain words</h2>
+<p>We show Melies a reel as a stack of frames. It must answer with a small JSON "template": which shots, where the cuts are, which transition, effect, text, camera move, layout and overlay appear. A converter then turns that template into an editable FilmCraft / EffectCraft project.</p>
+<p>Training uses <b>practice reels we generate ourselves</b>, where the correct answer is known exactly. The final exam is <b>13 real reels labelled from real editor projects (the "gold" reels)</b>. Melies never trains on them. They only measure how good it is.</p>
+<div class="callout"><b>Why two sets of numbers?</b> <i>Loss</i> says how well Melies copies the practice answers. The <i>gold score</i> (F1, from 0 to 1) says how well it does on real reels. A model can get a good loss and a bad gold score if the practice reels look nothing like real ones. That is exactly what happened first.</div>
+
+<h2>2. The story in order</h2>
+<h3>Chapter 1: T0, the first training (28–30 Nov 2026)</h3>
+<div class="tl">
+  <div><b>Built the training machine.</b> A Kaggle notebook (<code>T0-Kaggle.ipynb</code>) trains the 2B model with QLoRA, which trains only a small add-on (about 17M of 2.1B numbers). Each of the two T4 GPUs holds a full copy of the model and they train in parallel. Each training example is a "chunk" of the reel of about 28–36 thousand tokens.</div>
+  <div><b>Trained on 849 made-up reels (+51 for checking).</b> Every reel was exactly 900 frames long, shots lasted 75–90 frames, and there were no effects and no floating pictures.</div>
+  <div><b>Three sessions, 350 steps (about 20% of one pass).</b> Kaggle stops a session at 12 hours, so we saved a checkpoint and resumed in the next session, even from a partner's account. Loss fell from 2.2 to about 0.09.</div>
+  <div class="good"><b>Good:</b> by step 350, 9 of 10 practice answers and 103 of 106 real-reel answers were valid templates. Melies had learned the format. (At step 118 only 40% of practice answers were valid.)</div>
+  <div class="bad"><b>Bad: the first gold test scored only 0.048</b> (0.052 when re-scored on the final gold pack). Only cuts scored above 0. Every other track was 0.</div>
+  <div><b>Diagnosis: the practice reels did not look like real ones.</b> We counted what is in each. See the table below.</div>
+</div>
+
+<table>
+<tr><th>Per chunk</th><th>Practice (T0)</th><th>Real (gold)</th></tr>
+<tr><td>Cuts</td><td>0.67</td><td>2.14 (real reels cut about 3× as often)</td></tr>
+<tr><td>Effects</td><td>0 (none at all)</td><td>0.32</td></tr>
+<tr><td>Camera moves</td><td>0.19</td><td>1.02, more than half are "other"</td></tr>
+<tr><td>Layout</td><td>0.16</td><td>0.89, 86 of 94 are <code>blur_fill</code></td></tr>
+<tr><td>Text</td><td>0.84</td><td>1.75</td></tr>
+<tr><td>Reel length / shot length</td><td>900 frames / 75–90 frames</td><td>median 342 frames / median 15 frames</td></tr>
+<tr><td>Floating pictures (overlays)</td><td>0</td><td>101 in the gold set</td></tr>
+</table>
+<p class="note">Student analogy: Melies studied from a textbook of simple, made-up exercises, then sat a real exam. It wrote answers in the right format but with the wrong content.</p>
+
+<h3>Chapter 2: T0b, realistic data (30 Nov – 3 Dec 2026)</h3>
+<div class="tl">
+  <div><b>Wrote a plan and rebuilt the data</b> (<code>docs/T0b-Data-Plan.md</code>, phases A–F): gold-like short reels with fast cuts, blur-fill layouts, effects (in 40% of reels), floating pictures and simple masks, cleaner targets that a model can really write, and a new scorer view. Result: <b>600 reels</b> (566 for training, 34 for a small check) with <b>4,263 chunks</b>, about 112 million training tokens.</div>
+  <div><b>Warm start from checkpoint-350.</b> We keep the weights Melies already learned, but start a fresh optimiser and learning-rate schedule, because the data changed. One pass over the new data is 504 steps (about 342 seconds per step).</div>
+  <div class="bad"><b>Sessions 1 and 2 ran out of time.</b> Kaggle ends a notebook at 12 h, and the gold test after training needs about 1.7 h. Both gold tests were cut off after 91 of 106 chunks. We lowered the stop time to about 10 h so training, synthetic check and gold test all fit.</div>
+  <div class="bad"><b>Resume problem.</b> The "attach last notebook's output" feature gave us an older checkpoint. We fixed it by uploading the checkpoint as its own private Kaggle dataset (<code>pve-t0b-ckpt</code>) and attaching that instead.</div>
+  <div class="good"><b>Session 3 finished the whole gold test: 0.309</b>, about 6× the first run.</div>
+  <div><b>Session 4 (to step 425, 84% of one pass): 0.299.</b> A 0.01 change on 106 chunks is inside the noise. Loss and score have both flattened.</div>
+</div>
+
+<h2>3. The loss curves</h2>
+<p>Lower loss means Melies matches the practice answers better. Each dot is one logged step. <b>The two charts are not comparable with each other</b>: the data and the answer format changed between T0 and T0b, so T0b's 0.22 is not "worse" than T0's 0.09.</p>
+<div class="two">
+  <div class="chart"><b>T0: old made-up data</b><canvas id="c_t0"></canvas><div class="note">Steps 130–225 are missing here because those log lines were not kept. Loss fell fast, then sat at about 0.09–0.10.</div></div>
+  <div class="chart"><b>T0b: realistic data</b><canvas id="c_t0b"></canvas><div class="note">Dashed lines are the ends of sessions 1, 2, 3 (steps 109, 218, 321). Step 425 is the end of session 4. The line is a 5-point average.</div></div>
+</div>
+<p><b>How to read T0b:</b> loss dropped from 0.72 to about 0.28 within 60 steps, then crept to about 0.22 and stayed there. The learning rate falls toward 0 at step 504, so the model is mostly done learning what this data can teach it. The step-to-step wiggle (±0.03) is as big as the change between sessions, so the loss alone cannot tell us if the model is still improving.</p>
+
+<h2>4. The score on real reels</h2>
+<div class="chart"><b>Overall gold score (macro F1, average of 16 tracks) after each run</b><canvas id="c_gold"></canvas>
+<div class="note">* Sessions 1 and 2 were scored on only 91 of the 106 chunks because the tests ran out of time, so those two bars are an approximation. Baseline = T0 at step 350. Sessions 3 and 4 used all 106 chunks.</div></div>
+<div class="chart"><b>Score per track: baseline vs session 3 vs session 4</b><canvas id="c_tracks"></canvas>
+<div class="note"><code>_label</code> tracks count the right label even if the timing is off. <code>cut@2</code> allows 2 frames of slack: Melies finds the cuts but is often 1–2 frames off (0.78 vs 0.36 exact). Session 4 gained on transition and overlay and lost on layout and text. That is what noise looks like on 106 chunks.</div></div>
+
+<h2>5. Where it stands: good news and bad news</h2>
+<div class="two">
+<div class="card"><h3 class="good-t">Good news</h3><ul>
+<li>The whole training setup works: two-GPU training, the 10 h self-stop, resuming (also on another account), checkpoints, gold scoring.</li>
+<li>Melies writes valid templates: 96 of 106 real-reel answers are usable now (10 are not, down from 13).</li>
+<li>It finds real cuts: <code>cut@2</code> is 0.78 (0.30 at the start).</li>
+<li>Transition names are mostly right: <code>transition_label</code> 0.65.</li>
+<li>Realistic data moved the score from 0.05 to 0.30. The diagnosis was right.</li>
+</ul></div>
+<div class="card"><h3 class="bad-t">Bad news</h3><ul>
+<li>The score has stopped: 0.285, 0.309, 0.299.</li>
+<li><b>Camera:</b> F1 0.085. In session 3 it said "zoom out" 136 times against 17 in gold.</li>
+<li><b>Overlays:</b> 184 of about 209 missed. Training had 0.48 per chunk, real reels 1.97.</li>
+<li><b>Effects:</b> 68 invented, 27 missed. <b>Text:</b> 158 of 185 missed. <b>Speed changes:</b> 0 of 8 found.</li>
+<li>Some chunks make Melies loop until the token limit (about 350 s each), which also slows the gold test.</li>
+<li>Only 106 gold chunks, so scores are noisy.</li>
+</ul></div>
+</div>
+
+<h2>6. What we learned the hard way</h2>
+<table>
+<tr><th>Problem</th><th>What we did</th></tr>
+<tr><td>Kaggle ends a session at 12 h, and the gold test came after training</td><td>Stop training at about 10 h (<code>STOP_AFTER_H</code>), shrink the synthetic check to 2 chunks, split the gold test over both GPUs (about 74 min)</td></tr>
+<tr><td>Attaching the last notebook output gave an old checkpoint</td><td>Upload the checkpoint as a private dataset and attach that. The log must say <code>checkpoint-N used as resume</code></td></tr>
+<tr><td>A warm start must not look like a resume</td><td>The checkpoint's <code>pve_run.json</code> carries a data fingerprint, so a checkpoint from other data is only used as starting weights</td></tr>
+<tr><td>Gold labels contained raw editor data that no model can write</td><td>Cleaned the targets (T0b phase B), and rebuilt the gold pack</td></tr>
+<tr><td>A track with no gold and no prediction scores a free 1.0</td><td>Planned fix: skip such tracks so the score does not swing</td></tr>
+<tr><td>Kaggle cell settings drifted from the repo</td><td>We set the values by hand each session. Always re-check them before running</td></tr>
+</table>
+
+<h2>7. What we do next</h2>
+<h3>Fix the data, not the training length</h3>
+<p>Finishing the last 79 steps of this pass would cost a 10-hour session and probably gain only noise. A better plan:</p>
+<ol>
+<li><b>Diagnose first (free, on this laptop):</b> compare predictions and gold chunk by chunk, especially the layout drop and the camera bias.</li>
+<li><b>Small code fixes:</b> the scorer rule above, and a loop guard so decoding stops a repeating answer early.</li>
+<li><b>Fix the generator:</b> fewer automatic camera moves (we suspect stills got a slow zoom), more "other" camera moves, more overlays, speed ramps, effects and text, close to real rates. We use gold's counts to set ranges, never gold's content.</li>
+<li><b>Warm-start again from checkpoint-425</b> with the new reels, then score on gold and compare with the table above.</li>
+<li><b>Check that predictions render</b> through the converter into real videos. We have not done this yet.</li>
+</ol>
+
+<h3>Before/after pairs: teaching Melies to see what a video alone hides</h3>
+<p>Some edits are hard to learn just from finished reels. A film grade, a small overlay, a slight speed change or a gentle camera drift can be easy to miss in a busy clip. To teach these we make <b>pairs</b>: take one source clip or photo, render it <b>plain (before)</b>, then render it again with <b>exactly one change (after)</b>. Because we made the change, the label is known with certainty.</p>
+<p><b>Important:</b> at run time Melies only ever sees the finished reel (the "after"). It never gets the "before". So the pair is used to build clean, well-labelled examples, and as contrast: the same shot labelled "nothing" next to the shot labelled "<code>vignette</code>" teaches it what the effect looks like. After training it must recognise the edit from the finished reel alone.</p>
+<table>
+<tr><th>What to teach</th><th>Before</th><th>After (one change)</th></tr>
+<tr><td>Effects (colour grade, vignette, blur, flip, glitch, light leaks…)</td><td>plain clip</td><td>same clip with one effect id at default strength</td></tr>
+<tr><td>Overlays (floating pictures, stickers)</td><td>base clip</td><td>same clip with one picture on top, different sizes and places</td></tr>
+<tr><td>Speed (slow motion, ramps)</td><td>clip at normal speed</td><td>same clip slowed or sped up</td></tr>
+<tr><td>Camera (zoom in/out, pan, shake, "other")</td><td>static shot</td><td>same shot with one move</td></tr>
+<tr><td>Text and text animation</td><td>no text</td><td>same clip with one caption and one animation preset</td></tr>
+<tr><td>Transitions</td><td>hard cut</td><td>same two shots with one transition type</td></tr>
+<tr><td>Layout (full frame, <code>blur_fill</code>, collage)</td><td>full-frame shot</td><td>same shot in one other layout</td></tr>
+<tr><td>Masks / cutouts</td><td>clip with no mask</td><td>same clip with one mask</td></tr>
+</table>
+<p class="note">Rules: never use gold footage; skip effects that draw nothing at default settings (<code>drew: false</code> in the vocabulary); keep the pair rates close to real reels so the model does not start seeing effects everywhere. This is task <b>T0c</b> in <code>TODO.md</code>. It is planned, not built, and we do not yet know how much it will raise the score.</p>
+
+<h2>8. What is measured and what is a guess</h2>
+<ul>
+<li><b>Measured:</b> loss values, gold scores, step times (about 342 s per step), session lengths, the practice-vs-real counts in the first table.</li>
+<li><b>Approximate:</b> sessions 1 and 2 scores (91 of 106 chunks only); the first run's loss between steps 130 and 225 (not kept).</li>
+<li><b>Guesses, not yet verified:</b> that still photos got a zoom and caused the camera bias; that the layout drop in session 4 is more than noise; that before/after pairs will lift effects and overlays; that finishing the pass would add little.</li>
+</ul>
+<p class="note">Source files: <code>gold/history.jsonl</code> (all scores), <code>training/kaggle_out_s4_raw/out/loss.jsonl</code> (T0b loss), <code>docs/T0b-Data-Plan.md</code>, <code>TODO.md</code>.</p>
+
+</main>
+<script>
+const D={"t0": [[4, 2.198], [5, 2.091], [7, 2.062], [10, 1.932], [11, 1.693], [15, 1.58], [20, 1.376], [25, 1.173], [30, 1.051], [35, 0.8938], [40, 0.7289], [45, 0.5744], [50, 0.5268], [55, 0.4149], [60, 0.3302], [65, 0.3623], [70, 0.3102], [75, 0.252], [80, 0.2459], [85, 0.2463], [90, 0.2235], [95, 0.2196], [100, 0.1828], [105, 0.2035], [110, 0.198], [115, 0.1835], [120, 0.1398], [125, 0.1691], [230, 0.1205], [235, 0.1121], [240, 0.0862], [245, 0.09746], [250, 0.09758], [255, 0.104], [260, 0.103], [265, 0.09352], [270, 0.09753], [275, 0.09538], [280, 0.09533], [285, 0.09837], [290, 0.08855], [295, 0.09551], [300, 0.08667], [305, 0.09407], [310, 0.1032], [315, 0.09848], [320, 0.09359], [325, 0.08397], [330, 0.08881], [335, 0.1011]], "t0b": [[5, 0.7225], [10, 0.6144], [15, 0.5], [20, 0.4654], [25, 0.392], [30, 0.3521], [35, 0.3438], [40, 0.3331], [45, 0.3379], [50, 0.3056], [55, 0.2749], [60, 0.3198], [65, 0.2782], [70, 0.2729], [75, 0.266], [80, 0.2853], [85, 0.2898], [90, 0.2927], [95, 0.2832], [100, 0.2847], [105, 0.2608], [110, 0.324], [115, 0.2765], [120, 0.2641], [125, 0.3337], [130, 0.2583], [135, 0.3056], [140, 0.2425], [145, 0.2462], [150, 0.2612], [155, 0.2835], [160, 0.2651], [165, 0.2639], [170, 0.2237], [175, 0.2564], [180, 0.2679], [185, 0.2539], [190, 0.2622], [195, 0.2659], [200, 0.2605], [205, 0.2689], [210, 0.2596], [215, 0.2278], [220, 0.2601], [225, 0.2414], [230, 0.2353], [235, 0.2617], [240, 0.2389], [245, 0.2586], [250, 0.2467], [255, 0.2385], [260, 0.2444], [265, 0.2667], [270, 0.2474], [275, 0.2419], [280, 0.2303], [285, 0.2383], [290, 0.2459], [295, 0.2461], [300, 0.242], [305, 0.2229], [310, 0.2473], [315, 0.2544], [320, 0.2148], [325, 0.185], [330, 0.2197], [335, 0.2389], [340, 0.2406], [345, 0.2302], [350, 0.2409], [355, 0.2038], [360, 0.1768], [365, 0.222], [370, 0.2565], [375, 0.2318], [380, 0.2408], [385, 0.2033], [390, 0.2249], [395, 0.2288], [400, 0.2186], [405, 0.2289], [410, 0.2275], [415, 0.2416], [420, 0.2048], [425, 0.2151]], "per": {"cut": [0.084, 0.352, 0.359], "transition": [0.0, 0.346, 0.432], "effect": [0.0, 0.11, 0.128], "text": [0.034, 0.209, 0.171], "speed": [0.0, 0.0, 0.0], "camera": [0.0, 0.099, 0.085], "layout": [0.0, 0.532, 0.346], "overlay": [0.0, 0.136, 0.187], "cut@2": [0.297, 0.783, 0.785], "transition_label": [0.252, 0.614, 0.649], "effect_label": [0.0, 0.147, 0.183], "camera_label": [0.0, 0.137, 0.123], "layout_label": [0.0, 0.532, 0.359], "overlay_label": [0.0, 0.319, 0.403]}, "tracks": ["cut", "transition", "effect", "text", "speed", "camera", "layout", "overlay", "cut@2", "transition_label", "effect_label", "camera_label", "layout_label", "overlay_label"]};
+const blue='#2563b8',orange='#d9620f',grey='#8b95a7',green='#1f8a4c';
+function avg(a,k){return a.map((_,i)=>{const s=a.slice(Math.max(0,i-k+1),i+1);return s.reduce((x,y)=>x+y[1],0)/s.length})}
+const base={responsive:true,maintainAspectRatio:true,aspectRatio:1.6,animation:false,plugins:{legend:{labels:{boxWidth:12}}}};
+if(window.Chart){
+new Chart('c_t0',{type:'line',data:{datasets:[{label:'loss',data:D.t0.map(p=>({x:p[0],y:p[1]})),borderColor:blue,backgroundColor:blue,pointRadius:2.5,showLine:true,borderWidth:1.5}]},
+ options:{...base,scales:{x:{type:'linear',title:{display:true,text:'training step (1,740 = one full pass)'}},y:{title:{display:true,text:'loss'},beginAtZero:true}}}});
+const m=avg(D.t0b,5);
+const lines={id:'lines',afterDraw(c){const x=c.scales.x,y=c.scales.y,g=c.ctx;g.save();g.setLineDash([4,4]);g.strokeStyle=grey;g.fillStyle=grey;g.font='11px system-ui';
+ [[109,'s1'],[218,'s2'],[321,'s3'],[425,'s4']].forEach(([s,l])=>{const px=x.getPixelForValue(s);g.beginPath();g.moveTo(px,y.top);g.lineTo(px,y.bottom);g.stroke();g.fillText(l,px+3,y.top+12)});g.restore()}};
+new Chart('c_t0b',{type:'line',plugins:[lines],data:{datasets:[
+ {label:'loss (each log)',data:D.t0b.map(p=>({x:p[0],y:p[1]})),borderColor:'#9db8e0',backgroundColor:'#9db8e0',pointRadius:2,showLine:false},
+ {label:'5-point average',data:D.t0b.map((p,i)=>({x:p[0],y:m[i]})),borderColor:orange,backgroundColor:orange,pointRadius:0,borderWidth:2.5}]},
+ options:{...base,scales:{x:{type:'linear',title:{display:true,text:'training step (504 = one full pass)'}},y:{title:{display:true,text:'loss'},beginAtZero:true}}}});
+const labels=['Baseline\n(T0, step 350)','T0b s1*\n(step 109)','T0b s2*\n(step 218)','T0b s3\n(step 321)','T0b s4\n(step 425)'];
+const vals=[0.052,0.183,0.285,0.309,0.299];
+new Chart('c_gold',{type:'bar',data:{labels,datasets:[{label:'macro F1 on gold',data:vals,backgroundColor:[grey,'#9db8e0','#9db8e0',blue,blue]}]},
+ options:{...base,aspectRatio:2,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:0.5,title:{display:true,text:'score (0–1)'}}}}});
+const tr=D.tracks,P=D.per;
+new Chart('c_tracks',{type:'bar',data:{labels:tr,datasets:[
+ {label:'Baseline (T0)',data:tr.map(t=>P[t][0]),backgroundColor:grey},
+ {label:'T0b s3',data:tr.map(t=>P[t][1]),backgroundColor:'#9db8e0'},
+ {label:'T0b s4',data:tr.map(t=>P[t][2]),backgroundColor:blue}]},
+ options:{...base,aspectRatio:1.5,scales:{y:{beginAtZero:true,max:1,title:{display:true,text:'F1'}},x:{ticks:{maxRotation:60,minRotation:45}}}}});
+}else{document.querySelectorAll('canvas').forEach(c=>{c.outerHTML='<p class="note">Chart library did not load. The numbers are in the text and tables on this page.</p>'})}
+</script>
+</body>
+</html>

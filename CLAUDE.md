@@ -63,6 +63,7 @@ PVE turns a reference Reel into an editable FilmCraft / EffectCraft project: a f
 - Do not commit or push unless asked. Do not touch `filmcraft/`, `effectcraft/` or `tools-bin/` (upstream clones and binaries, gitignored).
 - Say what was not run or not verified. Never state a threshold or cost as measured if it is an estimate.
 - Whenever you create or update an artifact, keep a copy of its source file in `docs/artifacts/`.
+- Melies training log: anything new we learn about Melies training (runs, data mixes, scores, failures, fixes, decisions, costs) must be appended to the training-journey artifact https://claude.ai/artifact/CQNQCCELEkFJcpyCE1BfmT as it happens, not batched at the end. Publish a new version of that artifact each time and refresh the source copy in `docs/artifacts/`. Mark estimates as estimates and measured values as measured.
 - Memory notes for this project are in `C:\Users\kiran\.claude\projects\C--Users-kiran-Desktop-PVE\memory\`; the architecture page is https://claude.ai/artifact/TAGSMnSadw1oRCTHZBRm7y.
 
 5. **Subagent model is one tier below the main agent.** When spawning any subagent (Agent tool), always pass `model` explicitly: main agent on Opus → `model: "sonnet"`; main agent on Sonnet → `model: "haiku"`. Never let a subagent inherit the main agent's model.

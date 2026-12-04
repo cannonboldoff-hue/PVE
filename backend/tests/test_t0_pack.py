@@ -54,3 +54,22 @@ def test_pack_on_a_base_ships_only_the_missing_frames(tmp_path):
     extra = sorted(str(p.relative_to(dst / "chunks" / "frames_extra")).replace("\\", "/") for p in (dst / "chunks" / "frames_extra").rglob("*.jpg"))
     kept = {json.loads(x)["reel_id"] for x in (dst / "chunks" / "samples.jsonl").read_text(encoding="utf-8").splitlines()}
     assert extra == sorted(f"{r}/5.jpg" for r in kept - {"synth_1"})  # synth_1/5.jpg is already in the base
+
+
+def test_extra_as_frames_gives_the_new_reels_a_frames_dataset_and_the_replayed_none(tmp_path):
+    """T0c: reels synth_1 to synth_4 are replayed (the base holds all their frames); synth_5 to synth_7 are new (the base holds none)."""
+    src, dst = _src(tmp_path), tmp_path / "up"
+    base = tmp_path / "base"
+    for r in range(1, 5):
+        for n in (0, 5):
+            (base / f"synth_{r}").mkdir(parents=True, exist_ok=True)
+            (base / f"synth_{r}" / f"{n}.jpg").write_bytes(b"old")
+    meta = {"title": "pve-t0", "id": "someone/pve-t0", "licenses": [{"name": "other"}]}
+    got = t0_pack.pack(src, dst, meta, base=[base], train_reels=100, part_reels=2, extra_as_frames=True, frames_id="pve-t0c", chunks_id="pve-t0c-chunks")
+    assert got["parts"] == {"frames_01": 2, "frames_val": 1} and got["extra_frames"] == 6 and got["train_reels"] == 6
+    frames, chunks = dst / "frames", dst / "chunks"
+    assert sorted(d.name for d in frames.glob("frames*/*")) == ["synth_5", "synth_6", "synth_7"] and not (chunks / "frames_extra").exists()
+    kept = {json.loads(x)["reel_id"] for x in (chunks / "samples.jsonl").read_text(encoding="utf-8").splitlines()}
+    assert kept == {f"synth_{r}" for r in range(1, 8)}  # every chunk is still packed: the replayed ones read the base's frames on Kaggle
+    f, m = (json.loads((d / "dataset-metadata.json").read_text()) for d in (frames, chunks))
+    assert (f["id"], m["id"]) == ("someone/pve-t0c", "someone/pve-t0c-chunks") and all(20 <= len(x["subtitle"]) <= 80 for x in (f, m))

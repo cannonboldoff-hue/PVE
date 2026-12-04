@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import config, export, ir  # noqa: E402  (config loads .env: HF_TOKEN)
-from tools import synth_real as sy, synth_reels as sr, synth_vocab as sv  # noqa: E402
+from tools import synth_pairs as sp, synth_real as sy, synth_reels as sr, synth_vocab as sv  # noqa: E402
 
 OUT = config.DATA / "synth_d1"
 SHARD = 100  # reels per tar shard: the most work a crash can lose
@@ -50,12 +50,18 @@ MODE = "d1"
 REAL_REELS = 600  # the user, 2026-11-30 (T0b): the plan said 800
 
 
-def use_mode(mode: str) -> None:
-    """d1: the coverage dealer, no effects, data/synth_d1. real: tools.synth_real, effects on, data/synth_d2. The mode goes into the
-    environment too: each render job is a new process that imports this module again."""
+FIRST = int(os.environ.get("PVE_SYNTH_FIRST", 0))  # plan numbers start here: a later real batch (T0c) takes reels 600 on, so no key repeats T0b's real_1 to real_600
+
+
+def use_mode(mode: str, out: str | None = None) -> None:
+    """d1: the coverage dealer, no effects, data/synth_d1. real: tools.synth_real, effects on, data/synth_d2. pairs: tools.synth_pairs (T0c),
+    one short clip with one edit and its plain twin, effects on, data/synth_d3. The mode goes into the environment too: each render
+    job is a new process that imports this module again."""
     global MODE, OUT, EFFECTS
     MODE = os.environ["PVE_SYNTH_MODE"] = mode
-    OUT, EFFECTS = config.DATA / ("synth_d2" if mode == "real" else "synth_d1"), mode == "real"
+    if out:
+        os.environ["PVE_SYNTH_OUT"] = out  # `out` names another folder under data/ (a later batch must not touch T0b's synth_d2)
+    OUT, EFFECTS = config.DATA / (out or {"real": "synth_d2", "pairs": "synth_d3"}.get(mode, "synth_d1")), mode in ("real", "pairs")
 
 
 def frozen(f: Path, out: Path) -> Path:
@@ -73,7 +79,7 @@ def real_media() -> list[dict]:
     """The D1 fill pool for real mode: videos as they are, stills frozen into data/synth_d2/media. Nothing is downloaded."""
     pool = [e for e in jsonl(config.DATA / "synth_d1" / "media_index.jsonl") if Path(e["path"]).exists()]
     assert pool, "no fill pool: data/synth_d1/media is missing (run the d1 media step first)"
-    mdir = OUT / "media"
+    mdir = config.DATA / "synth_d2" / "media"  # the stills T0b's real mode froze: every real and pairs batch reuses them
     mdir.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(CONVERT_JOBS) as ex:
         return list(ex.map(lambda e: e if e["kind"] == "video" else {**e, "path": str(frozen(Path(e["path"]), mdir / Path(e["path"]).name))}, pool))
@@ -189,6 +195,8 @@ def taught(row: dict) -> bool:
 
 def plan(n: int, index: list[dict]) -> list[dict]:
     """Section 7: n reels, structural duplicates rebuilt with a later round number; coverage written to coverage_plan.json."""
+    if MODE == "pairs":
+        return sp.plan(n, index, OUT / "plan.jsonl")
     videos, photos = [e for e in index if e["kind"] == "video"], [e for e in index if e["kind"] == "photo"]
     p = OUT / "plan.jsonl"
     rows = jsonl(p)
@@ -196,7 +204,7 @@ def plan(n: int, index: list[dict]) -> list[dict]:
     with p.open("a", encoding="utf-8") as f:
         for i in range(len(rows), n):
             for attempt in range(6):
-                r = i + 10_000 * attempt  # same r % ROUND, a later round: a whole dealt reel with other values
+                r = FIRST + i + 10_000 * attempt  # same r % ROUND, a later round: a whole dealt reel with other values
                 m = pick_media(r, videos, photos)
                 h = structure_hash(build_reel(r, [Path(x["path"]) for x in m]))
                 if h not in seen:
@@ -240,7 +248,11 @@ def render_reel(x: dict, by_id: dict) -> dict:
         try:
             m = [by_id[k] for k in x["media"]]
             fills = [Path(e["path"]) for e in m]
-            t = build_reel(x["r"], fills)
+            before = window = None
+            if MODE == "pairs":
+                t, before, window = sp.build(x["spec"], fills)
+            else:
+                t = build_reel(x["r"], fills)
             (d / "template.json").write_text(json.dumps(ir.compact(t), separators=(",", ":")), encoding="utf-8")
             t0 = time.time()
             gaps = export.export(t, d / "reel.mp4", fill=fills, effectcraft=ec_dir(), work=work)
@@ -248,11 +260,25 @@ def render_reel(x: dict, by_id: dict) -> dict:
             j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=nb_read_frames,width,height",
                                            "-of", "json", str(d / "reel.mp4")], capture_output=True, text=True, check=True).stdout)["streams"][0]
             assert (int(j["nb_read_frames"]), j["width"], j["height"]) == (t.n_frames, sr.W, sr.H), f"bad output {j}"
-            keys = set() if MODE == "real" else sv.all_covers(t)  # vocabulary coverage is the d1 dealer's business
-            rec = {"reel_id": t.key, "source": "synthetic_real" if MODE == "real" else "synthetic", "frames": t.n_frames, "gap_notes": gaps, "label": "template.json", "covers": sorted(keys),
+            pair = None
+            if MODE == "pairs":  # the plain twin proves the edit shows; one that does not is dropped (never relabelled), and never rendered twice
+                pair = {**{k: x["spec"][k] for k in ("group", "id", "long")}, "window": list(window)}
+                if before is not None:
+                    (work / "before").mkdir(parents=True, exist_ok=True)
+                    export.export(before, d / "before.mp4", fill=fills, effectcraft=ec_dir(), work=work / "before")
+                    sr.shrink(d / "before.mp4")
+                    pair |= sp.measure(d / "before.mp4", d / "reel.mp4", window)
+                    if not sp.visible(x["spec"], pair):
+                        shutil.rmtree(d, ignore_errors=True)
+                        shutil.rmtree(work, ignore_errors=True)
+                        return {"i": i, "status": "dropped", "group": pair["group"], "id": pair["id"], "long": pair["long"], "mean": pair["mean"], "changed": pair["changed"]}
+            keys = set() if MODE in ("real", "pairs") else sv.all_covers(t)  # vocabulary coverage is the d1 dealer's business
+            rec = {"reel_id": t.key, "source": {"real": "synthetic_real", "pairs": "synthetic_pair"}.get(MODE, "synthetic"), "frames": t.n_frames, "gap_notes": gaps, "label": "template.json", "covers": sorted(keys),
                    "invisible_rows": sv.invisible(keys), "media_ids": x["media"],
                    "source_hints": sorted({e["source_hint"] for e in m}), "sha1": x["sha1"], "plan_r": x["r"], "gpu": os.environ.get("WGPU_POWER_PREF"),
                    "effects": EFFECTS}
+            if pair:
+                rec["pair"] = pair
             (d / "record.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
             shutil.rmtree(work, ignore_errors=True)
             return {"i": i, "status": "ok", "s": round(time.time() - t0), "gpu": rec["gpu"], "mb": round((d / "reel.mp4").stat().st_size / 1e6, 2), "gaps": len(gaps)}
@@ -327,21 +353,25 @@ def run(rows: list[dict], by_id: dict, limit_shards: int | None) -> None:
             p.shutdown()
 
 
-use_mode(os.environ.get("PVE_SYNTH_MODE", "d1"))
+use_mode(os.environ.get("PVE_SYNTH_MODE", "d1"), os.environ.get("PVE_SYNTH_OUT"))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("d1", "real"), default="d1")
-    ap.add_argument("--reels", type=int, help=f"default: 1000 for d1, {REAL_REELS} for real")
+    ap.add_argument("--mode", choices=("d1", "real", "pairs"), default="d1")
+    ap.add_argument("--reels", type=int, help=f"default: 1000 for d1, {REAL_REELS} for real, all {sp.N_PAIRS} for pairs (a batch is the first N: later ones extend the plan)")
     ap.add_argument("--limit-shards", type=int)
+    ap.add_argument("--out", help="folder under data/ to write (default: synth_d1, synth_d2 or synth_d3 by mode); a new name keeps an earlier run untouched")
+    ap.add_argument("--first", type=int, default=0, help="number of the first reel (T0c batch 2: 600, after T0b's reels 0 to 599)")
     a = ap.parse_args()
-    use_mode(a.mode)
-    a.reels = a.reels or (REAL_REELS if a.mode == "real" else 1000)
+    global FIRST
+    FIRST, os.environ["PVE_SYNTH_FIRST"] = a.first, str(a.first)  # the render jobs re-import this module: they read it from the environment
+    use_mode(a.mode, a.out)
+    a.reels = a.reels or {"real": REAL_REELS, "pairs": sp.N_PAIRS}.get(a.mode, 1000)
     cap_cpu()
     OUT.mkdir(parents=True, exist_ok=True)
     assert export.filmcraft_cli(), "filmcraft-cli not found"
-    index = real_media() if a.mode == "real" else media(jsonl(OUT / "media_index.jsonl"))
+    index = real_media() if a.mode in ("real", "pairs") else media(jsonl(OUT / "media_index.jsonl"))
     by_id = {e["id"]: e for e in index}
     print("media:", collections.Counter(e["kind"] for e in index), flush=True)
     rows = plan(a.reels, index)

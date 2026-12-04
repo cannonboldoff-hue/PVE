@@ -1,6 +1,6 @@
 """E1: score a model's template JSON against the gold labels, per track.
 
-    cd backend && .venv\\Scripts\\python -m tools.score_model <preds.jsonl> [--out gold/history.jsonl]
+    cd backend && .venv\\Scripts\\python -m tools.score_model <preds.jsonl> [--out gold/history.jsonl] [--by-id]
 
 Each track is scored by F1 over matched items: a predicted item counts as a hit when a gold item of the same kind
 lies within TOL frames (cuts are scored both exactly and within TOL). The core works on tp/fp/fn counts, so the
@@ -21,6 +21,7 @@ from app import ir
 TOL = 2  # frames: a predicted boundary within this many frames of a gold one is the same edit
 BASELINE = ("cut", "cut@2", "transition", "effect", "text", "text_anim", "speed", "camera", "layout")  # macro_f1's tracks: fixed, so runs compare
 LABELLED = ("transition", "effect", "camera", "layout", "overlay")  # also scored by label alone: wrong label and wrong timing told apart
+BY_ID = LABELLED + ("text_anim",)  # tracks --by-id breaks down per label
 
 
 def _cuts(t):
@@ -90,6 +91,23 @@ def add_counts(total, pred_t, gold_t):
         c[0] += tp; c[1] += fp; c[2] += fn
 
 
+def add_by_id(total, pred_t, gold_t):
+    """Add one (pred, gold) pair's tp/fp/fn per label into `total` (track -> label -> [tp, fp, fn]), timing within TOL as in the
+    track scores. Shows which ids the model misses (fn), invents (fp) or gets (tp): the T0c plan's priority effect ids."""
+    pt, gt = _tracks(pred_t), _tracks(gold_t)
+    for track in BY_ID:
+        for label in {x[0] for x in pt[track]} | {x[0] for x in gt[track]}:
+            tp, fp, fn = _match([x for x in pt[track] if x[0] == label], [x for x in gt[track] if x[0] == label], _near_tuple)
+            c = total.setdefault(track, {}).setdefault(label, [0, 0, 0])
+            c[0] += tp; c[1] += fp; c[2] += fn
+
+
+def report_by_id(total):
+    """total (track -> label -> counts) -> the same with f1, each track's labels sorted by most misses plus false alarms first."""
+    return {t: {k: {"tp": tp, "fp": fp, "fn": fn, "f1": f1(tp, fp, fn)}
+                for k, (tp, fp, fn) in sorted(ls.items(), key=lambda kv: (-(kv[1][1] + kv[1][2]), kv[0]))} for t, ls in total.items()}
+
+
 def report(total):
     """total (track -> [tp, fp, fn]) -> track -> {tp, fp, fn, f1}, plus macro_f1 (the BASELINE tracks) and macro_f1_all (every
     track), each over the tracks that have any gold item."""
@@ -126,12 +144,25 @@ def score_chunks(rows):
     return rep
 
 
+def score_by_id(rows):
+    """rows as score_chunks: track -> label -> {tp, fp, fn, f1}. An unusable pred counts as empty (all its gold labels are misses)."""
+    total = {}
+    empty = ir.expand({"v": 1, "key": "_", "n_frames": 1, "slots": []})
+    for r in rows:
+        add_by_id(total, _expand(r["pred"]) or empty, _expand(r["target"]))
+    return report_by_id(total)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("preds", type=Path, help="preds.jsonl from the notebook's eval (pred + target a chunk)")
     ap.add_argument("--out", type=Path, help="append the report as one line to this history file")
+    ap.add_argument("--by-id", action="store_true", help="print tp/fp/fn per effect, transition, camera, layout, overlay and text_anim id instead")
     a = ap.parse_args()
     rows = [json.loads(line) for line in a.preds.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if a.by_id:
+        print(json.dumps(score_by_id(rows), indent=1))
+        return
     rep = score_chunks(rows)
     print(json.dumps(rep, indent=1))
     if a.out:
